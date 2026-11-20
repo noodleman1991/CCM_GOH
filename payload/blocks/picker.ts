@@ -1,7 +1,7 @@
 import type { Block } from "payload";
 
 /** The admin block picker's groups, in the order editors see them (spec §3.1). */
-export const SECTION_GROUPS = ["Openings", "Text & media", "Content", "Maps", "Calls to action", "Logos & quotes"] as const;
+export const SECTION_GROUPS = ["Openings", "Text & media", "Content", "Data & reports", "Maps", "Calls to action", "Logos & quotes"] as const;
 export type SectionGroup = (typeof SECTION_GROUPS)[number];
 
 export const SECTION_PICTURES = {
@@ -25,6 +25,11 @@ export const SECTION_PICTURES = {
   testimonials: "/admin/sections/testimonials.svg",
   "community-header": "/admin/sections/community-header.svg",
   "community-carousel": "/admin/sections/community-carousel.svg",
+  text: "/admin/sections/text.svg",
+  "picture-layout": "/admin/sections/picture-layout.svg",
+  "data-table": "/admin/sections/data-table.svg",
+  chart: "/admin/sections/chart.svg",
+  "key-figures": "/admin/sections/key-figures.svg",
 } as const;
 export type SectionPictureKey = keyof typeof SECTION_PICTURES;
 

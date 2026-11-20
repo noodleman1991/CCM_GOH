@@ -14,6 +14,9 @@ import { PortableTextWithReadMore } from "@/components/portable-text-with-read-m
 import { YouTubeConsentGate } from '@/components/cookie-consent/youtube-consent-gate';
 import { headingId } from "@/lib/portable-text-headings";
 import { ZoomableImage } from "@/components/ui/zoomable-image";
+import DataTable from "@/components/blocks/data/data-table";
+import ChartFigure from "@/components/blocks/data/chart-figure";
+import KeyFigures from "@/components/blocks/data/key-figures";
 
 // UI labels for the renderer, keyed by locale. createPortableTextComponents is
 // a plain function (no hooks) consumed by both server pages and client
@@ -314,41 +317,46 @@ const createPortableTextComponents = (
       // (renderStatus !== "ok") or that were never rendered are withheld.
       storyChart: ({ value }) => {
         if (value?.renderStatus !== "ok" || !value?.renderedSvg) return null;
-        // Editorial chart frame (X2): the SVG carries title+unit; the frame
-        // adds caption + source with a link — the metadata that makes a chart
-        // citable research content instead of a floating picture.
+        // Editorial chart frame (X2), shared with the Chart section: the SVG
+        // carries title+unit; the frame adds caption + source with a link.
         return (
-          <figure className="my-10 rounded-2xl border border-border p-5 sm:p-6">
-            <div
-              className="overflow-x-auto [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
-              dir="ltr"
-              // Safe: sanitized server-side (lib/story-blocks/sanitize-svg.ts) before storage.
-              dangerouslySetInnerHTML={{ __html: value.renderedSvg }}
-            />
-            {(value.caption || value.source) && (
-              <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-3 text-start text-[13px] leading-relaxed text-muted-foreground">
-                {value.caption && <span>{value.caption}</span>}
-                {value.source && (
-                  <span>
-                    <span className="font-bold text-foreground/80">{ptLabels(locale).source}: </span>
-                    {value.sourceUrl ? (
-                      <a
-                        href={value.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-ccm-sea underline underline-offset-2"
-                      >
-                        <bdi>{value.source}</bdi>
-                      </a>
-                    ) : (
-                      <bdi>{value.source}</bdi>
-                    )}
-                  </span>
-                )}
-              </figcaption>
-            )}
-          </figure>
+          <ChartFigure
+            embedded
+            svg={value.renderedSvg}
+            alt={value.alt}
+            caption={value.caption}
+            source={value.source}
+            sourceUrl={value.sourceUrl}
+            locale={locale}
+          />
         );
+      },
+
+      // A table pasted from a spreadsheet (2026-11-20) — the Data table section's component.
+      dataTable: ({ value }) => (
+        <DataTable
+          embedded
+          data={value?.data}
+          highlight={value?.highlight}
+          firstColumnLabels={value?.firstColumnLabels}
+          caption={value?.caption}
+          source={value?.source}
+          sourceUrl={value?.sourceUrl}
+          locale={locale}
+        />
+      ),
+
+      // Two to six big numbers (2026-11-20) — the Key figures section's component.
+      keyFigures: ({ value }) => {
+        const items = (Array.isArray(value?.items) ? value.items : [])
+          .filter((i: { value?: string; label?: string }) => i?.value && i?.label)
+          .map((i: { id?: string; _key?: string; value: string; label: string; note?: string | null }, n: number) => ({
+            _key: i._key ?? i.id ?? String(n),
+            value: i.value,
+            label: i.label,
+            note: i.note ?? null,
+          }));
+        return <KeyFigures embedded items={items} source={value?.source} locale={locale} />;
       },
 
       // "Data & story" mermaid diagram (Task E8): same withheld-from-publish

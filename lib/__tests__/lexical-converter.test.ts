@@ -15,7 +15,7 @@ import {
   type SerializedListNode,
   type SerializedParagraphNode,
 } from "@/lib/content/internal/lexical";
-import { richTextEditor, richTextEmbedBlocks, richTextInlineBlocks } from "@/payload/blocks/rich-text-embeds";
+import { richTextEditor, richTextEmbedBlocks, CMS_ONLY_EMBED_TYPES, richTextInlineBlocks } from "@/payload/blocks/rich-text-embeds";
 import { lexicalToPortableText } from "@/lib/content/internal/lexical-to-portable-text";
 import { portableTextToTiptap, tiptapToPortableText } from "@/components/forms/editor/pt-convert";
 import fixtures from "./fixtures/portable-text.json";
@@ -398,7 +398,8 @@ describe("portableTextToLexical — embeds", () => {
 
 describe("the block registry and the converter agree", () => {
   it("every blockType the converter emits is a registered lexical block", () => {
-    expect(richTextEmbedBlocks.map((b) => b.slug).sort()).toEqual([...EMBED_BLOCK_TYPES].sort());
+    // Plus the embeds that exist only in the CMS (never in Sanity data, so never emitted by the importer).
+    expect(richTextEmbedBlocks.map((b) => b.slug).sort()).toEqual([...EMBED_BLOCK_TYPES, ...CMS_ONLY_EMBED_TYPES].sort());
     expect(richTextInlineBlocks.map((b) => b.slug)).toEqual([FOOTNOTE_BLOCK_TYPE]);
   });
 

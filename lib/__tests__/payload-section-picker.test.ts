@@ -41,8 +41,8 @@ describe("section picker", () => {
     expect(mode?.admin?.description).toBe("Old automatic setting — use a Content feed section instead.");
   });
 
-  it("has the six groups in order", () => {
-    expect(SECTION_GROUPS).toEqual(["Openings", "Text & media", "Content", "Maps", "Calls to action", "Logos & quotes"]);
+  it("has the seven groups in order (Data & reports added 2026-11-20)", () => {
+    expect(SECTION_GROUPS).toEqual(["Openings", "Text & media", "Content", "Data & reports", "Maps", "Calls to action", "Logos & quotes"]);
   });
 
   it("has a picture file for every section", () => {

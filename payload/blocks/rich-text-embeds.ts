@@ -1,6 +1,9 @@
 import type { Block } from "payload";
 import { BlocksFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
 import { featuresWithSafeLinks } from "@/payload/fields/link";
+import { renderedSvgHook, renderStatusHook } from "@/payload/hooks/render-story-chart";
+import { dataTableFields } from "@/payload/blocks/data-table";
+import { keyFigureItemsField } from "@/payload/blocks/key-figures";
 
 /**
  * The embed vocabulary of Sanity's Portable Text, registered as Payload
@@ -194,6 +197,16 @@ export const richTextStoryChart: Block = {
     { name: "title", type: "text" },
     { name: "unit", type: "text", admin: { description: "e.g. %, households, °C — shown under the title." } },
     {
+      name: "pastedData",
+      type: "textarea",
+      label: "Paste data",
+      admin: {
+        rows: 5,
+        description:
+          "Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below and draws the chart.",
+      },
+    },
+    {
       name: "data",
       type: "array",
       label: "Data rows (single series — legacy)",
@@ -235,13 +248,16 @@ export const richTextStoryChart: Block = {
     {
       name: "renderedSvg",
       type: "textarea",
-      admin: { readOnly: true, description: "Sanitized SVG produced by the render API at save time. Do not edit." },
+      // Drawn on every save (payload/hooks/render-story-chart.ts) — before 2026-11-20 only the members' editor filled it.
+      hooks: { beforeChange: [renderedSvgHook] },
+      admin: { readOnly: true, hidden: true, description: "The drawn chart, made on save. Do not edit." },
     },
     {
       name: "renderStatus",
       type: "select",
       options: ["ok", "failed"],
-      admin: { readOnly: true, description: 'Blocks whose status is not "ok" are withheld from the public page.' },
+      hooks: { beforeChange: [renderStatusHook] },
+      admin: { readOnly: true, description: '"failed" means the chart couldn\'t be drawn from the data, so the page leaves it out. Check the data rows.' },
     },
   ],
 };
@@ -316,6 +332,22 @@ export const richTextFootnote: Block = {
   ],
 };
 
+/** A table pasted from a spreadsheet, inside rich text (2026-11-20) — the Data table section's fields. */
+export const richTextDataTable: Block = {
+  slug: "dataTable",
+  interfaceName: "RichTextDataTableBlock",
+  labels: { singular: "Data table", plural: "Data tables" },
+  fields: dataTableFields({ localized: false }),
+};
+
+/** Two to six big numbers, inside rich text (2026-11-20) — the Key figures section's fields. */
+export const richTextKeyFigures: Block = {
+  slug: "keyFigures",
+  interfaceName: "RichTextKeyFiguresBlock",
+  labels: { singular: "Key figures", plural: "Key figures" },
+  fields: [keyFigureItemsField({ localized: false }), { name: "source", type: "text", label: "Source (optional)" }],
+};
+
 /** Block-level embeds, in the order the slash menu should offer them. */
 export const richTextEmbedBlocks: Block[] = [
   richTextImage,
@@ -324,9 +356,14 @@ export const richTextEmbedBlocks: Block[] = [
   richTextInfoBox,
   richTextStoryTimeline,
   richTextStoryChart,
+  richTextDataTable,
+  richTextKeyFigures,
   richTextStoryMermaid,
   richTextCode,
 ];
+
+/** Embeds that exist only in the CMS — never in Sanity's Portable Text, so the importer never emits them. */
+export const CMS_ONLY_EMBED_TYPES = ["dataTable", "keyFigures"] as const;
 
 /** Inline embeds. Only the footnote annotation needs one. */
 export const richTextInlineBlocks: Block[] = [richTextFootnote];

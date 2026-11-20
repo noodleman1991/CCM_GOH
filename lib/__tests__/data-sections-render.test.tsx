@@ -1,0 +1,98 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+vi.mock("server-only", () => ({}));
+// The enlarge dialog needs the app's message provider; these tests are about layout.
+vi.mock("@/components/ui/zoomable-image", () => ({
+  ZoomableImage: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
+
+import DataTable from "@/components/blocks/data/data-table";
+import KeyFigures from "@/components/blocks/data/key-figures";
+import ChartFigure from "@/components/blocks/data/chart-figure";
+import PictureLayout from "@/components/blocks/picture-layout";
+
+const html = (el: React.ReactElement) => renderToStaticMarkup(el);
+
+describe("Data table on the site", () => {
+  const data = "Region\tShare\tHouseholds\nSSA\t72%\t1204\nLAC\t64%\t980";
+
+  it("renders a header cell per column and every row", () => {
+    const out = html(<DataTable data={data} locale="en" />);
+    expect(out.match(/<th/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(out).toContain("SSA");
+    expect(out).toContain("LAC");
+  });
+
+  it("marks the highlighted column on every one of its cells", () => {
+    const out = html(<DataTable data={data} highlight="column:Share" locale="en" />);
+    expect(out.match(/data-highlight="column"/g)?.length).toBe(3);
+  });
+
+  it("marks the highlighted row", () => {
+    const out = html(<DataTable data={data} highlight="row:LAC" locale="en" />);
+    expect(out.match(/data-highlight="row"/g)?.length).toBe(1);
+  });
+
+  it("formats numbers for the reader's language and lines them up at the end", () => {
+    const out = html(<DataTable data={data} locale="en" />);
+    expect(out).toContain("1,204");
+    expect(out).toMatch(/class="[^"]*text-end[^"]*"[^>]*><bdi>1,204<\/bdi>/);
+    expect(html(<DataTable data={data} locale="ar" />)).toContain(new Intl.NumberFormat("ar").format(1204));
+  });
+
+  it("names its source, linked when there is a link", () => {
+    const out = html(<DataTable data={data} source="Survey 2023" sourceUrl="https://example.org/s" locale="en" />);
+    expect(out).toContain('href="https://example.org/s"');
+    expect(out).toContain("Survey 2023");
+  });
+
+  it("renders nothing for an empty paste", () => {
+    expect(html(<DataTable data="" locale="en" />)).toBe("");
+  });
+});
+
+describe("Key figures on the site", () => {
+  it("shows each final figure in the server markup (no script needed to read it)", () => {
+    const out = html(
+      <KeyFigures
+        locale="en"
+        items={[
+          { _key: "a", value: "72%", label: "lost income" },
+          { _key: "b", value: "1,204", label: "households" },
+        ]}
+      />,
+    );
+    expect(out).toContain("72%");
+    expect(out).toContain("1,204");
+    expect(out).toContain("lost income");
+  });
+});
+
+describe("Chart frame", () => {
+  it("keeps the chart left-to-right even on Arabic pages, with its caption", () => {
+    const out = html(<ChartFigure svg="<svg></svg>" caption="Income lost" source="Survey" locale="ar" />);
+    expect(out).toContain('dir="ltr"');
+    expect(out).toContain("Income lost");
+  });
+});
+
+describe("Picture layout", () => {
+  const image = (id: string) => ({
+    asset: { _id: id, url: `https://cdn.example.org/${id}.jpg`, metadata: { dimensions: { width: 1200, height: 800 } } },
+    alt: `Picture ${id}`,
+  });
+  const items = ["a", "b", "c"].map((id) => ({ _key: id, image: image(id), caption: `Caption ${id}`, credit: null }));
+
+  it("makes the first picture large in the feature layout", () => {
+    const out = html(<PictureLayout layout="feature" items={items} locale="en" />);
+    const first = out.indexOf("Caption a");
+    expect(out.slice(0, first)).toContain("@content-md/page:row-span-2");
+  });
+
+  it("shows captions and credits", () => {
+    const out = html(<PictureLayout layout="grid" items={[{ ...items[0], credit: "A. Person" }]} locale="en" />);
+    expect(out).toContain("Caption a");
+    expect(out).toContain("A. Person");
+  });
+});

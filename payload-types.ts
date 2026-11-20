@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     regionalCommunities: RegionalCommunity;
+    specialCommunities: SpecialCommunity;
     regionalCommunityPages: RegionalCommunityPage;
     docsChapters: DocsChapter;
     newsPosts: NewsPost;
@@ -99,6 +100,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     regionalCommunities: RegionalCommunitiesSelect<false> | RegionalCommunitiesSelect<true>;
+    specialCommunities: SpecialCommunitiesSelect<false> | SpecialCommunitiesSelect<true>;
     regionalCommunityPages: RegionalCommunityPagesSelect<false> | RegionalCommunityPagesSelect<true>;
     docsChapters: DocsChaptersSelect<false> | DocsChaptersSelect<true>;
     newsPosts: NewsPostsSelect<false> | NewsPostsSelect<true>;
@@ -244,10 +246,15 @@ export interface Page {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -267,10 +274,15 @@ export interface Page {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -1131,10 +1143,15 @@ export interface RegionalCommunity {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -1156,10 +1173,15 @@ export interface RegionalCommunity {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -1238,7 +1260,67 @@ export interface Author {
  * via the `definition` "CommunityHeaderBlock".
  */
 export interface CommunityHeaderBlock {
+  /**
+   * Empty: “Regional Community of Practice”, or “Community of practice” for other communities.
+   */
+  kicker?: string | null;
+  /**
+   * Empty: the community's name.
+   */
+  title?: string | null;
+  /**
+   * Empty: the community's tagline, or a standard welcome line.
+   */
   intro?: string | null;
+  /**
+   * Up to two. Empty: “Get involved”.
+   */
+  links?:
+    | {
+        /**
+         * Button text.
+         */
+        title?: string | null;
+        /**
+         * Full URL (https://…) or an internal path starting with /
+         */
+        href?: string | null;
+        target?: boolean | null;
+        buttonVariant?: {
+          variant?:
+            | (
+                | 'default'
+                | 'secondary'
+                | 'outline'
+                | 'ghost'
+                | 'link'
+                | 'invert'
+                | 'light-invert'
+                | 'destructive'
+                | 'primary'
+              )
+            | null;
+          size?: ('default' | 'lg' | 'wide' | 'sm' | 'thick') | null;
+          stroke?: ('none' | 'light' | 'midnight') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty: a regional community shows its region on the map.
+   */
+  image?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Colours the small line, the picture's frame and the numbers.
+   */
+  accent?: ('gold' | 'sky' | 'aqua' | 'green' | 'amber') | null;
+  /**
+   * Members, case studies and stories, counted live. Zeros are never shown.
+   */
+  showNumbers?: boolean | null;
   /**
    * Add padding to the section.
    */
@@ -1373,6 +1455,114 @@ export interface Hero2Block {
   id?: string | null;
   blockName?: string | null;
   blockType: 'hero2';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextSectionBlock".
+ */
+export interface TextSectionBlock {
+  /**
+   * Type / to add a heading, picture, video, chart, table or key figures.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  width?: ('reading' | 'wide') | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  chapter?: {
+    /**
+     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
+     */
+    kind?:
+      | (
+          | 'none'
+          | 'overview'
+          | 'agendas'
+          | 'caseStudies'
+          | 'news'
+          | 'events'
+          | 'voices'
+          | 'members'
+          | 'partners'
+          | 'custom'
+        )
+      | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PicturesBlock".
+ */
+export interface PicturesBlock {
+  heading?: string | null;
+  layout?: ('grid' | 'feature' | 'pair' | 'full') | null;
+  items?:
+    | {
+        image: string | Media;
+        /**
+         * For people using screen readers. Leave empty if the caption says it.
+         */
+        alt?: string | null;
+        caption?: string | null;
+        /**
+         * Who took or made it.
+         */
+        credit?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  chapter?: {
+    /**
+     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
+     */
+    kind?:
+      | (
+          | 'none'
+          | 'overview'
+          | 'agendas'
+          | 'caseStudies'
+          | 'news'
+          | 'events'
+          | 'voices'
+          | 'members'
+          | 'partners'
+          | 'custom'
+        )
+      | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pictures';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1622,7 +1812,7 @@ export interface ContentFeedBlock {
   };
   sort?: ('newest' | 'featuredFirst' | 'upcomingSoonest' | 'myOrder') | null;
   count?: number | null;
-  layout?: ('grid' | 'carousel' | 'list') | null;
+  layout?: ('spotlight' | 'grid' | 'carousel' | 'list') | null;
   /**
    * Showing one kind? The link goes to its page automatically. Showing several? Add your own link and text.
    */
@@ -1631,6 +1821,14 @@ export interface ContentFeedBlock {
     href?: string | null;
     label?: string | null;
   };
+  /**
+   * Empty: “Nothing on the calendar just yet”.
+   */
+  emptyTitle?: string | null;
+  /**
+   * Empty: a standard line asking people to share their event.
+   */
+  emptyText?: string | null;
   chapter?: {
     /**
      * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
@@ -2282,6 +2480,175 @@ export interface ResearchOutput {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KeyFiguresBlock".
+ */
+export interface KeyFiguresBlock {
+  heading?: string | null;
+  items?:
+    | {
+        /**
+         * e.g. 72%, 1,204, $3m, Over 300
+         */
+        value: string;
+        label: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  source?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  chapter?: {
+    /**
+     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
+     */
+    kind?:
+      | (
+          | 'none'
+          | 'overview'
+          | 'agendas'
+          | 'caseStudies'
+          | 'news'
+          | 'events'
+          | 'voices'
+          | 'members'
+          | 'partners'
+          | 'custom'
+        )
+      | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'keyFigures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ChartSectionBlock".
+ */
+export interface ChartSectionBlock {
+  /**
+   * Shown above the chart.
+   */
+  heading?: string | null;
+  chartType: 'bar' | 'groupedBar' | 'stackedBar' | 'line' | 'area' | 'pie' | 'donut';
+  /**
+   * Paste from a spreadsheet: names in the first column, one column of numbers per series, column names in the first row. Or type pairs like: Gazi 72, Vanga 64.
+   */
+  data: string;
+  /**
+   * Type the column name of the series that tells the story. It turns amber; the rest stay blue.
+   */
+  highlight?: string | null;
+  /**
+   * e.g. %, households, °C — shown under the title.
+   */
+  unit?: string | null;
+  /**
+   * One or two sentences for people using screen readers, e.g. 'Most households in Gazi lost income after the 2023 floods.'
+   */
+  alt: string;
+  annotations?:
+    | {
+        atLabel: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  threshold?: {
+    value?: number | null;
+    label?: string | null;
+  };
+  caption?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  chapter?: {
+    /**
+     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
+     */
+    kind?:
+      | (
+          | 'none'
+          | 'overview'
+          | 'agendas'
+          | 'caseStudies'
+          | 'news'
+          | 'events'
+          | 'voices'
+          | 'members'
+          | 'partners'
+          | 'custom'
+        )
+      | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'chart';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DataTableBlock".
+ */
+export interface DataTableBlock {
+  heading?: string | null;
+  /**
+   * Paste from a spreadsheet: select the cells in Excel or Google Sheets, copy, and paste here. The first row is the header.
+   */
+  data: string;
+  highlight?: string | null;
+  /**
+   * Keeps it in view when the table scrolls sideways on a phone.
+   */
+  firstColumnLabels?: boolean | null;
+  caption?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  chapter?: {
+    /**
+     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
+     */
+    kind?:
+      | (
+          | 'none'
+          | 'overview'
+          | 'agendas'
+          | 'caseStudies'
+          | 'news'
+          | 'events'
+          | 'voices'
+          | 'members'
+          | 'partners'
+          | 'custom'
+        )
+      | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dataTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "EventsCalendarBlock".
  */
 export interface EventsCalendarBlock {
@@ -2928,6 +3295,115 @@ export interface GridNewsBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'gridNews';
+}
+/**
+ * Communities of shared experience — Indigenous communities, Youth, Small farmers & fisher peoples: their details and their pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialCommunities".
+ */
+export interface SpecialCommunity {
+  id: string;
+  /**
+   * Leave empty and it is made from the name when you save.
+   */
+  slug: string;
+  name: string;
+  /**
+   * One line about this community, shown on its card in menus and lists.
+   */
+  tagline?: string | null;
+  /**
+   * The audience tags that mark this community's content (e.g. Farmers and Fisher People). Used for the numbers in the header.
+   */
+  audiences?: (string | Tag)[] | null;
+  /**
+   * Shown on this community's card in lists.
+   */
+  cardImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Untick to take it out of menus and lists (the page stays reachable by its address).
+   */
+  active?: boolean | null;
+  /**
+   * Lower numbers come first in menus.
+   */
+  orderRank?: number | null;
+  /**
+   * Off: every language shows the same sections, with the words translated. On: each language gets its own list.
+   */
+  layoutPerLanguage?: boolean | null;
+  sections?:
+    | (
+        | CommunityHeaderBlock
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  sectionsByLanguage?:
+    | (
+        | CommunityHeaderBlock
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  noindex?: boolean | null;
+  ogImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3768,6 +4244,10 @@ export interface PayloadLockedDocument {
         value: string | RegionalCommunity;
       } | null)
     | ({
+        relationTo: 'specialCommunities';
+        value: string | SpecialCommunity;
+      } | null)
+    | ({
         relationTo: 'regionalCommunityPages';
         value: string | RegionalCommunityPage;
       } | null)
@@ -3932,10 +4412,15 @@ export interface PagesSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -3955,10 +4440,15 @@ export interface PagesSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -4594,6 +5084,8 @@ export interface ContentFeedBlockSelect<T extends boolean = true> {
         href?: T;
         label?: T;
       };
+  emptyTitle?: T;
+  emptyText?: T;
   chapter?:
     | T
     | {
@@ -4731,6 +5223,158 @@ export interface FormNewsletterBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextSectionBlock_select".
+ */
+export interface TextSectionBlockSelect<T extends boolean = true> {
+  body?: T;
+  width?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  chapter?:
+    | T
+    | {
+        kind?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PicturesBlock_select".
+ */
+export interface PicturesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  layout?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        caption?: T;
+        credit?: T;
+        id?: T;
+      };
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  chapter?:
+    | T
+    | {
+        kind?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KeyFiguresBlock_select".
+ */
+export interface KeyFiguresBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        note?: T;
+        id?: T;
+      };
+  source?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  chapter?:
+    | T
+    | {
+        kind?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ChartSectionBlock_select".
+ */
+export interface ChartSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  chartType?: T;
+  data?: T;
+  highlight?: T;
+  unit?: T;
+  alt?: T;
+  annotations?:
+    | T
+    | {
+        atLabel?: T;
+        text?: T;
+        id?: T;
+      };
+  threshold?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+      };
+  caption?: T;
+  source?: T;
+  sourceUrl?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  chapter?:
+    | T
+    | {
+        kind?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DataTableBlock_select".
+ */
+export interface DataTableBlockSelect<T extends boolean = true> {
+  heading?: T;
+  data?: T;
+  highlight?: T;
+  firstColumnLabels?: T;
+  caption?: T;
+  source?: T;
+  sourceUrl?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  chapter?:
+    | T
+    | {
+        kind?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CommunityCarouselBlock_select".
  */
 export interface CommunityCarouselBlockSelect<T extends boolean = true> {
@@ -4808,10 +5452,15 @@ export interface RegionalCommunitiesSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -4833,10 +5482,15 @@ export interface RegionalCommunitiesSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -4868,7 +5522,32 @@ export interface RegionalCommunitiesSelect<T extends boolean = true> {
  * via the `definition` "CommunityHeaderBlock_select".
  */
 export interface CommunityHeaderBlockSelect<T extends boolean = true> {
+  kicker?: T;
+  title?: T;
   intro?: T;
+  links?:
+    | T
+    | {
+        title?: T;
+        href?: T;
+        target?: T;
+        buttonVariant?:
+          | T
+          | {
+              variant?: T;
+              size?: T;
+              stroke?: T;
+            };
+        id?: T;
+      };
+  image?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  accent?: T;
+  showNumbers?: T;
   padding?:
     | T
     | {
@@ -4904,6 +5583,96 @@ export interface CommunityMembersBlockSelect<T extends boolean = true> {
       };
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "specialCommunities_select".
+ */
+export interface SpecialCommunitiesSelect<T extends boolean = true> {
+  id?: T;
+  slug?: T;
+  name?: T;
+  tagline?: T;
+  audiences?: T;
+  cardImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  active?: T;
+  orderRank?: T;
+  layoutPerLanguage?: T;
+  sections?:
+    | T
+    | {
+        communityHeader?: T | CommunityHeaderBlockSelect<T>;
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  sectionsByLanguage?:
+    | T
+    | {
+        communityHeader?: T | CommunityHeaderBlockSelect<T>;
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  meta_title?: T;
+  meta_description?: T;
+  noindex?: T;
+  ogImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6598,10 +7367,15 @@ export interface Homepage {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -6621,10 +7395,15 @@ export interface Homepage {
         | Hero2Block
         | SectionHeaderBlock
         | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
         | Carousel1Block
         | TimelineRowBlock
         | FaqsBlock
         | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
         | EventsCalendarBlock
         | PeopleWidgetBlock
         | GridRowBlock
@@ -7599,10 +8378,15 @@ export interface HomepageSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -7622,10 +8406,15 @@ export interface HomepageSelect<T extends boolean = true> {
         hero2?: T | Hero2BlockSelect<T>;
         sectionHeader?: T | SectionHeaderBlockSelect<T>;
         splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
         carousel1?: T | Carousel1BlockSelect<T>;
         timelineRow?: T | TimelineRowBlockSelect<T>;
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
         peopleWidget?: T | PeopleWidgetBlockSelect<T>;
         gridRow?: T | GridRowBlockSelect<T>;
@@ -8287,6 +9076,10 @@ export interface RichTextStoryChartBlock {
    * e.g. %, households, °C — shown under the title.
    */
   unit?: string | null;
+  /**
+   * Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below and draws the chart.
+   */
+  pastedData?: string | null;
   data?:
     | {
         label?: string | null;
@@ -8322,16 +9115,58 @@ export interface RichTextStoryChartBlock {
    */
   alt?: string | null;
   /**
-   * Sanitized SVG produced by the render API at save time. Do not edit.
+   * The drawn chart, made on save. Do not edit.
    */
   renderedSvg?: string | null;
   /**
-   * Blocks whose status is not "ok" are withheld from the public page.
+   * "failed" means the chart couldn't be drawn from the data, so the page leaves it out. Check the data rows.
    */
   renderStatus?: ('ok' | 'failed') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'storyChart';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextDataTableBlock".
+ */
+export interface RichTextDataTableBlock {
+  /**
+   * Paste from a spreadsheet: select the cells in Excel or Google Sheets, copy, and paste here. The first row is the header.
+   */
+  data: string;
+  highlight?: string | null;
+  /**
+   * Keeps it in view when the table scrolls sideways on a phone.
+   */
+  firstColumnLabels?: boolean | null;
+  caption?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dataTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextKeyFiguresBlock".
+ */
+export interface RichTextKeyFiguresBlock {
+  items?:
+    | {
+        /**
+         * e.g. 72%, 1,204, $3m, Over 300
+         */
+        value: string;
+        label: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  source?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'keyFigures';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -28,6 +28,11 @@ import ContentFeed from "@/components/blocks/content-feed";
 import CommunityCarousel from "@/components/blocks/community-carousel/community-carousel";
 import CommunityHeader from "@/components/blocks/community-header";
 import CommunityMembers from "@/components/blocks/community-members";
+import TextSection from "@/components/blocks/text-section";
+import PictureLayout from "@/components/blocks/picture-layout";
+import DataTable from "@/components/blocks/data/data-table";
+import ChartFigure from "@/components/blocks/data/chart-figure";
+import KeyFigures from "@/components/blocks/data/key-figures";
 
 export const componentMap: Record<string, React.ElementType> = {
     "hero-1": Hero1,
@@ -55,4 +60,9 @@ export const componentMap: Record<string, React.ElementType> = {
     "community-carousel": CommunityCarousel,
     "community-header": CommunityHeader,
     "community-members": CommunityMembers,
+    "text-section": TextSection,
+    "picture-layout": PictureLayout,
+    "data-table": DataTable,
+    "chart-section": ChartFigure,
+    "key-figures": KeyFigures,
 };

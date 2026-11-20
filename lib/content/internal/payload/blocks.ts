@@ -100,6 +100,7 @@ import { imageGroup, mediaOf } from "@/lib/content/internal/image-shape";
 import { groqObject, localized, orNull, type LocalizedRaw } from "@/lib/content/internal/localized";
 import { agendaCardProjection } from "@/lib/content/internal/payload/outputs";
 import { portableText } from "@/lib/content/internal/payload/rich-text";
+import { chartSectionSvg } from "@/lib/data/chart-section";
 import { isRegionCode, type RegionCode } from "@/lib/maps/region-codes";
 
 type Row = Record<string, unknown>;
@@ -825,6 +826,17 @@ function mapSplitColumn(row: unknown): Row | undefined {
 function mapBlock(row: unknown): Row | undefined {
   if (!isRow(row)) return undefined;
   switch (row.blockType) {
+    // Data & picture sections (2026-11-20).
+    case "textSection":
+      return textSectionBlock(row);
+    case "pictures":
+      return picturesBlock(row);
+    case "dataTable":
+      return dataTableBlock(row);
+    case "chart":
+      return chartSectionBlock(row);
+    case "keyFigures":
+      return keyFiguresBlock(row);
     case "hero1":
       return hero1Block(row);
     case "splitRow":
@@ -1074,6 +1086,72 @@ function atlasEmbedBlock(row: Row): Row | undefined {
   const region = regionOrNull(row.region);
   if (!region) return undefined;
   return groqObject({ _key: blockKey(row), _type: "atlas-embed", region, showBreakdown: row.showBreakdown !== false });
+}
+
+// ---------------------------------------------------------------------------
+// Data & picture sections (2026-11-20)
+// ---------------------------------------------------------------------------
+//
+// Each returns exactly what its component reads; a section with nothing to
+// show (no picture, an empty paste, data the chart engine can't draw) is
+// dropped like an unknown block, so a page never shows an empty frame.
+
+function textSectionBlock(row: Row): Row | undefined {
+  const body = richText(row.body);
+  if (!body || body.length === 0) return undefined;
+  return { _key: blockKey(row), _type: "text-section", body, width: row.width === "wide" ? "wide" : "reading", padding: paddingObject(row.padding) };
+}
+
+function picturesBlock(row: Row): Row | undefined {
+  const items = (Array.isArray(row.items) ? row.items : []).filter(isRow).flatMap((item) => {
+    const image = projectedImage({ asset: item.image, alt: item.alt });
+    return image ? [{ _key: blockKey(item), image, caption: text(item.caption) ?? null, credit: text(item.credit) ?? null }] : [];
+  });
+  if (items.length === 0) return undefined;
+  const layout = ["grid", "feature", "pair", "full"].includes(String(row.layout)) ? String(row.layout) : "grid";
+  return { _key: blockKey(row), _type: "picture-layout", heading: text(row.heading) ?? null, layout, items, padding: paddingObject(row.padding) };
+}
+
+function dataTableBlock(row: Row): Row | undefined {
+  const data = text(row.data);
+  if (!data || !data.trim()) return undefined;
+  return {
+    _key: blockKey(row),
+    _type: "data-table",
+    heading: text(row.heading) ?? null,
+    data,
+    highlight: text(row.highlight) ?? null,
+    firstColumnLabels: row.firstColumnLabels !== false,
+    caption: text(row.caption) ?? null,
+    source: text(row.source) ?? null,
+    sourceUrl: text(row.sourceUrl) ?? null,
+    padding: paddingObject(row.padding),
+  };
+}
+
+function chartSectionBlock(row: Row): Row | undefined {
+  const svg = chartSectionSvg(row);
+  if (!svg) return undefined;
+  return {
+    _key: blockKey(row),
+    _type: "chart-section",
+    svg,
+    alt: text(row.alt) ?? null,
+    caption: text(row.caption) ?? null,
+    source: text(row.source) ?? null,
+    sourceUrl: text(row.sourceUrl) ?? null,
+    padding: paddingObject(row.padding),
+  };
+}
+
+function keyFiguresBlock(row: Row): Row | undefined {
+  const items = (Array.isArray(row.items) ? row.items : []).filter(isRow).flatMap((item) => {
+    const value = text(item.value);
+    const label = text(item.label);
+    return value && label ? [{ _key: blockKey(item), value, label, note: text(item.note) ?? null }] : [];
+  });
+  if (items.length === 0) return undefined;
+  return { _key: blockKey(row), _type: "key-figures", heading: text(row.heading) ?? null, items, source: text(row.source) ?? null, padding: paddingObject(row.padding) };
 }
 
 /**

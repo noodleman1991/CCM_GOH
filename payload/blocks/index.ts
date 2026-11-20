@@ -25,6 +25,11 @@ import { contentFeed } from "@/payload/blocks/content-feed";
 import { communityHeader } from "@/payload/blocks/community-header";
 import { communityMembers } from "@/payload/blocks/community-members";
 import { communityCarousel } from "@/payload/blocks/community-carousel";
+import { textSection } from "@/payload/blocks/text-section";
+import { pictures } from "@/payload/blocks/pictures";
+import { dataTable } from "@/payload/blocks/data-table";
+import { chart } from "@/payload/blocks/chart";
+import { keyFigures } from "@/payload/blocks/key-figures";
 
 export {
   hero1,
@@ -53,6 +58,11 @@ export {
   communityHeader,
   communityMembers,
   communityCarousel,
+  textSection,
+  pictures,
+  dataTable,
+  chart,
+  keyFigures,
 };
 
 /**
