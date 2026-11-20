@@ -93,6 +93,14 @@ describe("notification destinations", () => {
     expect(db.collaborationThread.findMany).toHaveBeenCalledTimes(1);
   });
 
+  it("links an @mention inside a doc straight to that doc", async () => {
+    db.collaborationDoc.findMany.mockResolvedValue([{ id: "doc9", collaborationId: "c4" }]);
+    const [href] = await resolveNotificationHrefs([
+      { type: "MENTION", entityType: "collaborationDoc", entityId: "doc9", snippet: "Interview guide" },
+    ]);
+    expect(href).toBe("/collaborations/c4?tab=docs&doc=doc9");
+  });
+
   it("gives no link to a 'you were removed' notification", async () => {
     const [href] = await resolveNotificationHrefs([
       {

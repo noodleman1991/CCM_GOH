@@ -5,24 +5,34 @@ export const STARTER_STAGES = ["To do", "In progress", "Done"] as const;
 
 export const STARTER_DOC_TITLE = "Welcome";
 
-/** A minimal Portable Text starter body (one paragraph of guidance). */
-export function starterDocContent(): unknown[] {
-  return [
-    {
-      _type: "block",
-      _key: "seed0",
-      style: "normal",
-      markDefs: [],
-      children: [
-        {
-          _type: "span",
-          _key: "seed0s",
-          marks: [],
-          text: "Welcome to your workspace. Use Docs to draft, Plan to track stages, and Outputs to link the hub content you are producing.",
-        },
-      ],
-    },
-  ];
+const text = (t: string, marks?: { type: string }[]) => ({ type: "text", text: t, ...(marks ? { marks } : {}) });
+const para = (...parts: ReturnType<typeof text>[]) => ({ type: "paragraph", content: parts });
+const todo = (...parts: ReturnType<typeof text>[]) => ({
+  type: "taskItem",
+  attrs: { checked: false },
+  content: [para(...parts)],
+});
+
+/** The starter doc (editor JSON): what the doc can do, as a to-do list the
+ *  team ticks off while trying it. */
+export function starterDocContent(): { type: "doc"; content: unknown[] } {
+  const b = [{ type: "bold" }];
+  return {
+    type: "doc",
+    content: [
+      { type: "heading", attrs: { level: 2 }, content: [text("Start here")] },
+      para(text("This doc is shared by everyone in the workspace and saves as you type. Try these:")),
+      {
+        type: "taskList",
+        content: [
+          todo(text("Type "), text("/", b), text(" on an empty line to add a heading, a to-do list, a table or a callout.")),
+          todo(text("Select any words and choose "), text("Comment", b), text(" to discuss them right beside the text.")),
+          todo(text("Type "), text("@", b), text(" and a name to bring a teammate in. They get a notification.")),
+          todo(text("Write down what this collaboration is for, who it helps, and what you will make together.")),
+        ],
+      },
+    ],
+  };
 }
 
 /**

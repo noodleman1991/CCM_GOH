@@ -1,15 +1,17 @@
 import { describe, it, expect, vi } from "vitest";
 import { STARTER_STAGES, STARTER_DOC_TITLE, starterDocContent, seedWorkspace } from "@/lib/collaboration/seed";
+import { isTiptapDoc } from "@/lib/collaboration/doc-content";
 
 describe("workspace seed", () => {
   it("defines the three starter stages in order", () => {
     expect(STARTER_STAGES).toEqual(["To do", "In progress", "Done"]);
   });
 
-  it("starterDocContent is a non-empty portable-text array", () => {
+  it("starterDocContent is a non-empty editor doc with a to-do list", () => {
     const c = starterDocContent();
-    expect(Array.isArray(c)).toBe(true);
-    expect(c.length).toBeGreaterThan(0);
+    expect(isTiptapDoc(c)).toBe(true);
+    expect(c.content.length).toBeGreaterThan(0);
+    expect(JSON.stringify(c)).toContain('"taskList"');
   });
 
   it("seedWorkspace creates a plan, its stages (ordered), and a starter doc", async () => {

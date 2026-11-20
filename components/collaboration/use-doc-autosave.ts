@@ -96,7 +96,8 @@ export function useDocAutosave(
   // to confirm. Unmount (tab switch inside the workspace) flushes everything.
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (pending.current.size === 0) return;
+      // Unsent edits OR a save still in flight (navigation would abort it).
+      if (pending.current.size === 0 && inflight.current.size === 0) return;
       void flush();
       e.preventDefault();
     };

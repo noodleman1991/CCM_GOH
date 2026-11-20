@@ -39,6 +39,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
     [...new Set(rows.filter((r) => r.entityType === entityType && r.entityId).map((r) => r.entityId!))];
 
   const threadIds = idsOf("collaborationThread");
+  const directDocIds = idsOf("collaborationDoc");
   const commentIds = idsOf("comment");
 
   // Comments → their target (a workspace thread / doc / file, or public content).
@@ -55,7 +56,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
   const targetIds = (t: string) => comments.filter((c) => c.targetType === t).map((c) => c.targetId);
 
   const allThreadIds = [...new Set([...threadIds, ...targetIds("collaborationThread")])];
-  const docIds = targetIds("collaborationDoc");
+  const docIds = [...new Set([...directDocIds, ...targetIds("collaborationDoc")])];
   const fileIds = targetIds("collaborationFile");
 
   const [threadsR, docsR, filesR] = await Promise.all([
@@ -101,6 +102,10 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
       case "collaborationThread": {
         const c = threadCollab.get(n.entityId);
         return c ? workspaceHref(c, "threads", { thread: n.entityId }) : null;
+      }
+      case "collaborationDoc": {
+        const c = docCollab.get(n.entityId);
+        return c ? workspaceHref(c, "docs", { doc: n.entityId }) : null;
       }
       case "comment": {
         const comment = commentById.get(n.entityId);

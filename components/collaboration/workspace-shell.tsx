@@ -368,6 +368,8 @@ export function WorkspaceShell({
               collaborationId={collaboration.id}
               initialDocs={docs}
               canEdit={canEdit}
+              canComment={isMember && myRole !== "VIEWER"}
+              members={collaboration.members.map((m) => ({ id: m.userId, label: m.name, image: m.image, username: m.username }))}
               openDocId={focus.doc ?? null}
               onOpenDoc={(docId, opts) => go("docs", docId ? { doc: docId } : {}, opts)}
             />
