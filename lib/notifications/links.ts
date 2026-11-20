@@ -40,6 +40,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
 
   const threadIds = idsOf("collaborationThread");
   const directDocIds = idsOf("collaborationDoc");
+  const taskIds = idsOf("task");
   const commentIds = idsOf("comment");
 
   // Comments → their target (a workspace thread / doc / file, or public content).
@@ -59,7 +60,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
   const docIds = [...new Set([...directDocIds, ...targetIds("collaborationDoc")])];
   const fileIds = targetIds("collaborationFile");
 
-  const [threadsR, docsR, filesR] = await Promise.all([
+  const [threadsR, docsR, filesR, tasksR] = await Promise.all([
     allThreadIds.length
       ? safeQuery(() =>
           prisma.collaborationThread.findMany({
@@ -84,12 +85,23 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
           })
         )
       : null,
+    taskIds.length
+      ? safeQuery(() =>
+          prisma.task.findMany({
+            where: { id: { in: taskIds } },
+            select: { id: true, stage: { select: { plan: { select: { collaborationId: true } } } } },
+          })
+        )
+      : null,
   ]);
   const collabOf = (r: typeof threadsR) =>
     new Map((r?.success ? r.data : []).map((x) => [x.id, x.collaborationId]));
   const threadCollab = collabOf(threadsR);
   const docCollab = collabOf(docsR);
   const fileCollab = collabOf(filesR);
+  const taskCollab = new Map(
+    (tasksR?.success ? tasksR.data : []).map((x) => [x.id, x.stage.plan.collaborationId])
+  );
 
   return rows.map((n) => {
     if (!n.entityId) return n.entityType === "contribution" ? "/dashboard/submissions" : null;
@@ -102,6 +114,10 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
       case "collaborationThread": {
         const c = threadCollab.get(n.entityId);
         return c ? workspaceHref(c, "threads", { thread: n.entityId }) : null;
+      }
+      case "task": {
+        const c = taskCollab.get(n.entityId);
+        return c ? workspaceHref(c, "plan", { task: n.entityId }) : null;
       }
       case "collaborationDoc": {
         const c = docCollab.get(n.entityId);

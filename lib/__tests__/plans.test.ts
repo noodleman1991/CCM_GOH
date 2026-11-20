@@ -42,9 +42,10 @@ const db = vi.hoisted(() => {
   return d;
 });
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
-vi.mock("@/lib/notifications/emit", () => ({ emitLifecycle: vi.fn(async () => {}) }));
+const emitMock = vi.hoisted(() => vi.fn(async (_e: unknown) => {}));
+vi.mock("@/lib/notifications/emit", () => ({ emitLifecycle: (e: unknown) => emitMock(e) }));
 
-import { addStage, addTask, cycleTaskStatus, deleteTask, reorderTasks, reorderStages, assignTask, renameStage } from "@/lib/actions/plans";
+import { addStage, addTask, cycleTaskStatus, deleteTask, reorderTasks, reorderStages, assignTask, renameStage, setTaskStatus } from "@/lib/actions/plans";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -209,5 +210,38 @@ describe("assignTask", () => {
     const res = await assignTask("c1", "tk1", null);
     expect(res.ok).toBe(true);
     expect(db.task.update).toHaveBeenCalledWith({ where: { id: "tk1" }, data: { assigneeId: null }, select: { title: true } });
+  });
+});
+
+describe("setTaskStatus", () => {
+  it("sets the status within this workspace only", async () => {
+    const res = await setTaskStatus("c1", "tk1", "DONE");
+    expect(res.ok).toBe(true);
+    expect(db.task.updateMany).toHaveBeenCalledWith({
+      where: { id: "tk1", stage: { plan: { collaborationId: "c1" } } },
+      data: { status: "DONE" },
+    });
+  });
+  it("refuses an unknown status", async () => {
+    const res = await setTaskStatus("c1", "tk1", "ARCHIVED" as never);
+    expect(res.ok).toBe(false);
+    expect(db.task.updateMany).not.toHaveBeenCalled();
+  });
+  it("refuses a task from another workspace", async () => {
+    db.task.updateMany.mockResolvedValueOnce({ count: 0 });
+    const res = await setTaskStatus("c1", "tk-other", "DONE");
+    expect(res.ok).toBe(false);
+  });
+  it("is blocked for non-editors", async () => {
+    authorizeCollabMock.mockRejectedValueOnce(new Error("Forbidden"));
+    const res = await setTaskStatus("c1", "tk1", "DONE");
+    expect(res.ok).toBe(false);
+  });
+});
+
+describe("assignment notification", () => {
+  it("points at the task itself", async () => {
+    await assignTask("c1", "tk1", "u2");
+    expect(emitMock).toHaveBeenCalledWith(expect.objectContaining({ kind: "task_assigned", taskId: "tk1", collaborationId: "c1" }));
   });
 });

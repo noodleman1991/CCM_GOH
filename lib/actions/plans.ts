@@ -127,6 +127,19 @@ export async function cycleTaskStatus(collaborationId: string, taskId: string): 
   return { ok: true, status: next };
 }
 
+const statusSchema = z.enum(["TODO", "IN_PROGRESS", "DONE"]);
+
+/** Set a task's status directly (task panel / the done checkbox). */
+export async function setTaskStatus(collaborationId: string, taskId: string, status: TaskStatus): Promise<Result> {
+  const auth = await canEdit(collaborationId);
+  if (!auth.ok) return auth;
+  const parsed = statusSchema.safeParse(status);
+  if (!parsed.success) return { ok: false, error: "Invalid status." };
+  const r = await prisma.task.updateMany({ where: taskScope(collaborationId, taskId), data: { status: parsed.data } });
+  if (r.count === 0) return OUT_OF_SCOPE;
+  return { ok: true };
+}
+
 /** Move a task to another stage (kanban / plan-step move). */
 export async function moveTask(collaborationId: string, taskId: string, toStageId: string): Promise<Result> {
   const auth = await canEdit(collaborationId);
@@ -228,8 +241,8 @@ export async function setTaskDescription(
             recipientId: u.id,
             type: "MENTION",
             actorId: actor?.id ?? null,
-            entityType: "collaboration",
-            entityId: collaborationId,
+            entityType: "task",
+            entityId: taskId,
             snippet: `${task.title}: ${parsed.data.slice(0, 200)}`,
           })
         )
@@ -278,6 +291,7 @@ export async function assignTask(
       actorId: actor?.id ?? "",
       collaborationId,
       taskTitle: task.title,
+      taskId,
     });
   }
   return { ok: true };

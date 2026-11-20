@@ -11,6 +11,7 @@ const db = vi.hoisted(() => ({
   collaborationThread: { findMany: vi.fn() },
   collaborationDoc: { findMany: vi.fn() },
   collaborationFile: { findMany: vi.fn() },
+  task: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: db,
@@ -99,6 +100,17 @@ describe("notification destinations", () => {
       { type: "MENTION", entityType: "collaborationDoc", entityId: "doc9", snippet: "Interview guide" },
     ]);
     expect(href).toBe("/collaborations/c4?tab=docs&doc=doc9");
+  });
+
+  it("opens the exact task for assignments and @mentions in task notes", async () => {
+    db.task.findMany.mockResolvedValue([{ id: "tk7", stage: { plan: { collaborationId: "c5" } } }]);
+    const hrefs = await resolveNotificationHrefs([
+      { type: "TASK_ASSIGNED", entityType: "task", entityId: "tk7", snippet: "Recruit participants" },
+      { type: "MENTION", entityType: "task", entityId: "tk7", snippet: "Recruit participants: @ana" },
+      { type: "TASK_ASSIGNED", entityType: "task", entityId: "gone", snippet: "Deleted task" },
+    ]);
+    expect(hrefs).toEqual(["/collaborations/c5?tab=plan&task=tk7", "/collaborations/c5?tab=plan&task=tk7", null]);
+    expect(db.task.findMany).toHaveBeenCalledTimes(1);
   });
 
   it("gives no link to a 'you were removed' notification", async () => {

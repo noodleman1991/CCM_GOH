@@ -29,7 +29,7 @@ export async function getWorkspaceAttention(
 ): Promise<AttentionItem[]> {
   if (!userId) return [];
 
-  const [tasksR, threadIdsR] = await Promise.all([
+  const [tasksR, threadIdsR, taskIdsR] = await Promise.all([
     safeQuery(() =>
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: "DONE" }, stage: { plan: { collaborationId } } },
@@ -44,9 +44,16 @@ export async function getWorkspaceAttention(
         select: { id: true },
       })
     ),
+    safeQuery(() =>
+      prisma.task.findMany({
+        where: { stage: { plan: { collaborationId } } },
+        select: { id: true },
+      })
+    ),
   ]);
 
   const threadIds = threadIdsR.success ? threadIdsR.data.map((t) => t.id) : [];
+  const allTaskIds = taskIdsR.success ? taskIdsR.data.map((t) => t.id) : [];
   const unreadR = await safeQuery(() =>
     prisma.notification.findMany({
       where: {
@@ -55,6 +62,7 @@ export async function getWorkspaceAttention(
         OR: [
           { entityType: "collaboration", entityId: collaborationId },
           ...(threadIds.length ? [{ entityType: "collaborationThread", entityId: { in: threadIds } }] : []),
+          ...(allTaskIds.length ? [{ entityType: "task", entityId: { in: allTaskIds } }] : []),
         ],
       },
       orderBy: { createdAt: "desc" },
@@ -92,14 +100,15 @@ export async function getWorkspaceAttention(
   if (unreadR.success) {
     for (const n of unreadR.data) {
       const isThread = n.entityType === "collaborationThread" && n.entityId;
-      const tab = isThread ? "threads" : n.type === "TASK_ASSIGNED" || n.type === "MENTION" ? "plan" : n.type === "OUTPUT_STATUS" ? "outputs" : "overview";
+      const isTask = n.entityType === "task" && n.entityId;
+      const tab = isThread ? "threads" : isTask || n.type === "TASK_ASSIGNED" || n.type === "MENTION" ? "plan" : n.type === "OUTPUT_STATUS" ? "outputs" : "overview";
       items.push({
         kind: "notification",
         id: n.id,
         title: n.snippet ?? "",
         detail: n.type,
         tab,
-        href: workspaceHref(collaborationId, tab, isThread ? { thread: n.entityId! } : {}),
+        href: workspaceHref(collaborationId, tab, isThread ? { thread: n.entityId! } : isTask ? { task: n.entityId! } : {}),
       });
     }
   }

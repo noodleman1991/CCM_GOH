@@ -22,6 +22,8 @@ export type LifecycleEvent =
       actorId: string;
       collaborationId: string;
       taskTitle: string;
+      /** When given, the notification opens that task (not just the board). */
+      taskId?: string;
     }
   | {
       kind: "output_status";
@@ -72,8 +74,8 @@ export function buildNotifications(event: LifecycleEvent): NotificationRow[] {
           recipientId: event.assigneeId,
           type: "TASK_ASSIGNED",
           actorId: event.actorId,
-          entityType: "collaboration",
-          entityId: event.collaborationId,
+          entityType: event.taskId ? "task" : "collaboration",
+          entityId: event.taskId ?? event.collaborationId,
           snippet: event.taskTitle,
         },
       ];
