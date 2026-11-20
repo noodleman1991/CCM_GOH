@@ -191,7 +191,7 @@ export function WorkspaceShell({
                 <Link href="/collaborations">{t("breadcrumbHome")}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="rtl:-scale-x-100" />
+            <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage>
                 <bdi>{title || t("untitledWorkspace")}</bdi>

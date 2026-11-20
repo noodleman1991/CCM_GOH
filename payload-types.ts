@@ -214,9 +214,13 @@ export interface Page {
   sanityUpdatedAt?: string | null;
   title?: string | null;
   /**
-   * Shared by all four languages of this page — it is what groups them into one document. Leave empty and it is made from the title when you save.
+   * This page's address, shared by all four languages. With a parent page it goes under the parent's address. Leave empty and it is made from the title when you save.
    */
   slug: string;
+  /**
+   * Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.
+   */
+  parent?: (string | null) | Page;
   /**
    * Compose the page from reusable blocks (drag to reorder). Each language has its own list.
    */
@@ -4127,6 +4131,7 @@ export interface PagesSelect<T extends boolean = true> {
   sanityUpdatedAt?: T;
   title?: T;
   slug?: T;
+  parent?: T;
   blocks?:
     | T
     | {

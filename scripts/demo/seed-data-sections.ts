@@ -5,6 +5,9 @@
  *   pnpm exec tsx scripts/demo/seed-data-sections.ts            # create or update /demo-data-sections
  *   pnpm exec tsx scripts/demo/seed-data-sections.ts --remove   # delete it
  */
+// A module, not a global script: the demo seeds each declare the same helper names.
+export {};
+
 type Row = Record<string, unknown>;
 const SLUG = "demo-data-sections";
 

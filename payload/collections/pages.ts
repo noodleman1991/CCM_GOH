@@ -29,6 +29,7 @@ import { slugField } from "@/payload/fields/slug";
 import { livePreview } from "@/payload/fields/live-preview";
 import { sectionsField } from "@/payload/fields/sections";
 import { HOMEPAGE_SECTIONS } from "@/payload/globals/homepage";
+import { cascadeAddress, composeAddress, validateParent } from "@/payload/hooks/page-address";
 
 /** Regular pages offer the same section library as the homepage (CMS project 4). */
 export const PAGE_SECTIONS = HOMEPAGE_SECTIONS;
@@ -96,7 +97,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: "Site pages",
     useAsTitle: "title",
-    defaultColumns: ["title", "slug"],
+    defaultColumns: ["title", "slug", "parent"],
     description: "The page shows the Sections below, in order. (The old per-language lists are kept hidden as a backup.)",
     livePreview,
   },
@@ -104,6 +105,9 @@ export const Pages: CollectionConfig = {
   // Publish. Saving a draft never touches the published row, so the live page
   // is unaffected until then.
   versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
+  // Sub-pages (2026-11-20): a page's address follows its parent's, and its
+  // sub-pages move with it when it's published at a new one.
+  hooks: { beforeChange: [composeAddress], afterChange: [cascadeAddress] },
   access: {
     read: publishedOnly,
     create: isEditor,
@@ -114,7 +118,23 @@ export const Pages: CollectionConfig = {
     documentIdField,
     sanityUpdatedAt,
     localizedText("title"),
-    slugField("title", { description: "Shared by all four languages of this page — it is what groups them into one document." }),
+    slugField("title", {
+      description: "This page's address, shared by all four languages. With a parent page it goes under the parent's address.",
+    }),
+    {
+      name: "parent",
+      type: "relationship",
+      relationTo: "pages",
+      label: "Parent page",
+      index: true,
+      // Not the page itself (picking one of its own sub-pages is refused on save).
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      validate: validateParent,
+      admin: {
+        position: "sidebar",
+        description: "Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.",
+      },
+    },
     {
       name: "blocks",
       type: "blocks",

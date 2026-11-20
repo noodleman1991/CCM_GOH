@@ -94,13 +94,13 @@ export default async function ReaderPage({
               <Link href="/research-and-action/global-agenda">{tNav("globalAgenda")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator className="rtl:-scale-x-100" />
+          <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link href="/reader">{documentTitle}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator className="rtl:-scale-x-100" />
+          <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbPage><bdi>{chapter.title}</bdi></BreadcrumbPage>
           </BreadcrumbItem>

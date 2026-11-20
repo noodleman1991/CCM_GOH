@@ -7,6 +7,7 @@ import {
 } from "@/lib/content/pages";
 import type { Locale } from "@/lib/content/types";
 import { notFound } from "next/navigation";
+import { PageBreadcrumbs } from "@/components/pages/page-breadcrumbs";
 import { redirect } from "@/i18n/navigation";
 import { generatePageMetadata, type MetadataSource } from "@/lib/content/metadata";
 import { isRTL } from "@/i18n/i18n-helpers";
@@ -80,6 +81,8 @@ export default async function Page({
 
     return (
         <main dir={rtl ? 'rtl' : 'ltr'}>
+            {/* A sub-page leads back to the pages above it (2026-11-20). */}
+            <PageBreadcrumbs slug={slug} locale={locale} />
             {/* Generic page: render its block array. (RC pages are redirected
                 above to their dedicated /communities/<slug> template.) Raw
                 Sanity block shape (_type/_key) passed straight through — see

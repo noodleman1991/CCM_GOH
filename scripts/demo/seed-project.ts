@@ -8,6 +8,9 @@
  * Links two existing research outputs and one case study to the project, so
  * the overview's Content feed (no filter set) shows exactly those.
  */
+// A module, not a global script: the demo seeds each declare the same helper names.
+export {};
+
 type Row = Record<string, unknown>;
 const SLUG = "coastal-livelihoods-study";
 
@@ -33,7 +36,7 @@ async function main() {
   const unlink = async (projectId: string) => {
     for (const collection of ["researchOutputs", "caseStudies"] as const) {
       const linked = await payload.find({ collection, where: { projects: { in: [projectId] } }, limit: 50, depth: 0, overrideAccess: true });
-      for (const doc of linked.docs as Row[]) {
+      for (const doc of linked.docs as unknown as Row[]) {
         const keep = ((doc.projects as unknown[]) ?? []).map((p) => (typeof p === "object" && p ? String((p as Row).id) : String(p))).filter((p) => p !== projectId);
         await payload.update({ collection, id: String(doc.id), data: { projects: keep } as never, overrideAccess: true, context });
       }
@@ -53,7 +56,7 @@ async function main() {
   const orgs = ids((await payload.find({ collection: "organizations", where: { showOnSite: { not_equals: false } }, limit: 3, depth: 0, overrideAccess: true, sort: "name" })).docs);
   const photos = ids((await payload.find({ collection: "media", where: { mimeType: { in: ["image/jpeg", "image/jpg"] } }, limit: 6, depth: 0, overrideAccess: true, sort: "-createdAt" })).docs);
   const outputs = ids((await payload.find({ collection: "researchOutputs", limit: 2, depth: 0, overrideAccess: true, sort: "-createdAt" })).docs);
-  const caseStudy = (await payload.find({ collection: "caseStudies", where: { moderationStatus: { equals: "approved" } }, limit: 1, depth: 0, overrideAccess: true, sort: "-createdAt" })).docs[0] as Row | undefined;
+  const caseStudy = (await payload.find({ collection: "caseStudies", where: { moderationStatus: { equals: "approved" } }, limit: 1, depth: 0, overrideAccess: true, sort: "-createdAt" })).docs[0] as unknown as Row | undefined;
   if (orgs.length < 2 || photos.length < 3 || outputs.length < 2 || !caseStudy) throw new Error("Needs 2 organisations, 3 photos, 2 research outputs and 1 approved case study.");
 
   const project = await payload.create({

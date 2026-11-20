@@ -34,6 +34,8 @@ export type { ContentBlock, PageTranslation } from "./pages/shared";
 
 export { getPageBySlug, getPageSlugs, getPageTranslations } from "./pages/page";
 export type { Page } from "./pages/page";
+export { getPageTrail } from "./pages/trail";
+export type { PageCrumb } from "./pages/trail";
 
 export {
   getRegionStats,
