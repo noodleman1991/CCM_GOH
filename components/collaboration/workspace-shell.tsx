@@ -385,7 +385,10 @@ export function WorkspaceShell({
               collaborationId={collaboration.id}
               myRole={myRole}
               isSignedIn={isSignedIn}
+              viewerId={viewerId}
+              members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name, image: m.image, username: m.username }))}
               openThreadId={focus.thread ?? null}
+              openMessageId={focus.msg ?? null}
               onOpenThread={(threadId) => go("threads", threadId ? { thread: threadId } : {})}
             />
           )}

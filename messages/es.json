@@ -3403,5 +3403,80 @@
     "loadTheirs": "Cargar su versión",
     "keepMine": "Mantener la mía",
     "firstTimeHint": "Teclea / para títulos, listas de tareas y tablas. Selecciona texto para comentar, @ para mencionar a alguien del equipo."
+  },
+  "threadChat": {
+    "messages": "Mensajes",
+    "loadEarlier": "Cargar mensajes anteriores",
+    "emptyTitle": "Todavía no hay mensajes",
+    "emptyBody": "Saluda: explica para qué es este hilo o haz la primera pregunta.",
+    "emptyBodyReadOnly": "Cuando el equipo empiece a conversar, los mensajes aparecerán aquí.",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "you": "Tú",
+    "someone": "Alguien",
+    "sending": "Enviando…",
+    "notSent": "No se envió.",
+    "retry": "Reintentar",
+    "discard": "Descartar",
+    "newMessages": "{count, plural, one {# mensaje nuevo} other {# mensajes nuevos}}",
+    "readOnly": "Puedes leer este hilo. Pide a quien gestiona el espacio acceso para comentar y poder responder.",
+    "signInToReply": "Inicia sesión y únete al espacio de trabajo para responder.",
+    "heldForReview": "Enviado. Una persona moderadora lo revisará antes de que lo vean los demás.",
+    "reactFailed": "No se pudo añadir la reacción.",
+    "linkCopied": "Enlace al mensaje copiado",
+    "linkCopyFailed": "No se pudo copiar el enlace.",
+    "unavailable": "Este hilo no está disponible.",
+    "deleteTitle": "¿Eliminar este mensaje?",
+    "deleteBody": "Desaparecerá para todo el equipo. No se puede deshacer.",
+    "delete": "Eliminar",
+    "deleteFailed": "No se pudo eliminar el mensaje.",
+    "replyToEarlier": "Respuesta a un mensaje anterior",
+    "edited": "editado",
+    "pendingReview": "Solo tú puedes verlo hasta que lo apruebe una persona moderadora.",
+    "reactionLabel": "{emoji} {count}",
+    "reactWith": "Reaccionar con {emoji}",
+    "addReaction": "Añadir reacción",
+    "reply": "Responder",
+    "moreActions": "Más acciones",
+    "copyLink": "Copiar enlace",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "editHint": "Intro para guardar · Esc para cancelar",
+    "mentionSuggestions": "Personas para mencionar",
+    "replyingTo": "Respondiendo a <name></name>:",
+    "cancelReply": "Cancelar respuesta",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "composerHint": "Intro para enviar · Mayús+Intro para nueva línea · @ para mencionar"
+  },
+  "threads": {
+    "subtitle": "Los hilos son conversaciones sobre un solo tema: una decisión, la reunión semanal, lo que escuchasteis en el terreno.",
+    "titlePlaceholder": "¿De qué trata este hilo?",
+    "start": "Iniciar hilo",
+    "startersLabel": "O empieza con uno de estos",
+    "starters": {
+      "introductions": {
+        "title": "Presentaciones",
+        "hint": "Quiénes somos y por qué este trabajo nos importa"
+      },
+      "checkIn": {
+        "title": "Repaso semanal",
+        "hint": "Avances, obstáculos y cómo está cada persona"
+      },
+      "fieldNotes": {
+        "title": "Notas de campo",
+        "hint": "Lo que escuchamos de comunidades y organizaciones aliadas"
+      },
+      "questions": {
+        "title": "Preguntas e ideas",
+        "hint": "Dudas o cosas que quieres probar"
+      }
+    },
+    "startedAgo": "Iniciado",
+    "threadMenu": "Opciones del hilo",
+    "you": "Tú",
+    "noMessages": "Todavía no hay mensajes",
+    "new": "Nuevo"
   }
 }

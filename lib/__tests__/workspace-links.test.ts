@@ -83,7 +83,7 @@ describe("notification destinations", () => {
     expect(hrefs).toEqual([
       "/collaborations/c1?tab=plan",
       "/collaborations/c1?tab=threads&thread=th1",
-      "/collaborations/c2?tab=threads&thread=th2",
+      "/collaborations/c2?tab=threads&thread=th2&msg=cm1",
       "/collaborations/c3?tab=docs&doc=doc1",
       null,
       "/events/e1",

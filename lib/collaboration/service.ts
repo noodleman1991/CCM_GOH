@@ -96,15 +96,79 @@ export async function listPublicWorkspacesForUser(userId: string) {
 }
 
 /** Threads in a workspace (caller must have authorized read). */
-export async function listThreads(collaborationId: string) {
-  const r = await safeQuery(() =>
-    prisma.collaborationThread.findMany({
+export type ThreadSummary = {
+  id: string;
+  title: string;
+  createdAt: Date;
+  /** Visible messages in the thread. */
+  messageCount: number;
+  /** The newest visible message — names only, never contact details. */
+  last: { authorId: string | null; authorName: string | null; body: string; createdAt: Date } | null;
+};
+
+/**
+ * Open threads with their latest message, newest activity first. Two indexed
+ * queries ([targetType, targetId, status, createdAt]) however many threads.
+ */
+export async function listThreads(collaborationId: string): Promise<ThreadSummary[]> {
+  const r = await safeQuery(async () => {
+    const threads = await prisma.collaborationThread.findMany({
       where: { collaborationId, archivedAt: null },
       orderBy: { updatedAt: "desc" },
       select: { id: true, title: true, createdAt: true },
       take: 100,
-    })
-  );
+    });
+    if (threads.length === 0) return [];
+    const visible = {
+      targetType: "collaborationThread" as const,
+      targetId: { in: threads.map((th) => th.id) },
+      status: "VISIBLE" as const,
+    };
+    const stats = await prisma.comment.groupBy({
+      by: ["targetId"],
+      where: visible,
+      _count: { _all: true },
+      _max: { createdAt: true },
+    });
+    const newest = stats.filter((st) => st._max.createdAt);
+    const lastRows = newest.length
+      ? await prisma.comment.findMany({
+          where: {
+            ...visible,
+            OR: newest.map((st) => ({ targetId: st.targetId, createdAt: st._max.createdAt! })),
+          },
+          select: {
+            targetId: true,
+            body: true,
+            createdAt: true,
+            authorId: true,
+            authorName: true,
+            author: { select: { firstName: true, lastName: true, username: true } },
+          },
+        })
+      : [];
+    const countBy = new Map(stats.map((st) => [st.targetId, st._count._all]));
+    const lastBy = new Map(lastRows.map((row) => [row.targetId, row]));
+    const summaries: ThreadSummary[] = threads.map((th) => {
+      const row = lastBy.get(th.id);
+      return {
+        ...th,
+        messageCount: countBy.get(th.id) ?? 0,
+        last: row
+          ? {
+              authorId: row.authorId,
+              authorName: row.author
+                ? [row.author.firstName, row.author.lastName].filter(Boolean).join(" ") || row.author.username || null
+                : row.authorName,
+              body: row.body.slice(0, 160),
+              createdAt: row.createdAt,
+            }
+          : null,
+      };
+    });
+    const activity = (s: ThreadSummary) => (s.last?.createdAt ?? s.createdAt).getTime();
+    return summaries.sort((a, b) => activity(b) - activity(a));
+  });
   return r.success ? r.data : [];
 }
 

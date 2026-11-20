@@ -3403,5 +3403,80 @@
     "loadTheirs": "Charger sa version",
     "keepMine": "Garder la mienne",
     "firstTimeHint": "Tapez / pour les titres, listes de tâches et tableaux. Sélectionnez du texte pour commenter, @ pour mentionner un membre de l'équipe."
+  },
+  "threadChat": {
+    "messages": "Messages",
+    "loadEarlier": "Afficher les messages précédents",
+    "emptyTitle": "Pas encore de messages",
+    "emptyBody": "Dites bonjour : expliquez à quoi sert ce fil ou posez la première question.",
+    "emptyBodyReadOnly": "Quand l'équipe commencera à échanger, les messages apparaîtront ici.",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "you": "Vous",
+    "someone": "Quelqu'un",
+    "sending": "Envoi…",
+    "notSent": "Non envoyé.",
+    "retry": "Réessayer",
+    "discard": "Abandonner",
+    "newMessages": "{count, plural, one {# nouveau message} other {# nouveaux messages}}",
+    "readOnly": "Vous pouvez lire ce fil. Demandez à un·e responsable de l'espace l'accès commentaire pour répondre.",
+    "signInToReply": "Connectez-vous et rejoignez l'espace de travail pour répondre.",
+    "heldForReview": "Envoyé. Une personne de la modération le vérifiera avant qu'il soit visible.",
+    "reactFailed": "Impossible d'ajouter cette réaction.",
+    "linkCopied": "Lien vers le message copié",
+    "linkCopyFailed": "Impossible de copier le lien.",
+    "unavailable": "Ce fil n'est pas disponible.",
+    "deleteTitle": "Supprimer ce message ?",
+    "deleteBody": "Il disparaîtra pour toute l'équipe. Action irréversible.",
+    "delete": "Supprimer",
+    "deleteFailed": "Impossible de supprimer le message.",
+    "replyToEarlier": "Réponse à un message précédent",
+    "edited": "modifié",
+    "pendingReview": "Vous seul·e le voyez jusqu'à ce que la modération l'approuve.",
+    "reactionLabel": "{emoji} {count}",
+    "reactWith": "Réagir avec {emoji}",
+    "addReaction": "Ajouter une réaction",
+    "reply": "Répondre",
+    "moreActions": "Plus d'actions",
+    "copyLink": "Copier le lien",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "editHint": "Entrée pour enregistrer · Échap pour annuler",
+    "mentionSuggestions": "Personnes à mentionner",
+    "replyingTo": "En réponse à <name></name> :",
+    "cancelReply": "Annuler la réponse",
+    "placeholder": "Écrire un message…",
+    "send": "Envoyer",
+    "composerHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne · @ pour mentionner"
+  },
+  "threads": {
+    "subtitle": "Les fils sont des conversations sur un seul sujet : une décision, le point hebdomadaire, ce que vous avez entendu sur le terrain.",
+    "titlePlaceholder": "De quoi parle ce fil ?",
+    "start": "Lancer le fil",
+    "startersLabel": "Ou commencez par l'un de ceux-ci",
+    "starters": {
+      "introductions": {
+        "title": "Présentations",
+        "hint": "Qui nous sommes, et pourquoi ce travail compte pour chacun·e"
+      },
+      "checkIn": {
+        "title": "Point hebdomadaire",
+        "hint": "Avancées, blocages, et comment va chacun·e"
+      },
+      "fieldNotes": {
+        "title": "Notes de terrain",
+        "hint": "Ce que nous entendons des communautés et des partenaires"
+      },
+      "questions": {
+        "title": "Questions et idées",
+        "hint": "Vos doutes ou ce que vous voulez essayer"
+      }
+    },
+    "startedAgo": "Lancé",
+    "threadMenu": "Options du fil",
+    "you": "Vous",
+    "noMessages": "Pas encore de messages",
+    "new": "Nouveau"
   }
 }

@@ -71,6 +71,30 @@ async function fanOutEngagement(params: {
   }
 }
 
+type WorkspaceTarget = "collaborationThread" | "collaborationFile" | "collaborationDoc";
+const WORKSPACE_TARGETS = new Set<string>(["collaborationThread", "collaborationFile", "collaborationDoc"] satisfies WorkspaceTarget[]);
+
+/**
+ * For a comment on a workspace target: is the actor still allowed to take part
+ * (collab:comment), and is the workspace members-only? Non-workspace targets
+ * pass through. Removed members must not keep editing or reacting by id.
+ */
+async function workspaceGate(
+  targetType: string | null | undefined,
+  targetId: string | null | undefined
+): Promise<{ ok: true; privateWorkspace: boolean } | { ok: false }> {
+  if (!targetType || !targetId || !WORKSPACE_TARGETS.has(targetType)) return { ok: true, privateWorkspace: false };
+  const collaborationId = await collaborationIdForTarget(targetType as WorkspaceTarget, targetId);
+  if (!collaborationId) return { ok: false };
+  try {
+    await authorizeCollab(collaborationId, "collab:comment");
+  } catch {
+    return { ok: false };
+  }
+  const collab = await prisma.collaboration.findUnique({ where: { id: collaborationId }, select: { visibility: true } });
+  return { ok: true, privateWorkspace: collab?.visibility === "MEMBERS" };
+}
+
 const baseSchema = z.object({
   targetType: z.string().refine(isCommentTargetType, "Invalid target type"),
   targetId: z.string().min(1).max(256),
@@ -295,17 +319,23 @@ export async function editComment(
   const trimmed = body.trim();
   if (trimmed.length < 1 || trimmed.length > 4000) return { ok: false, error: "Invalid length." };
 
-  const existing = await prisma.comment.findUnique({ where: { id }, select: { authorId: true, status: true } });
+  const existing = await prisma.comment.findUnique({
+    where: { id },
+    select: { authorId: true, status: true, targetType: true, targetId: true },
+  });
   if (!existing || existing.authorId !== actor.id) return { ok: false, error: "Not permitted." };
   if (existing.status === "REMOVED_BY_MOD" || existing.status === "DELETED_BY_AUTHOR") {
     return { ok: false, error: "This comment can no longer be edited." };
   }
+  const gate = await workspaceGate(existing.targetType, existing.targetId);
+  if (!gate.ok) return { ok: false, error: "Not permitted." };
 
   // Re-run the wordlist on edit so an approved comment can't be edited into an
-  // abusive one.
+  // abusive one. Same rule as posting: in a members-only workspace the
+  // "review" tier doesn't hold a message back from the team.
   const verdict = await moderateBody(trimmed);
   if (verdict.tier === "block") return { ok: false, error: "Your edit may violate the community guidelines." };
-  const newStatus = verdict.tier === "review" ? "PENDING" : existing.status;
+  const newStatus = verdict.tier === "review" && !gate.privateWorkspace ? "PENDING" : existing.status;
 
   await prisma.comment.update({
     where: { id },
@@ -354,6 +384,13 @@ export async function toggleReaction(
     throw e;
   }
 
+  const target = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { authorId: true, targetType: true, targetId: true },
+  });
+  if (!target) return { ok: false, error: "Not available." };
+  if (!(await workspaceGate(target.targetType, target.targetId)).ok) return { ok: false, error: "Not permitted." };
+
   const existing = await prisma.reaction.findUnique({
     where: { commentId_userId_emoji: { commentId, userId: actor.id, emoji } },
   });
@@ -361,11 +398,15 @@ export async function toggleReaction(
     await prisma.reaction.delete({ where: { id: existing.id } });
   } else {
     await prisma.reaction.create({ data: { commentId, userId: actor.id, emoji } });
+    captureAfterResponse({
+      event: "reaction_added",
+      distinctId: actor.id,
+      properties: { target_kind: "comment", reaction: emoji },
+    });
     // Notify the comment author (best-effort, skips self).
-    const c = await prisma.comment.findUnique({ where: { id: commentId }, select: { authorId: true } });
-    if (c?.authorId) {
+    if (target.authorId) {
       await createNotification({
-        recipientId: c.authorId,
+        recipientId: target.authorId,
         type: "REACTION",
         actorId: actor.id,
         entityType: "comment",

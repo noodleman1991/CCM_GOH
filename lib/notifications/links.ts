@@ -128,7 +128,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
         if (!comment) return null;
         if (comment.targetType === "collaborationThread") {
           const c = threadCollab.get(comment.targetId);
-          return c ? workspaceHref(c, "threads", { thread: comment.targetId }) : null;
+          return c ? workspaceHref(c, "threads", { thread: comment.targetId, msg: n.entityId }) : null;
         }
         if (comment.targetType === "collaborationDoc") {
           const c = docCollab.get(comment.targetId);

@@ -25,8 +25,9 @@ export function parseWorkspaceTab(value: unknown): WorkspaceTab {
   return typeof value === "string" && TAB_SET.has(value) ? (value as WorkspaceTab) : "overview";
 }
 
-/** The item a tab has open (doc / thread / task / file), keyed by its param. */
-export type WorkspaceFocus = { doc?: string; thread?: string; task?: string; file?: string };
+/** The item a tab has open (doc / thread / task / file), keyed by its param.
+ *  `msg` points at one message inside the open thread. */
+export type WorkspaceFocus = { doc?: string; thread?: string; task?: string; file?: string; msg?: string };
 
 export function workspaceHref(
   collaborationId: string,
@@ -35,7 +36,7 @@ export function workspaceHref(
 ): string {
   const params = new URLSearchParams();
   if (tab !== "overview") params.set("tab", tab);
-  for (const key of ["doc", "thread", "task", "file"] as const) {
+  for (const key of ["doc", "thread", "task", "file", "msg"] as const) {
     const v = focus[key];
     if (v) params.set(key, v);
   }
@@ -53,7 +54,7 @@ export function parseWorkspaceFocus(
     return Array.isArray(v) ? v[0] : v;
   };
   const focus: WorkspaceFocus = {};
-  for (const key of ["doc", "thread", "task", "file"] as const) {
+  for (const key of ["doc", "thread", "task", "file", "msg"] as const) {
     const v = get(key);
     if (v && /^[A-Za-z0-9_-]{1,64}$/.test(v)) focus[key] = v;
   }

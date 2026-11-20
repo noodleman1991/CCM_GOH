@@ -3403,5 +3403,80 @@
     "loadTheirs": "Load their version",
     "keepMine": "Keep mine",
     "firstTimeHint": "Type / for headings, to-do lists and tables. Select text to comment, @ to mention a teammate."
+  },
+  "threadChat": {
+    "messages": "Messages",
+    "loadEarlier": "Load earlier messages",
+    "emptyTitle": "No messages yet",
+    "emptyBody": "Say hello: set out what this thread is for, or ask the first question.",
+    "emptyBodyReadOnly": "When the team starts talking, messages appear here.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "someone": "Someone",
+    "sending": "Sending…",
+    "notSent": "Not sent.",
+    "retry": "Retry",
+    "discard": "Discard",
+    "newMessages": "{count, plural, one {# new message} other {# new messages}}",
+    "readOnly": "You can read this thread. Ask a workspace owner for comment access to reply.",
+    "signInToReply": "Sign in and join the workspace to reply.",
+    "heldForReview": "Sent. A moderator will check it before others see it.",
+    "reactFailed": "Couldn't add that reaction.",
+    "linkCopied": "Link to message copied",
+    "linkCopyFailed": "Couldn't copy the link.",
+    "unavailable": "This thread isn't available.",
+    "deleteTitle": "Delete this message?",
+    "deleteBody": "It will be removed for everyone. This can't be undone.",
+    "delete": "Delete",
+    "deleteFailed": "Couldn't delete the message.",
+    "replyToEarlier": "Reply to an earlier message",
+    "edited": "edited",
+    "pendingReview": "Only you can see this until a moderator approves it.",
+    "reactionLabel": "{emoji} {count}",
+    "reactWith": "React with {emoji}",
+    "addReaction": "Add reaction",
+    "reply": "Reply",
+    "moreActions": "More actions",
+    "copyLink": "Copy link",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "editHint": "Enter to save · Esc to cancel",
+    "mentionSuggestions": "People to mention",
+    "replyingTo": "Replying to <name></name>:",
+    "cancelReply": "Cancel reply",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "composerHint": "Enter to send · Shift+Enter for a new line · @ to mention someone"
+  },
+  "threads": {
+    "subtitle": "Threads are conversations about one thing: a decision, a weekly check-in, what you heard in the field.",
+    "titlePlaceholder": "What's this thread about?",
+    "start": "Start thread",
+    "startersLabel": "Or start with one of these",
+    "starters": {
+      "introductions": {
+        "title": "Introductions",
+        "hint": "Who we are, and why this work matters to each of us"
+      },
+      "checkIn": {
+        "title": "Weekly check-in",
+        "hint": "Progress, blockers, and how everyone is doing"
+      },
+      "fieldNotes": {
+        "title": "Field notes",
+        "hint": "What we're hearing from communities and partners"
+      },
+      "questions": {
+        "title": "Questions and ideas",
+        "hint": "Anything you're unsure about or want to try"
+      }
+    },
+    "startedAgo": "Started",
+    "threadMenu": "Thread options",
+    "you": "You",
+    "noMessages": "No messages yet",
+    "new": "New"
   }
 }

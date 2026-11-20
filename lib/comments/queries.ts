@@ -31,18 +31,25 @@ export async function listComments(params: {
       ? { OR: [{ status: "VISIBLE" }, { status: "PENDING", authorId: viewerId }] }
       : { status: "VISIBLE" };
 
+    // AND, not spread: both conditions are `OR`s, and spreading the cursor's
+    // OR over the visibility OR used to drop the visibility filter from page
+    // 2 on (held and removed comments came back to everyone).
     const where: Prisma.CommentWhereInput = {
       targetType,
       targetId,
-      ...visibility,
-      ...(cursor
-        ? {
-            OR: [
-              { createdAt: { lt: cursor.createdAt } },
-              { createdAt: cursor.createdAt, id: { lt: cursor.id } },
-            ],
-          }
-        : {}),
+      AND: [
+        visibility,
+        ...(cursor
+          ? [
+              {
+                OR: [
+                  { createdAt: { lt: cursor.createdAt } },
+                  { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+                ],
+              },
+            ]
+          : []),
+      ],
     };
 
     const rows = await prisma.comment.findMany({
