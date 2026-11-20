@@ -2645,6 +2645,14 @@
     "reported": "تم الإبلاغ.",
     "messageDeleted": "تم حذف الرسالة"
   },
+  "reportSection": {
+    "eyebrow": "تقرير",
+    "readOnline": "اقرأ عبر الإنترنت",
+    "about": "عن التقرير",
+    "download": "تنزيل PDF",
+    "downloadIn": "تنزيل PDF ({language})",
+    "partOf": "جزء من {project}"
+  },
   "reader": {
     "chapters": "الفصول",
     "onThisPage": "في هذه الصفحة",

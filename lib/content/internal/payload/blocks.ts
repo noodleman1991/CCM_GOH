@@ -837,6 +837,8 @@ function mapBlock(row: unknown): Row | undefined {
       return chartSectionBlock(row);
     case "keyFigures":
       return keyFiguresBlock(row);
+    case "report":
+      return reportBlock(row);
     case "hero1":
       return hero1Block(row);
     case "splitRow":
@@ -1142,6 +1144,24 @@ function chartSectionBlock(row: Row): Row | undefined {
     caption: text(row.caption) ?? null,
     source: text(row.source) ?? null,
     sourceUrl: text(row.sourceUrl) ?? null,
+    padding: paddingObject(row.padding),
+  };
+}
+
+/** Which report to feature; the report itself is read when the page renders
+ *  (lib/content/reports.ts), so an unpublished one never shows. Dropped without one. */
+function reportBlock(row: Row): Row | undefined {
+  const item = isRow(row.item) ? row.item : null;
+  const kind = item?.relationTo === "researchOutputs" ? "researchOutput" : item?.relationTo === "readerDocuments" ? "readerDocument" : null;
+  const id = item ? relationIdOf(item.value) : undefined;
+  if (!kind || !id) return undefined;
+  return {
+    _key: blockKey(row),
+    _type: "report-spotlight",
+    kind,
+    id,
+    heading: text(row.heading) ?? null,
+    blurb: text(row.blurb) ?? null,
     padding: paddingObject(row.padding),
   };
 }

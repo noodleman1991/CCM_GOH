@@ -30,6 +30,7 @@ import { pictures } from "@/payload/blocks/pictures";
 import { dataTable } from "@/payload/blocks/data-table";
 import { chart } from "@/payload/blocks/chart";
 import { keyFigures } from "@/payload/blocks/key-figures";
+import { report } from "@/payload/blocks/report";
 
 export {
   hero1,
@@ -63,6 +64,7 @@ export {
   dataTable,
   chart,
   keyFigures,
+  report,
 };
 
 /**

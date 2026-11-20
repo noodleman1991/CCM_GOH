@@ -2645,6 +2645,14 @@
     "reported": "Reportado.",
     "messageDeleted": "Mensaje eliminado"
   },
+  "reportSection": {
+    "eyebrow": "Informe",
+    "readOnline": "Leer en línea",
+    "about": "Sobre el informe",
+    "download": "Descargar PDF",
+    "downloadIn": "Descargar PDF ({language})",
+    "partOf": "Parte de {project}"
+  },
   "reader": {
     "chapters": "Capítulos",
     "onThisPage": "En esta página",

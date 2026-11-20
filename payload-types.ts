@@ -268,6 +268,7 @@ export interface Page {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -296,6 +297,7 @@ export interface Page {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -1089,6 +1091,7 @@ export interface RegionalCommunity {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -1119,6 +1122,7 @@ export interface RegionalCommunity {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -1887,6 +1891,7 @@ export interface Project {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -1915,6 +1920,7 @@ export interface Project {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -2041,6 +2047,252 @@ export interface KeyFiguresBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'keyFigures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReportBlock".
+ */
+export interface ReportBlock {
+  /**
+   * The report to feature: a research output, or a document in the reader.
+   */
+  item:
+    | {
+        relationTo: 'researchOutputs';
+        value: string | ResearchOutput;
+      }
+    | {
+        relationTo: 'readerDocuments';
+        value: string | ReaderDocument;
+      };
+  /**
+   * Shown above the report, e.g. “Our latest report”.
+   */
+  heading?: string | null;
+  /**
+   * A sentence or two in your words. Leave empty to use the report's own summary.
+   */
+  blurb?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'report';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "researchOutputs".
+ */
+export interface ResearchOutput {
+  id: string;
+  /**
+   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
+   */
+  sanityUpdatedAt?: string | null;
+  /**
+   * Up to 90 characters shows in full on every card; longer titles get cut short there.
+   */
+  title: string;
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  excerpt?: string | null;
+  outputType: 'report' | 'toolkit' | 'dataset-brief' | 'guideline';
+  layout?: ('report' | 'story' | 'feature') | null;
+  coverImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Each version is a kind (summary/full/…) × language, as a file or in-hub body.
+   */
+  versions?:
+    | {
+        kind: 'summary' | 'full' | 'brief' | 'deck';
+        lang: 'en' | 'es' | 'fr' | 'ar';
+        /**
+         * Optional display label; auto-derived from kind + language if blank.
+         */
+        label?: string | null;
+        file?: (string | null) | File;
+        /**
+         * In-hub content. Use this OR an uploaded file.
+         */
+        body?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        pages?: number | null;
+        downloadCount?: number | null;
+        lastDownloaded?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
+  themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
+  populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
+  relatedCommunities?: (string | RegionalCommunity)[] | null;
+  organizations?: (string | Organization)[] | null;
+  tags?: (string | Tag)[] | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
+  /**
+   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
+   */
+  suggestedTags?: string[] | null;
+  /**
+   * Editorial review state, distinct from Payload's _status. 29/29 real documents are 'approved'.
+   */
+  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
+  submittedBy?: string | null;
+  reviewNotes?: string | null;
+  place?: {
+    /**
+     * @minItems 2
+     * @maxItems 2
+     */
+    point?: [number, number] | null;
+    text?: string | null;
+    precision?: ('exact' | 'city' | 'country' | 'region') | null;
+    countryCode?: string | null;
+  };
+  publishDate?: string | null;
+  year?: number | null;
+  featured?: boolean | null;
+  totalDownloadCount?: number | null;
+  /**
+   * Carries the legacy report _id through the A3 migration (provenance + dedupe). 29/29 real documents set.
+   */
+  migratedFromReport?: string | null;
+  /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * A long document people read chapter by chapter, with a menu of chapters and footnotes. Add its chapters from the Chapters tab.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "readerDocuments".
+ */
+export interface ReaderDocument {
+  id: string;
+  title: string;
+  /**
+   * The document's address: /reader/<this>. Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  /**
+   * The project this document comes from, if any.
+   */
+  project?: (string | null) | Project;
+  /**
+   * The report (research output) this is the online version of. That report's page then offers “Read in the reader”.
+   */
+  researchOutput?: (string | null) | ResearchOutput;
+  /**
+   * One or two sentences: shown under the title and wherever the document is listed.
+   */
+  summary?: string | null;
+  /**
+   * Shown where the document is listed or featured.
+   */
+  cover?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  chapters?: {
+    docs?: (string | DocsChapter)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * One chapter of a document in the reader. Chapters with no document belong to the Global Research and Action Agenda.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docsChapters".
+ */
+export interface DocsChapter {
+  id: string;
+  /**
+   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
+   */
+  sanityUpdatedAt?: string | null;
+  /**
+   * The document this chapter is part of. Leave empty for the Global Research and Action Agenda.
+   */
+  document?: (string | null) | ReaderDocument;
+  collection: string;
+  title: string;
+  /**
+   * The chapter's address in the reader. Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  /**
+   * The chapter's place in the document: 1 comes first.
+   */
+  order: number;
+  /**
+   * The chapter itself: headings become its “On this page” menu; footnotes are numbered for you.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2544,6 +2796,7 @@ export interface ProjectPage {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -2572,6 +2825,7 @@ export interface ProjectPage {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -2923,127 +3177,6 @@ export interface LivedExperience {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "researchOutputs".
- */
-export interface ResearchOutput {
-  id: string;
-  /**
-   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
-   */
-  sanityUpdatedAt?: string | null;
-  /**
-   * Up to 90 characters shows in full on every card; longer titles get cut short there.
-   */
-  title: string;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
-  excerpt?: string | null;
-  outputType: 'report' | 'toolkit' | 'dataset-brief' | 'guideline';
-  layout?: ('report' | 'story' | 'feature') | null;
-  coverImage?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Each version is a kind (summary/full/…) × language, as a file or in-hub body.
-   */
-  versions?:
-    | {
-        kind: 'summary' | 'full' | 'brief' | 'deck';
-        lang: 'en' | 'es' | 'fr' | 'ar';
-        /**
-         * Optional display label; auto-derived from kind + language if blank.
-         */
-        label?: string | null;
-        file?: (string | null) | File;
-        /**
-         * In-hub content. Use this OR an uploaded file.
-         */
-        body?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        pages?: number | null;
-        downloadCount?: number | null;
-        lastDownloaded?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
-  themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
-  populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
-  relatedCommunities?: (string | RegionalCommunity)[] | null;
-  organizations?: (string | Organization)[] | null;
-  tags?: (string | Tag)[] | null;
-  /**
-   * Pick the project(s) this belongs to. It then appears in that project's lists.
-   */
-  projects?: (string | Project)[] | null;
-  /**
-   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
-   */
-  suggestedTags?: string[] | null;
-  /**
-   * Editorial review state, distinct from Payload's _status. 29/29 real documents are 'approved'.
-   */
-  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
-  submittedBy?: string | null;
-  reviewNotes?: string | null;
-  place?: {
-    /**
-     * @minItems 2
-     * @maxItems 2
-     */
-    point?: [number, number] | null;
-    text?: string | null;
-    precision?: ('exact' | 'city' | 'country' | 'region') | null;
-    countryCode?: string | null;
-  };
-  publishDate?: string | null;
-  year?: number | null;
-  featured?: boolean | null;
-  totalDownloadCount?: number | null;
-  /**
-   * Carries the legacy report _id through the A3 migration (provenance + dedupe). 29/29 real documents set.
-   */
-  migratedFromReport?: string | null;
-  /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
-   */
-  orderRank?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CommunityMembersBlock".
  */
 export interface CommunityMembersBlock {
@@ -3163,6 +3296,7 @@ export interface SpecialCommunity {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -3192,6 +3326,7 @@ export interface SpecialCommunity {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -3604,95 +3739,6 @@ export interface GridCaseStudyBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'gridCaseStudy';
-}
-/**
- * A long document people read chapter by chapter, with a menu of chapters and footnotes. Add its chapters from the Chapters tab.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "readerDocuments".
- */
-export interface ReaderDocument {
-  id: string;
-  title: string;
-  /**
-   * The document's address: /reader/<this>. Leave empty and it is made from the title when you save.
-   */
-  slug: string;
-  /**
-   * The project this document comes from, if any.
-   */
-  project?: (string | null) | Project;
-  /**
-   * The report (research output) this is the online version of. That report's page then offers “Read in the reader”.
-   */
-  researchOutput?: (string | null) | ResearchOutput;
-  /**
-   * One or two sentences: shown under the title and wherever the document is listed.
-   */
-  summary?: string | null;
-  /**
-   * Shown where the document is listed or featured.
-   */
-  cover?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
-  chapters?: {
-    docs?: (string | DocsChapter)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * One chapter of a document in the reader. Chapters with no document belong to the Global Research and Action Agenda.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "docsChapters".
- */
-export interface DocsChapter {
-  id: string;
-  /**
-   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
-   */
-  sanityUpdatedAt?: string | null;
-  /**
-   * The document this chapter is part of. Leave empty for the Global Research and Action Agenda.
-   */
-  document?: (string | null) | ReaderDocument;
-  collection: string;
-  title: string;
-  /**
-   * The chapter's address in the reader. Leave empty and it is made from the title when you save.
-   */
-  slug: string;
-  /**
-   * The chapter's place in the document: 1 comes first.
-   */
-  order: number;
-  /**
-   * The chapter itself: headings become its “On this page” menu; footnotes are numbered for you.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4223,6 +4269,7 @@ export interface PagesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -4251,6 +4298,7 @@ export interface PagesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -4985,6 +5033,23 @@ export interface KeyFiguresBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReportBlock_select".
+ */
+export interface ReportBlockSelect<T extends boolean = true> {
+  item?: T;
+  heading?: T;
+  blurb?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ChartSectionBlock_select".
  */
 export interface ChartSectionBlockSelect<T extends boolean = true> {
@@ -5120,6 +5185,7 @@ export interface RegionalCommunitiesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5150,6 +5216,7 @@ export interface RegionalCommunitiesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5279,6 +5346,7 @@ export interface SpecialCommunitiesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5308,6 +5376,7 @@ export interface SpecialCommunitiesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5587,6 +5656,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5615,6 +5685,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5704,6 +5775,7 @@ export interface ProjectPagesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -5732,6 +5804,7 @@ export interface ProjectPagesSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -7223,6 +7296,7 @@ export interface Homepage {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -7251,6 +7325,7 @@ export interface Homepage {
         | FaqsBlock
         | ContentFeedBlock
         | KeyFiguresBlock
+        | ReportBlock
         | ChartSectionBlock
         | DataTableBlock
         | EventsCalendarBlock
@@ -8234,6 +8309,7 @@ export interface HomepageSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;
@@ -8262,6 +8338,7 @@ export interface HomepageSelect<T extends boolean = true> {
         faqs?: T | FaqsBlockSelect<T>;
         contentFeed?: T | ContentFeedBlockSelect<T>;
         keyFigures?: T | KeyFiguresBlockSelect<T>;
+        report?: T | ReportBlockSelect<T>;
         chart?: T | ChartSectionBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
         eventsCalendar?: T | EventsCalendarBlockSelect<T>;

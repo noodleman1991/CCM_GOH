@@ -30,6 +30,7 @@ export const SECTION_PICTURES = {
   "data-table": "/admin/sections/data-table.svg",
   chart: "/admin/sections/chart.svg",
   "key-figures": "/admin/sections/key-figures.svg",
+  report: "/admin/sections/report.svg",
 } as const;
 export type SectionPictureKey = keyof typeof SECTION_PICTURES;
 

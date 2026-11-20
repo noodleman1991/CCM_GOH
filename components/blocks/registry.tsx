@@ -33,6 +33,7 @@ import PictureLayout from "@/components/blocks/picture-layout";
 import DataTable from "@/components/blocks/data/data-table";
 import ChartFigure from "@/components/blocks/data/chart-figure";
 import KeyFigures from "@/components/blocks/data/key-figures";
+import ReportSpotlight from "@/components/blocks/report-spotlight";
 
 export const componentMap: Record<string, React.ElementType> = {
     "hero-1": Hero1,
@@ -65,4 +66,5 @@ export const componentMap: Record<string, React.ElementType> = {
     "data-table": DataTable,
     "chart-section": ChartFigure,
     "key-figures": KeyFigures,
+    "report-spotlight": ReportSpotlight,
 };

@@ -34,6 +34,7 @@ export const HOMEPAGE_SECTIONS: Block[] = [
   library.faqs,
   library.contentFeed,
   library.keyFigures,
+  library.report,
   library.chart,
   library.dataTable,
   library.eventsCalendar,
