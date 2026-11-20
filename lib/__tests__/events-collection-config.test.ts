@@ -4,7 +4,18 @@ import { EventSuggestions } from "@/payload/globals/event-suggestions";
 import { globals } from "@/payload/globals";
 import { CHAPTER_OPTIONS } from "@/payload/blocks/chapter";
 
-const field = (name: string) => Events.fields.find((f) => "name" in f && f.name === name) as Record<string, unknown> | undefined;
+// Looks inside the form's unnamed tabs and rows too: they store nothing of their own (2026-11-20).
+const inside = (f: { type?: string; fields?: unknown[]; tabs?: Array<{ name?: string; fields: unknown[] }> }) =>
+  f.type === "tabs" ? (f.tabs ?? []).flatMap((t) => (t.name ? [] : t.fields)) : f.type === "row" || f.type === "collapsible" ? (f.fields ?? []) : [];
+const fieldIn = (fields: unknown[], name: string): Record<string, unknown> | undefined => {
+  for (const f of fields as Array<{ name?: string; type?: string }>) {
+    if (f.name === name) return f as Record<string, unknown>;
+    const hit = fieldIn(inside(f), name);
+    if (hit) return hit;
+  }
+  return undefined;
+};
+const field = (name: string) => fieldIn(Events.fields, name);
 
 describe("the event record", () => {
   it("says who runs it, defaulting to CCM", () => {

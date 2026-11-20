@@ -7,6 +7,7 @@ import { searchSyncAfterChange, searchSyncAfterDelete } from "@/payload/hooks/se
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { projectsField } from "@/payload/fields/projects";
+import { arrangeForm } from "@/payload/fields/tabs";
 
 /**
  * Mirrors sanity/schemas/documents/agenda.ts. Verified against production_2
@@ -47,78 +48,86 @@ export const Agendas: CollectionConfig = {
     afterChange: [searchSyncAfterChange("agendas")],
     afterDelete: [searchSyncAfterDelete("agendas")],
   },
-  fields: [
-    documentIdField,
-    sanityUpdatedAt,
-    localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
-    slugField("title"),
-    localizedText("subtitle"),
-    localizedTextarea("description"),
-    imageField("coverImage"),
+  fields: arrangeForm(
+    [
+      documentIdField,
+      sanityUpdatedAt,
+      localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
+      slugField("title"),
+      localizedText("subtitle"),
+      localizedTextarea("description"),
+      imageField("coverImage"),
+      {
+        name: "files",
+        type: "array",
+        label: "Agenda Files",
+        minRows: 1,
+        required: true,
+        fields: [
+          {
+            name: "language",
+            type: "select",
+            required: true,
+            options: [
+              { label: "English", value: "en" },
+              { label: "Español", value: "es" },
+              { label: "Français", value: "fr" },
+              { label: "العربية", value: "ar" },
+            ],
+          },
+          // Agenda PDFs live in `files`, not `media` — `media` is images-only
+          // (Task 8). 29/29 agendas carry at least one, all application/pdf.
+          uploadField("file", "files", { required: true }),
+          { name: "downloadCount", type: "number", defaultValue: 0, admin: { readOnly: true } },
+          { name: "lastDownloaded", type: "date", admin: { readOnly: true } },
+        ],
+      },
+      {
+        name: "agendaType",
+        type: "select",
+        required: true,
+        options: [
+          { label: "Annual Agenda", value: "annual" },
+          { label: "Research Agenda", value: "research" },
+          { label: "Policy Brief", value: "policy" },
+          { label: "Technical Agenda", value: "technical" },
+          { label: "Case Study Agenda", value: "case-study" },
+          { label: "White Paper", value: "whitepaper" },
+          { label: "Guidelines", value: "guidelines" },
+          { label: "Meeting Agenda", value: "agenda" },
+          { label: "Meeting Minutes", value: "minutes" },
+          { label: "Other", value: "other" },
+        ],
+      },
+      { name: "publishDate", type: "date", index: true, required: true, admin: { date: { pickerAppearance: "dayOnly" } } },
+      { name: "year", type: "number", required: true, min: 2000, max: 2050 },
+      relationshipField("organizations", "organizations", { hasMany: true, label: "Publishing Organizations" }),
+      relationshipField("regionalCommunities", "regionalCommunities", { hasMany: true, label: "Regional Communities" }),
+      relationshipField("tags", "tags", { hasMany: true }),
+      projectsField(),
+      { name: "totalDownloadCount", type: "number", defaultValue: 0, admin: { readOnly: true } },
+      { name: "featured", type: "checkbox", index: true, defaultValue: false, label: "Featured Agenda" },
+      {
+        name: "accessLevel",
+        type: "select",
+        defaultValue: "public",
+        options: [
+          { label: "Public", value: "public" },
+          { label: "Registered Users", value: "registered" },
+          { label: "Members Only", value: "members" },
+        ],
+      },
+      {
+        name: "orderRank",
+        type: "text",
+        admin: { hidden: true, description: "Sanity's LexoRank orderRank string, preserved for editorial ordering." },
+      },
+    ],
     {
-      name: "files",
-      type: "array",
-      label: "Agenda Files",
-      minRows: 1,
-      required: true,
-      fields: [
-        {
-          name: "language",
-          type: "select",
-          required: true,
-          options: [
-            { label: "English", value: "en" },
-            { label: "Español", value: "es" },
-            { label: "Français", value: "fr" },
-            { label: "العربية", value: "ar" },
-          ],
-        },
-        // Agenda PDFs live in `files`, not `media` — `media` is images-only
-        // (Task 8). 29/29 agendas carry at least one, all application/pdf.
-        uploadField("file", "files", { required: true }),
-        { name: "downloadCount", type: "number", defaultValue: 0, admin: { readOnly: true } },
-        { name: "lastDownloaded", type: "date", admin: { readOnly: true } },
-      ],
+      top: ["title"],
+      content: ["subtitle", "description", "coverImage", "files", "agendaType"],
+      details: ["year", "organizations", "regionalCommunities", "tags", "accessLevel", "totalDownloadCount"],
+      sidebar: ["slug", "publishDate", "featured", "projects"],
     },
-    {
-      name: "agendaType",
-      type: "select",
-      required: true,
-      options: [
-        { label: "Annual Agenda", value: "annual" },
-        { label: "Research Agenda", value: "research" },
-        { label: "Policy Brief", value: "policy" },
-        { label: "Technical Agenda", value: "technical" },
-        { label: "Case Study Agenda", value: "case-study" },
-        { label: "White Paper", value: "whitepaper" },
-        { label: "Guidelines", value: "guidelines" },
-        { label: "Meeting Agenda", value: "agenda" },
-        { label: "Meeting Minutes", value: "minutes" },
-        { label: "Other", value: "other" },
-      ],
-    },
-    { name: "publishDate", type: "date", index: true, required: true, admin: { date: { pickerAppearance: "dayOnly" } } },
-    { name: "year", type: "number", required: true, min: 2000, max: 2050 },
-    relationshipField("organizations", "organizations", { hasMany: true, label: "Publishing Organizations" }),
-    relationshipField("regionalCommunities", "regionalCommunities", { hasMany: true, label: "Regional Communities" }),
-    relationshipField("tags", "tags", { hasMany: true }),
-    projectsField(),
-    { name: "totalDownloadCount", type: "number", defaultValue: 0, admin: { readOnly: true } },
-    { name: "featured", type: "checkbox", index: true, defaultValue: false, label: "Featured Agenda" },
-    {
-      name: "accessLevel",
-      type: "select",
-      defaultValue: "public",
-      options: [
-        { label: "Public", value: "public" },
-        { label: "Registered Users", value: "registered" },
-        { label: "Members Only", value: "members" },
-      ],
-    },
-    {
-      name: "orderRank",
-      type: "text",
-      admin: { hidden: true, description: "Sanity's LexoRank orderRank string, preserved for editorial ordering." },
-    },
-  ],
+  ),
 };

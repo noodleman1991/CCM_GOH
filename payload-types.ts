@@ -217,15 +217,6 @@ export interface Page {
    * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
    */
   sanityUpdatedAt?: string | null;
-  title?: string | null;
-  /**
-   * This page's address, shared by all four languages. With a parent page it goes under the parent's address. Leave empty and it is made from the title when you save.
-   */
-  slug: string;
-  /**
-   * Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.
-   */
-  parent?: (string | null) | Page;
   /**
    * Compose the page from reusable blocks (drag to reorder). Each language has its own list.
    */
@@ -251,6 +242,11 @@ export interface Page {
         | FormNewsletterBlock
       )[]
     | null;
+  /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  title?: string | null;
   /**
    * Off: every language shows the same sections, with the words translated. On: each language gets its own list.
    */
@@ -321,9 +317,13 @@ export interface Page {
     alt?: string | null;
   };
   /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   * This page's address, shared by all four languages. With a parent page it goes under the parent's address. Leave empty and it is made from the title when you save.
    */
-  orderRank?: string | null;
+  slug: string;
+  /**
+   * Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.
+   */
+  parent?: (string | null) | Page;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -823,13 +823,13 @@ export interface Agenda {
    */
   sanityUpdatedAt?: string | null;
   /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  /**
    * Up to 90 characters shows in full on every card; longer titles get cut short there.
    */
   title: string;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
   subtitle?: string | null;
   description?: string | null;
   coverImage?: {
@@ -854,22 +854,22 @@ export interface Agenda {
     | 'agenda'
     | 'minutes'
     | 'other';
-  publishDate: string;
   year: number;
   organizations?: (string | Organization)[] | null;
   regionalCommunities?: (string | RegionalCommunity)[] | null;
   tags?: (string | Tag)[] | null;
+  accessLevel?: ('public' | 'registered' | 'members') | null;
+  totalDownloadCount?: number | null;
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  publishDate: string;
+  featured?: boolean | null;
   /**
    * Pick the project(s) this belongs to. It then appears in that project's lists.
    */
   projects?: (string | Project)[] | null;
-  totalDownloadCount?: number | null;
-  featured?: boolean | null;
-  accessLevel?: ('public' | 'registered' | 'members') | null;
-  /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
-   */
-  orderRank?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1671,13 +1671,13 @@ export interface CaseStudy {
    */
   sanityUpdatedAt?: string | null;
   /**
+   * System field — the last status the submitter was emailed about.
+   */
+  notifiedStatus?: string | null;
+  /**
    * Up to 90 characters shows in full on every card; longer titles get cut short there.
    */
   title: string;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
   excerpt?: string | null;
   content?: {
     root: {
@@ -1699,15 +1699,40 @@ export interface CaseStudy {
     alt?: string | null;
     caption?: string | null;
   };
+  authors?:
+    | {
+        /**
+         * Filled in when the author has a hub account.
+         */
+        userId?: string | null;
+        name: string;
+        email?: string | null;
+        role: 'lead' | 'coauthor' | 'contributor' | 'advisor';
+        affiliation?: (string | null) | Organization;
+        /**
+         * Filled in by the submission form when the author has a hub account.
+         */
+        clerkUserId?: string | null;
+        clerkUsername?: string | null;
+        clerkImageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The language the story was written in. Readers of other languages see it with an 'Originally written in' note.
+   */
+  originalLanguage?: ('en' | 'es' | 'fr' | 'ar') | null;
+  /**
+   * How the case study's page is laid out.
+   */
+  layout?: ('story' | 'feature' | 'report') | null;
+  /**
+   * The world region this case study comes from.
+   */
+  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
+  themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
+  populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
   tags?: (string | Tag)[] | null;
-  /**
-   * Pick the project(s) this belongs to. It then appears in that project's lists.
-   */
-  projects?: (string | Project)[] | null;
-  /**
-   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
-   */
-  suggestedTags?: string[] | null;
   /**
    * Retired — replaced by theme tags. Kept only until the topic → tag conversion is confirmed in production.
    */
@@ -1730,44 +1755,6 @@ export interface CaseStudy {
         | 'digital-inclusion'
         | 'other'
       )
-    | null;
-  /**
-   * 0/28 real documents have this set — Sanity's initialValue never backfilled existing docs.
-   */
-  layout?: ('story' | 'feature' | 'report') | null;
-  /**
-   * The language the story was written in. Readers of other languages see it with an 'Originally written in' note.
-   */
-  originalLanguage?: ('en' | 'es' | 'fr' | 'ar') | null;
-  /**
-   * Fixed-7 region code, backfilled from the related community.
-   */
-  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
-  themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
-  populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
-  /**
-   * Clerk User ID of the submitter.
-   */
-  submittedBy?: string | null;
-  submittedAt?: string | null;
-  authors?:
-    | {
-        /**
-         * Clerk User ID (if registered).
-         */
-        userId?: string | null;
-        name: string;
-        email?: string | null;
-        role: 'lead' | 'coauthor' | 'contributor' | 'advisor';
-        affiliation?: (string | null) | Organization;
-        /**
-         * Not in the Sanity schema — real submission-form data (3/28 entries).
-         */
-        clerkUserId?: string | null;
-        clerkUsername?: string | null;
-        clerkImageUrl?: string | null;
-        id?: string | null;
-      }[]
     | null;
   studyPeriod?: {
     startDate?: string | null;
@@ -1802,28 +1789,41 @@ export interface CaseStudy {
    */
   organizations?: (string | Organization)[] | null;
   relatedCommunity?: (string | null) | RegionalCommunity;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   /**
-   * Editorial review state — NOT Payload's _status (publish state, set by versions.drafts). Only 'Approved' case studies are meant to be publicly visible.
+   * The address where this case study first appeared, if it was published elsewhere first.
+   */
+  canonicalUrl?: string | null;
+  /**
+   * Where the review stands. Only approved case studies appear on the site.
    */
   moderationStatus: 'pending' | 'rejected' | 'revision' | 'approved';
-  featured?: boolean | null;
   /**
-   * Set by the Approve action when the case study goes live.
+   * The member who submitted it. Filled in by the hub.
    */
-  publishedAt?: string | null;
+  submittedBy?: string | null;
+  submittedAt?: string | null;
   reviewNotes?: string | null;
   reviewedBy?: (string | null) | Author;
   reviewedAt?: string | null;
   /**
-   * System field — the last status the submitter was emailed about.
+   * Leave empty and it is made from the title when you save.
    */
-  notifiedStatus?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
+  slug: string;
   /**
-   * If this case study was published elsewhere first.
+   * Set by the Approve action when the case study goes live.
    */
-  canonicalUrl?: string | null;
+  publishedAt?: string | null;
+  featured?: boolean | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
+  /**
+   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
+   */
+  suggestedTags?: string[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2095,13 +2095,13 @@ export interface ResearchOutput {
    */
   sanityUpdatedAt?: string | null;
   /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  /**
    * Up to 90 characters shows in full on every card; longer titles get cut short there.
    */
   title: string;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
   excerpt?: string | null;
   outputType: 'report' | 'toolkit' | 'dataset-brief' | 'guideline';
   layout?: ('report' | 'story' | 'feature') | null;
@@ -2125,7 +2125,7 @@ export interface ResearchOutput {
     [k: string]: unknown;
   } | null;
   /**
-   * Each version is a kind (summary/full/…) × language, as a file or in-hub body.
+   * One entry per version — the full report, a summary… — in one language: a PDF, or text written here.
    */
   versions?:
     | {
@@ -2160,26 +2160,12 @@ export interface ResearchOutput {
         id?: string | null;
       }[]
     | null;
+  year?: number | null;
   region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
   themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
   populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
   relatedCommunities?: (string | RegionalCommunity)[] | null;
   organizations?: (string | Organization)[] | null;
-  tags?: (string | Tag)[] | null;
-  /**
-   * Pick the project(s) this belongs to. It then appears in that project's lists.
-   */
-  projects?: (string | Project)[] | null;
-  /**
-   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
-   */
-  suggestedTags?: string[] | null;
-  /**
-   * Editorial review state, distinct from Payload's _status. 29/29 real documents are 'approved'.
-   */
-  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
-  submittedBy?: string | null;
-  reviewNotes?: string | null;
   place?: {
     /**
      * @minItems 2
@@ -2190,18 +2176,32 @@ export interface ResearchOutput {
     precision?: ('exact' | 'city' | 'country' | 'region') | null;
     countryCode?: string | null;
   };
-  publishDate?: string | null;
-  year?: number | null;
-  featured?: boolean | null;
+  tags?: (string | Tag)[] | null;
   totalDownloadCount?: number | null;
   /**
-   * Carries the legacy report _id through the A3 migration (provenance + dedupe). 29/29 real documents set.
+   * Kept from the old site so that links to the old report still find this one. Filled in automatically.
    */
   migratedFromReport?: string | null;
   /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   * Where the review stands. Only approved research outputs appear on the site.
    */
-  orderRank?: string | null;
+  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
+  submittedBy?: string | null;
+  reviewNotes?: string | null;
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  publishDate?: string | null;
+  featured?: boolean | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
+  /**
+   * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
+   */
+  suggestedTags?: string[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2867,10 +2867,6 @@ export interface NewsPost {
    */
   title: string;
   subtitle?: string | null;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
   excerpt?: string | null;
   content: {
     root: {
@@ -2887,12 +2883,11 @@ export interface NewsPost {
     };
     [k: string]: unknown;
   };
-  author: string | Author;
-  publishedAt?: string | null;
   image?: {
     asset?: (string | null) | Media;
     alt?: string | null;
   };
+  author: string | Author;
   organizations?: (string | Organization)[] | null;
   relatedCommunity?: (string | null) | RegionalCommunity;
   /**
@@ -2922,10 +2917,6 @@ export interface NewsPost {
     region?: string | null;
   };
   tags?: (string | Tag)[] | null;
-  /**
-   * Pick the project(s) this belongs to. It then appears in that project's lists.
-   */
-  projects?: (string | Project)[] | null;
   sources?:
     | {
         title: string;
@@ -2935,7 +2926,6 @@ export interface NewsPost {
         id?: string | null;
       }[]
     | null;
-  featured?: boolean | null;
   meta_title?: string | null;
   meta_description?: string | null;
   noindex?: boolean | null;
@@ -2943,6 +2933,16 @@ export interface NewsPost {
     asset?: (string | null) | Media;
     alt?: string | null;
   };
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  publishedAt?: string | null;
+  featured?: boolean | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2953,52 +2953,12 @@ export interface NewsPost {
  */
 export interface Event {
   id: string;
+  notifiedStatus?: string | null;
   /**
    * Up to 90 characters shows in full on every card; longer titles get cut short there.
    */
   title: string;
-  /**
-   * Leave empty and it is made from the title when you save.
-   */
-  slug: string;
-  origin?: ('ccm' | 'external') | null;
-  organiser?: (string | null) | Organization;
-  /**
-   * Used when the organisation isn't on the hub.
-   */
-  organiserName?: string | null;
   description?: string | null;
-  scope?: ('community' | 'project') | null;
-  startAt: string;
-  endAt?: string | null;
-  mode?: ('online' | 'in_person' | 'hybrid') | null;
-  /**
-   * Venue name or city (for in-person/hybrid). Not localized — venue names are proper nouns.
-   */
-  locationName?: string | null;
-  /**
-   * The reusable geotag (spec A2).
-   */
-  place?: {
-    /**
-     * @minItems 2
-     * @maxItems 2
-     */
-    point?: [number, number] | null;
-    /**
-     * Human-readable place, e.g. "Nakuru, Kenya".
-     */
-    text?: string | null;
-    precision?: ('exact' | 'city' | 'country' | 'region') | null;
-    /**
-     * ISO alpha-3, e.g. KEN.
-     */
-    countryCode?: string | null;
-  };
-  /**
-   * Where people join or sign up. Required for outside events — their cards open it.
-   */
-  url?: string | null;
   coverImage?: {
     asset?: (string | null) | Media;
     alt?: string | null;
@@ -3019,36 +2979,76 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   /**
-   * Posted after the event — flips the public page into recap mode.
+   * Where people join or sign up. Required for outside events — their cards open it.
+   */
+  url?: string | null;
+  /**
+   * Add it after the event: its page then offers the recording.
    */
   recordingUrl?: string | null;
+  startAt: string;
+  endAt?: string | null;
+  mode?: ('online' | 'in_person' | 'hybrid') | null;
   /**
-   * Prisma Collaboration id of the organising workspace, set by the app.
+   * Venue name or city (for in-person/hybrid). Not localized — venue names are proper nouns.
    */
-  relatedCollaboration?: string | null;
+  locationName?: string | null;
   /**
-   * If scope = project: the Collaboration id this event belongs to.
+   * Where it happens, so it shows on the map.
    */
-  linkedProject?: string | null;
+  place?: {
+    /**
+     * @minItems 2
+     * @maxItems 2
+     */
+    point?: [number, number] | null;
+    /**
+     * Human-readable place, e.g. "Nakuru, Kenya".
+     */
+    text?: string | null;
+    precision?: ('exact' | 'city' | 'country' | 'region') | null;
+    /**
+     * ISO alpha-3, e.g. KEN.
+     */
+    countryCode?: string | null;
+  };
+  origin?: ('ccm' | 'external') | null;
+  organiser?: (string | null) | Organization;
+  /**
+   * Used when the organisation isn't on the hub.
+   */
+  organiserName?: string | null;
+  scope?: ('community' | 'project') | null;
   relatedCommunity?: (string | null) | RegionalCommunity;
   tags?: (string | Tag)[] | null;
   /**
-   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   * The hub workspace organising this event. Filled in by the hub.
    */
-  projects?: (string | Project)[] | null;
+  relatedCollaboration?: string | null;
   /**
-   * Only 'Approved' events are public. Member/project submissions start as 'Pending Review'. Sanity's `status`.
+   * For a project event: the hub workspace it belongs to. Filled in by the hub.
+   */
+  linkedProject?: string | null;
+  /**
+   * Only approved events appear on the site. Events that members or projects suggest start as waiting for review.
    */
   moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
   /**
-   * Clerk User ID of the submitter (set on in-app submission).
+   * The member who suggested it. Filled in by the hub.
    */
   submittedBy?: string | null;
   /**
    * Internal notes / feedback to the submitter.
    */
   reviewNotes?: string | null;
-  notifiedStatus?: string | null;
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3063,17 +3063,13 @@ export interface LivedExperience {
    */
   sanityUpdatedAt?: string | null;
   /**
-   * 0/56 real documents have this set — every existing document is a video by default.
-   */
-  format?: ('video' | 'audio' | 'written') | null;
-  /**
    * Up to 90 characters shows in full on every card; longer titles get cut short there.
    */
   title: string;
   /**
-   * Leave empty and it is made from the title when you save.
+   * Video, audio or written. A story without one shows as a video.
    */
-  slug: string;
+  format?: ('video' | 'audio' | 'written') | null;
   description?: string | null;
   issue?: string | null;
   personContext?: string | null;
@@ -3093,12 +3089,12 @@ export interface LivedExperience {
     [k: string]: unknown;
   } | null;
   /**
-   * Optional. When empty, the source is derived from videoLink/videoUrl.
+   * Optional: leave empty and the hub works it out from the media link.
    */
   videoSource?: ('youtube' | 'vimeo' | 'upload') | null;
   videoLink?: string | null;
   /**
-   * NOT in the Sanity schema — real data (56/56), written by scripts/populate-lived-experience-videos.mjs and read throughout lib/content/*.ts. See collection header note.
+   * The video's address the site plays. Filled in from the media link — leave it as it is.
    */
   videoUrl?: string | null;
   videoFile?: (string | null) | File;
@@ -3110,17 +3106,16 @@ export interface LivedExperience {
    * e.g. '5:30', '1:45:00'.
    */
   duration?: string | null;
-  publishedAt?: string | null;
+  layout?: ('story' | 'feature' | 'report') | null;
   author: string | Author;
   /**
-   * The schema's own reference field for this — 0/56 real documents populate it. See 'region' below.
-   */
-  relatedCommunity?: (string | null) | RegionalCommunity;
-  /**
-   * Modelled as a relationship, NOT the fixed-7 select the schema declares — 100% of real data (42/56) stores a regionalCommunity reference here, 0% a string code. See collection header note.
+   * The regional community this story belongs to.
    */
   region?: (string | null) | RegionalCommunity;
-  layout?: ('story' | 'feature' | 'report') | null;
+  /**
+   * Leave empty: the story's community is chosen under Region.
+   */
+  relatedCommunity?: (string | null) | RegionalCommunity;
   themes?: ('displacement' | 'livelihoods' | 'youth' | 'indigenous')[] | null;
   populations?: ('youth' | 'women' | 'indigenous' | 'farmers' | 'displaced')[] | null;
   /**
@@ -3146,6 +3141,28 @@ export interface LivedExperience {
   };
   organizations?: (string | Organization)[] | null;
   tags?: (string | Tag)[] | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  noindex?: boolean | null;
+  ogImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Where the review stands. A story with no status shows on the site, like an approved one.
+   */
+  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
+  /**
+   * The member who shared it. Filled in by the hub.
+   */
+  submittedBy?: string | null;
+  reviewNotes?: string | null;
+  /**
+   * Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  publishedAt?: string | null;
+  featured?: boolean | null;
   /**
    * Pick the project(s) this belongs to. It then appears in that project's lists.
    */
@@ -3154,23 +3171,6 @@ export interface LivedExperience {
    * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
    */
   suggestedTags?: string[] | null;
-  featured?: boolean | null;
-  /**
-   * Editorial review state — NOT Payload's _status. 0/56 real documents have this set; the live app treats an unset status as approved. See collection header note.
-   */
-  moderationStatus?: ('pending' | 'rejected' | 'revision' | 'approved') | null;
-  /**
-   * Clerk User ID of the submitter (in-app form submissions).
-   */
-  submittedBy?: string | null;
-  reviewNotes?: string | null;
-  meta_title?: string | null;
-  meta_description?: string | null;
-  noindex?: boolean | null;
-  ogImage?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4229,9 +4229,6 @@ export interface PayloadMigration {
 export interface PagesSelect<T extends boolean = true> {
   id?: T;
   sanityUpdatedAt?: T;
-  title?: T;
-  slug?: T;
-  parent?: T;
   blocks?:
     | T
     | {
@@ -4254,6 +4251,8 @@ export interface PagesSelect<T extends boolean = true> {
         submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
         formNewsletter?: T | FormNewsletterBlockSelect<T>;
       };
+  orderRank?: T;
+  title?: T;
   layoutPerLanguage?: T;
   sections?:
     | T
@@ -4322,7 +4321,8 @@ export interface PagesSelect<T extends boolean = true> {
         asset?: T;
         alt?: T;
       };
-  orderRank?: T;
+  slug?: T;
+  parent?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -5880,17 +5880,15 @@ export interface NewsPostsSelect<T extends boolean = true> {
   sanityUpdatedAt?: T;
   title?: T;
   subtitle?: T;
-  slug?: T;
   excerpt?: T;
   content?: T;
-  author?: T;
-  publishedAt?: T;
   image?:
     | T
     | {
         asset?: T;
         alt?: T;
       };
+  author?: T;
   organizations?: T;
   relatedCommunity?: T;
   region?: T;
@@ -5913,7 +5911,6 @@ export interface NewsPostsSelect<T extends boolean = true> {
         region?: T;
       };
   tags?: T;
-  projects?: T;
   sources?:
     | T
     | {
@@ -5923,7 +5920,6 @@ export interface NewsPostsSelect<T extends boolean = true> {
         date?: T;
         id?: T;
       };
-  featured?: T;
   meta_title?: T;
   meta_description?: T;
   noindex?: T;
@@ -5933,6 +5929,10 @@ export interface NewsPostsSelect<T extends boolean = true> {
         asset?: T;
         alt?: T;
       };
+  slug?: T;
+  publishedAt?: T;
+  featured?: T;
+  projects?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -5979,13 +5979,18 @@ export interface ExternalSourcesSelect<T extends boolean = true> {
  */
 export interface EventsSelect<T extends boolean = true> {
   id?: T;
+  notifiedStatus?: T;
   title?: T;
-  slug?: T;
-  origin?: T;
-  organiser?: T;
-  organiserName?: T;
   description?: T;
-  scope?: T;
+  coverImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  body?: T;
+  url?: T;
+  recordingUrl?: T;
   startAt?: T;
   endAt?: T;
   mode?: T;
@@ -5998,24 +6003,19 @@ export interface EventsSelect<T extends boolean = true> {
         precision?: T;
         countryCode?: T;
       };
-  url?: T;
-  coverImage?:
-    | T
-    | {
-        asset?: T;
-        alt?: T;
-      };
-  body?: T;
-  recordingUrl?: T;
-  relatedCollaboration?: T;
-  linkedProject?: T;
+  origin?: T;
+  organiser?: T;
+  organiserName?: T;
+  scope?: T;
   relatedCommunity?: T;
   tags?: T;
-  projects?: T;
+  relatedCollaboration?: T;
+  linkedProject?: T;
   moderationStatus?: T;
   submittedBy?: T;
   reviewNotes?: T;
-  notifiedStatus?: T;
+  slug?: T;
+  projects?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6026,8 +6026,8 @@ export interface EventsSelect<T extends boolean = true> {
 export interface CaseStudiesSelect<T extends boolean = true> {
   id?: T;
   sanityUpdatedAt?: T;
+  notifiedStatus?: T;
   title?: T;
-  slug?: T;
   excerpt?: T;
   content?: T;
   image?:
@@ -6037,17 +6037,6 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         alt?: T;
         caption?: T;
       };
-  tags?: T;
-  projects?: T;
-  suggestedTags?: T;
-  topic?: T;
-  layout?: T;
-  originalLanguage?: T;
-  region?: T;
-  themes?: T;
-  populations?: T;
-  submittedBy?: T;
-  submittedAt?: T;
   authors?:
     | T
     | {
@@ -6061,6 +6050,13 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         clerkImageUrl?: T;
         id?: T;
       };
+  originalLanguage?: T;
+  layout?: T;
+  region?: T;
+  themes?: T;
+  populations?: T;
+  tags?: T;
+  topic?: T;
   studyPeriod?:
     | T
     | {
@@ -6087,16 +6083,20 @@ export interface CaseStudiesSelect<T extends boolean = true> {
       };
   organizations?: T;
   relatedCommunity?: T;
-  moderationStatus?: T;
-  featured?: T;
-  publishedAt?: T;
-  reviewNotes?: T;
-  reviewedBy?: T;
-  reviewedAt?: T;
-  notifiedStatus?: T;
   seoTitle?: T;
   seoDescription?: T;
   canonicalUrl?: T;
+  moderationStatus?: T;
+  submittedBy?: T;
+  submittedAt?: T;
+  reviewNotes?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
+  slug?: T;
+  publishedAt?: T;
+  featured?: T;
+  projects?: T;
+  suggestedTags?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6108,9 +6108,8 @@ export interface CaseStudiesSelect<T extends boolean = true> {
 export interface LivedExperiencesSelect<T extends boolean = true> {
   id?: T;
   sanityUpdatedAt?: T;
-  format?: T;
   title?: T;
-  slug?: T;
+  format?: T;
   description?: T;
   issue?: T;
   personContext?: T;
@@ -6126,11 +6125,10 @@ export interface LivedExperiencesSelect<T extends boolean = true> {
         alt?: T;
       };
   duration?: T;
-  publishedAt?: T;
-  author?: T;
-  relatedCommunity?: T;
-  region?: T;
   layout?: T;
+  author?: T;
+  region?: T;
+  relatedCommunity?: T;
   themes?: T;
   populations?: T;
   location?: T;
@@ -6144,12 +6142,6 @@ export interface LivedExperiencesSelect<T extends boolean = true> {
       };
   organizations?: T;
   tags?: T;
-  projects?: T;
-  suggestedTags?: T;
-  featured?: T;
-  moderationStatus?: T;
-  submittedBy?: T;
-  reviewNotes?: T;
   meta_title?: T;
   meta_description?: T;
   noindex?: T;
@@ -6159,6 +6151,14 @@ export interface LivedExperiencesSelect<T extends boolean = true> {
         asset?: T;
         alt?: T;
       };
+  moderationStatus?: T;
+  submittedBy?: T;
+  reviewNotes?: T;
+  slug?: T;
+  publishedAt?: T;
+  featured?: T;
+  projects?: T;
+  suggestedTags?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6197,8 +6197,8 @@ export interface TestimonialsSelect<T extends boolean = true> {
 export interface ResearchOutputsSelect<T extends boolean = true> {
   id?: T;
   sanityUpdatedAt?: T;
+  orderRank?: T;
   title?: T;
-  slug?: T;
   excerpt?: T;
   outputType?: T;
   layout?: T;
@@ -6222,17 +6222,12 @@ export interface ResearchOutputsSelect<T extends boolean = true> {
         lastDownloaded?: T;
         id?: T;
       };
+  year?: T;
   region?: T;
   themes?: T;
   populations?: T;
   relatedCommunities?: T;
   organizations?: T;
-  tags?: T;
-  projects?: T;
-  suggestedTags?: T;
-  moderationStatus?: T;
-  submittedBy?: T;
-  reviewNotes?: T;
   place?:
     | T
     | {
@@ -6241,12 +6236,17 @@ export interface ResearchOutputsSelect<T extends boolean = true> {
         precision?: T;
         countryCode?: T;
       };
-  publishDate?: T;
-  year?: T;
-  featured?: T;
+  tags?: T;
   totalDownloadCount?: T;
   migratedFromReport?: T;
-  orderRank?: T;
+  moderationStatus?: T;
+  submittedBy?: T;
+  reviewNotes?: T;
+  slug?: T;
+  publishDate?: T;
+  featured?: T;
+  projects?: T;
+  suggestedTags?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6257,8 +6257,8 @@ export interface ResearchOutputsSelect<T extends boolean = true> {
 export interface AgendasSelect<T extends boolean = true> {
   id?: T;
   sanityUpdatedAt?: T;
+  orderRank?: T;
   title?: T;
-  slug?: T;
   subtitle?: T;
   description?: T;
   coverImage?:
@@ -6277,16 +6277,16 @@ export interface AgendasSelect<T extends boolean = true> {
         id?: T;
       };
   agendaType?: T;
-  publishDate?: T;
   year?: T;
   organizations?: T;
   regionalCommunities?: T;
   tags?: T;
-  projects?: T;
-  totalDownloadCount?: T;
-  featured?: T;
   accessLevel?: T;
-  orderRank?: T;
+  totalDownloadCount?: T;
+  slug?: T;
+  publishDate?: T;
+  featured?: T;
+  projects?: T;
   updatedAt?: T;
   createdAt?: T;
 }

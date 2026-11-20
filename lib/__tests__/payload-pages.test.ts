@@ -28,6 +28,11 @@ function findField(fields: Field[], name: string): Field | undefined {
       const inner = findField(f.fields, name);
       if (inner) return inner;
     }
+    // The form's unnamed tabs store nothing of their own (2026-11-20).
+    if (f.type === "tabs") {
+      const inner = findField(f.tabs.flatMap((t) => ("name" in t && t.name ? [] : t.fields)), name);
+      if (inner) return inner;
+    }
   }
   return undefined;
 }

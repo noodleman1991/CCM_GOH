@@ -7,6 +7,7 @@ import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { projectsField } from "@/payload/fields/projects";
+import { arrangeForm } from "@/payload/fields/tabs";
 
 /**
  * Mirrors sanity/schemas/documents/lived-experience.ts. Verified against
@@ -90,174 +91,184 @@ export const LivedExperiences: CollectionConfig = {
   // network, and only if delivery succeeded. Here it is the same process and
   // the same call stack. See payload/hooks/moderation.ts.
   hooks: { afterChange: [moderationAfterChange("livedExperiences")] },
-  fields: [
-    // Sanity's _id, preserved verbatim so the import is idempotent.
-    documentIdField,
-    sanityUpdatedAt,
-    {
-      name: "format",
-      type: "select",
-      defaultValue: "video",
-      options: [
-        { label: "Video", value: "video" },
-        { label: "Audio", value: "audio" },
-        { label: "Written", value: "written" },
-      ],
-      admin: { description: "0/56 real documents have this set — every existing document is a video by default." },
-    },
-    localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
-    slugField("title"),
-    localizedTextarea("description"),
-    localizedTextarea("issue", { label: "The issue / theme" }),
-    localizedTextarea("personContext", { label: "About the person sharing" }),
-    localizedRichText("body", { label: "Story body" }),
-    {
-      name: "videoSource",
-      type: "select",
-      options: [
-        { label: "YouTube", value: "youtube" },
-        { label: "Vimeo", value: "vimeo" },
-        { label: "Uploaded file", value: "upload" },
-      ],
-      admin: { description: "Optional. When empty, the source is derived from videoLink/videoUrl." },
-    },
-    { name: "videoLink", type: "text", label: "Media Link" },
-    {
-      name: "videoUrl",
-      type: "text",
-      admin: {
-        description:
-          "NOT in the Sanity schema — real data (56/56), written by scripts/populate-lived-experience-videos.mjs and read throughout lib/content/*.ts. See collection header note.",
+  fields: arrangeForm(
+    [
+      // Sanity's _id, preserved verbatim so the import is idempotent.
+      documentIdField,
+      sanityUpdatedAt,
+      {
+        name: "format",
+        type: "select",
+        defaultValue: "video",
+        options: [
+          { label: "Video", value: "video" },
+          { label: "Audio", value: "audio" },
+          { label: "Written", value: "written" },
+        ],
+        admin: { description: "Video, audio or written. A story without one shows as a video." },
       },
-    },
-    // `files`, not `media` — a video is not an image and `media` is now
-    // images-only (Task 8). 0/56 populated; the schema restricts it to
-    // video/mp4 + video/webm, which `files` allows.
-    uploadField("videoFile", "files", { label: "Video File" }),
-    imageField("thumbnail"),
-    { name: "duration", type: "text", admin: { description: "e.g. '5:30', '1:45:00'." } },
-    { name: "publishedAt", type: "date", index: true },
-    relationshipField("author", "authors", { required: true }),
-    relationshipField("relatedCommunity", "regionalCommunities", {
-      admin: { description: "The schema's own reference field for this — 0/56 real documents populate it. See 'region' below." },
-    }),
-    relationshipField("region", "regionalCommunities", {
-      admin: {
-        description:
-          "Modelled as a relationship, NOT the fixed-7 select the schema declares — 100% of real data (42/56) stores a regionalCommunity reference here, 0% a string code. See collection header note.",
+      localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
+      slugField("title"),
+      localizedTextarea("description"),
+      localizedTextarea("issue", { label: "The issue / theme" }),
+      localizedTextarea("personContext", { label: "About the person sharing" }),
+      localizedRichText("body", { label: "Story body" }),
+      {
+        name: "videoSource",
+        type: "select",
+        options: [
+          { label: "YouTube", value: "youtube" },
+          { label: "Vimeo", value: "vimeo" },
+          { label: "Uploaded file", value: "upload" },
+        ],
+        admin: { description: "Optional: leave empty and the hub works it out from the media link." },
       },
-    }),
-    {
-      name: "layout",
-      type: "select",
-      defaultValue: "story",
-      options: [
-        { label: "Story (narrative + photography)", value: "story" },
-        { label: "Feature (one bold statement)", value: "feature" },
-        { label: "Report (evidence + data; sticky 'At a glance')", value: "report" },
-      ],
-    },
-    {
-      name: "themes",
-      type: "select",
-      hasMany: true,
-      options: ["displacement", "livelihoods", "youth", "indigenous"].map((value) => ({ label: value, value })),
-    },
-    {
-      name: "populations",
-      type: "select",
-      hasMany: true,
-      options: [
-        { label: "Children & youth", value: "youth" },
-        { label: "Women", value: "women" },
-        { label: "Indigenous peoples", value: "indigenous" },
-        { label: "Farmers & rural livelihoods", value: "farmers" },
-        { label: "Displaced & migrants", value: "displaced" },
-      ],
-    },
-    { name: "location", type: "point", label: "Location (Map)" },
-    {
-      name: "place",
-      type: "group",
-      fields: [
-        { name: "point", type: "point" },
-        { name: "text", type: "text", admin: { description: 'Human-readable place, e.g. "Nakuru, Kenya".' } },
-        {
-          name: "precision",
-          type: "select",
-          defaultValue: "country",
-          options: [
-            { label: "Exact point", value: "exact" },
-            { label: "City", value: "city" },
-            { label: "Country", value: "country" },
-            { label: "Region only (no pin)", value: "region" },
-          ],
+      { name: "videoLink", type: "text", label: "Media Link" },
+      {
+        name: "videoUrl",
+        type: "text",
+        admin: {
+          description:
+            "The video's address the site plays. Filled in from the media link — leave it as it is.",
         },
-        { name: "countryCode", type: "text", admin: { description: "ISO alpha-3, e.g. KEN." } },
-      ],
-    },
-    relationshipField("organizations", "organizations", { hasMany: true }),
-    relationshipField("tags", "tags", { hasMany: true }),
-    projectsField(),
-    {
-      // Free-text tags the submitter proposed and no existing tag matched
-      // (lib/tags/fuzzy.ts). Editors only: create the tag in Tags, attach it
-      // above, then clear this list. Never rendered publicly.
-      name: "suggestedTags",
-      type: "text",
-      hasMany: true,
-      maxRows: 3,
-      access: { read: isEditorField },
-      admin: {
-        position: "sidebar",
-        description: "Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.",
       },
-    },
-    { name: "featured", type: "checkbox", index: true, defaultValue: false },
-    {
-      // Studio's approve / request-revision / reject document actions, as
-      // buttons inside the document. A `ui` field has no database column, so
-      // this needs no migration. The gate and the transition table live in
-      // payload/hooks/moderation.ts and are shared with the server action.
-      name: "moderationActions",
-      type: "ui",
-      admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
-    },
-    {
-      // Named "moderationStatus", NOT "status" — a field literally named
-      // `status` collides with Payload's internal `_status` at the Postgres
-      // level once `versions.drafts` is enabled (both generate the same
-      // `enum_lived_experiences_status` type name). Verified against a real
-      // failed migration on caseStudies before this was renamed — see that
-      // collection's header comment for the exact error.
-      name: "moderationStatus",
-      index: true,
-      type: "select",
-      options: [
-        { label: "Pending Review", value: "pending" },
-        { label: "Rejected", value: "rejected" },
-        { label: "Needs Revision", value: "revision" },
-        { label: "Approved (Published)", value: "approved" },
-      ],
-      admin: {
-        description:
-          "Editorial review state — NOT Payload's _status. 0/56 real documents have this set; the live app treats an unset status as approved. See collection header note.",
+      // `files`, not `media` — a video is not an image and `media` is now
+      // images-only (Task 8). 0/56 populated; the schema restricts it to
+      // video/mp4 + video/webm, which `files` allows.
+      uploadField("videoFile", "files", { label: "Video File" }),
+      imageField("thumbnail"),
+      { name: "duration", type: "text", admin: { description: "e.g. '5:30', '1:45:00'." } },
+      { name: "publishedAt", type: "date", index: true },
+      relationshipField("author", "authors", { required: true }),
+      relationshipField("relatedCommunity", "regionalCommunities", {
+        admin: { description: "Leave empty: the story's community is chosen under Region." },
+      }),
+      relationshipField("region", "regionalCommunities", {
+        admin: {
+          description:
+            "The regional community this story belongs to.",
+        },
+      }),
+      {
+        name: "layout",
+        type: "select",
+        defaultValue: "story",
+        options: [
+          { label: "Story (narrative + photography)", value: "story" },
+          { label: "Feature (one bold statement)", value: "feature" },
+          { label: "Report (evidence + data; sticky 'At a glance')", value: "report" },
+        ],
       },
-    },
-    // Internal review data, editor-only at FIELD level: `publishedAndApproved`
-    // decides which documents are public, not what an approved one may carry
-    // in its body. `lib/content/lived-experiences.ts` selects both only in the
-    // gated `loadEditableLivedExperience`, never in a public projection.
+      {
+        name: "themes",
+        type: "select",
+        hasMany: true,
+        options: ["displacement", "livelihoods", "youth", "indigenous"].map((value) => ({ label: value, value })),
+      },
+      {
+        name: "populations",
+        type: "select",
+        hasMany: true,
+        options: [
+          { label: "Children & youth", value: "youth" },
+          { label: "Women", value: "women" },
+          { label: "Indigenous peoples", value: "indigenous" },
+          { label: "Farmers & rural livelihoods", value: "farmers" },
+          { label: "Displaced & migrants", value: "displaced" },
+        ],
+      },
+      { name: "location", type: "point", label: "Location (Map)" },
+      {
+        name: "place",
+        type: "group",
+        fields: [
+          { name: "point", type: "point" },
+          { name: "text", type: "text", admin: { description: 'Human-readable place, e.g. "Nakuru, Kenya".' } },
+          {
+            name: "precision",
+            type: "select",
+            defaultValue: "country",
+            options: [
+              { label: "Exact point", value: "exact" },
+              { label: "City", value: "city" },
+              { label: "Country", value: "country" },
+              { label: "Region only (no pin)", value: "region" },
+            ],
+          },
+          { name: "countryCode", type: "text", admin: { description: "ISO alpha-3, e.g. KEN." } },
+        ],
+      },
+      relationshipField("organizations", "organizations", { hasMany: true }),
+      relationshipField("tags", "tags", { hasMany: true }),
+      projectsField(),
+      {
+        // Free-text tags the submitter proposed and no existing tag matched
+        // (lib/tags/fuzzy.ts). Editors only: create the tag in Tags, attach it
+        // above, then clear this list. Never rendered publicly.
+        name: "suggestedTags",
+        type: "text",
+        hasMany: true,
+        maxRows: 3,
+        access: { read: isEditorField },
+        admin: {
+          position: "sidebar",
+          description: "Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.",
+        },
+      },
+      { name: "featured", type: "checkbox", index: true, defaultValue: false },
+      {
+        // Studio's approve / request-revision / reject document actions, as
+        // buttons inside the document. A `ui` field has no database column, so
+        // this needs no migration. The gate and the transition table live in
+        // payload/hooks/moderation.ts and are shared with the server action.
+        name: "moderationActions",
+        type: "ui",
+        admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
+      },
+      {
+        // Named "moderationStatus", NOT "status" — a field literally named
+        // `status` collides with Payload's internal `_status` at the Postgres
+        // level once `versions.drafts` is enabled (both generate the same
+        // `enum_lived_experiences_status` type name). Verified against a real
+        // failed migration on caseStudies before this was renamed — see that
+        // collection's header comment for the exact error.
+        name: "moderationStatus",
+        index: true,
+        type: "select",
+        options: [
+          { label: "Pending Review", value: "pending" },
+          { label: "Rejected", value: "rejected" },
+          { label: "Needs Revision", value: "revision" },
+          { label: "Approved (Published)", value: "approved" },
+        ],
+        admin: {
+          description:
+            "Where the review stands. A story with no status shows on the site, like an approved one.",
+        },
+      },
+      // Internal review data, editor-only at FIELD level: `publishedAndApproved`
+      // decides which documents are public, not what an approved one may carry
+      // in its body. `lib/content/lived-experiences.ts` selects both only in the
+      // gated `loadEditableLivedExperience`, never in a public projection.
+      {
+        name: "submittedBy",
+        type: "text",
+        admin: { readOnly: true, description: "The member who shared it. Filled in by the hub." },
+        access: { read: isEditorField },
+      },
+      { name: "reviewNotes", type: "textarea", access: { read: isEditorField } },
+      { name: "meta_title", type: "text", label: "Title in search results" },
+      { name: "meta_description", type: "textarea", label: "Description in search results" },
+      { name: "noindex", type: "checkbox", defaultValue: false, label: "Keep out of search engines" },
+      { ...imageField("ogImage"), label: "Picture when shared" },
+    ],
     {
-      name: "submittedBy",
-      type: "text",
-      admin: { readOnly: true, description: "Clerk User ID of the submitter (in-app form submissions)." },
-      access: { read: isEditorField },
+      top: ["title", "moderationActions"],
+      content: ["format", "description", "issue", "personContext", "body", "videoSource", "videoLink", "videoUrl", "videoFile", "thumbnail", "duration", "layout"],
+      details: ["author", "region", "relatedCommunity", "themes", "populations", "location", "place", "organizations", "tags"],
+      sharing: ["meta_title", "meta_description", "noindex", "ogImage"],
+      review: ["moderationStatus", "submittedBy", "reviewNotes"],
+      sidebar: ["slug", "publishedAt", "featured", "projects", "suggestedTags"],
     },
-    { name: "reviewNotes", type: "textarea", access: { read: isEditorField } },
-    { name: "meta_title", type: "text" },
-    { name: "meta_description", type: "textarea" },
-    { name: "noindex", type: "checkbox", defaultValue: false },
-    imageField("ogImage"),
-  ],
+  ),
 };

@@ -33,8 +33,15 @@ const collections: CollectionConfig[] = [
   CaseStudyDrafts,
 ];
 
+/** Looks inside the form's unnamed tabs and rows too: they store nothing of their own (2026-11-20). */
 function findField(fields: Field[], name: string): Field | undefined {
-  return fields.find((f) => "name" in f && f.name === name);
+  for (const f of fields) {
+    if ("name" in f && f.name === name) return f;
+    const inner = f.type === "tabs" ? f.tabs.flatMap((t) => ("name" in t && t.name ? [] : t.fields)) : f.type === "row" || f.type === "collapsible" ? f.fields : [];
+    const hit = findField(inner, name);
+    if (hit) return hit;
+  }
+  return undefined;
 }
 
 describe("payload content collections", () => {

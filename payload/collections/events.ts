@@ -13,6 +13,7 @@ import { externalNeedsWebsite } from "@/payload/fields/event-rules";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { projectsField } from "@/payload/fields/projects";
+import { arrangeForm } from "@/payload/fields/tabs";
 
 /**
  * Mirrors sanity/schemas/documents/event.ts.
@@ -77,157 +78,166 @@ export const Events: CollectionConfig = {
   // network, and only if delivery succeeded. Here it is the same process and
   // the same call stack. See payload/hooks/moderation.ts.
   hooks: { afterChange: [moderationAfterChange("events")] },
-  fields: [
-    documentIdField,
-    localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
-    slugField("title", { maxLength: SLUG_MAX_LENGTH }),
-    {
-      name: "origin",
-      type: "select",
-      label: "Who runs it",
-      defaultValue: "ccm",
-      options: [
-        { label: "CCM (a project or community)", value: "ccm" },
-        { label: "Another organisation", value: "external" },
-      ],
-    },
-    relationshipField("organiser", "organizations", { label: "Organised by (on the hub)" }),
-    {
-      name: "organiserName",
-      type: "text",
-      label: "Organised by (name)",
-      admin: { description: "Used when the organisation isn't on the hub." },
-    },
-    localizedTextarea("description"),
-    {
-      name: "scope",
-      type: "select",
-      defaultValue: "community",
-      options: [
-        { label: "Community", value: "community" },
-        { label: "Project", value: "project" },
-      ],
-    },
-    { name: "startAt", type: "date", index: true, required: true, admin: { date: { pickerAppearance: "dayAndTime" } } },
-    {
-      name: "endAt",
-      type: "date",
-      admin: { date: { pickerAppearance: "dayAndTime" } },
-      validate: endAfterStartValidate,
-    },
-    {
-      name: "mode",
-      type: "select",
-      defaultValue: "online",
-      options: [
-        { label: "Online", value: "online" },
-        { label: "In person", value: "in_person" },
-        { label: "Hybrid", value: "hybrid" },
-      ],
-    },
-    {
-      name: "locationName",
-      type: "text",
-      admin: { description: "Venue name or city (for in-person/hybrid). Not localized — venue names are proper nouns." },
-    },
-    {
-      name: "place",
-      type: "group",
-      admin: { description: "The reusable geotag (spec A2)." },
-      fields: [
-        { name: "point", type: "point" },
-        { name: "text", type: "text", admin: { description: 'Human-readable place, e.g. "Nakuru, Kenya".' } },
-        {
-          name: "precision",
-          type: "select",
-          defaultValue: "city",
-          options: [
-            { label: "Exact point", value: "exact" },
-            { label: "City", value: "city" },
-            { label: "Country", value: "country" },
-            { label: "Region only (no pin)", value: "region" },
-          ],
-        },
-        {
-          name: "countryCode",
-          type: "text",
-          admin: { description: "ISO alpha-3, e.g. KEN." },
-          validate: countryCodeValidate,
-        },
-      ],
-    },
-    {
-      name: "url",
-      type: "text",
-      label: "Event website",
-      admin: { description: "Where people join or sign up. Required for outside events — their cards open it." },
-      validate: externalNeedsWebsite as never,
-    },
-    imageField("coverImage"),
-    localizedRichText("body", { label: "Page body" }),
-    {
-      name: "recordingUrl",
-      type: "text",
-      admin: { description: "Posted after the event — flips the public page into recap mode." },
-      validate: urlValidate,
-    },
-    {
-      name: "relatedCollaboration",
-      type: "text",
-      admin: {
-        readOnly: true,
-        description: "Prisma Collaboration id of the organising workspace, set by the app.",
+  fields: arrangeForm(
+    [
+      documentIdField,
+      localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
+      slugField("title", { maxLength: SLUG_MAX_LENGTH }),
+      {
+        name: "origin",
+        type: "select",
+        label: "Who runs it",
+        defaultValue: "ccm",
+        options: [
+          { label: "CCM (a project or community)", value: "ccm" },
+          { label: "Another organisation", value: "external" },
+        ],
       },
-    },
-    {
-      name: "linkedProject",
-      type: "text",
-      admin: { description: "If scope = project: the Collaboration id this event belongs to." },
-    },
-    relationshipField("relatedCommunity", "regionalCommunities", { label: "Regional community" }),
-    relationshipField("tags", "tags", { hasMany: true }),
-    projectsField(),
-    {
-      // Studio's approve / request-revision / reject document actions, as
-      // buttons inside the document. A `ui` field has no database column, so
-      // this needs no migration. The gate and the transition table live in
-      // payload/hooks/moderation.ts and are shared with the server action.
-      name: "moderationActions",
-      type: "ui",
-      admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
-    },
-    {
-      name: "moderationStatus",
-      index: true,
-      type: "select",
-      defaultValue: "approved",
-      options: [
-        { label: "Pending Review", value: "pending" },
-        { label: "Rejected", value: "rejected" },
-        { label: "Needs Revision", value: "revision" },
-        { label: "Approved (Published)", value: "approved" },
-      ],
-      admin: {
-        description:
-          "Only 'Approved' events are public. Member/project submissions start as 'Pending Review'. Sanity's `status`.",
+      relationshipField("organiser", "organizations", { label: "Organised by (on the hub)" }),
+      {
+        name: "organiserName",
+        type: "text",
+        label: "Organised by (name)",
+        admin: { description: "Used when the organisation isn't on the hub." },
       },
-    },
+      localizedTextarea("description"),
+      {
+        name: "scope",
+        type: "select",
+        defaultValue: "community",
+        options: [
+          { label: "Community", value: "community" },
+          { label: "Project", value: "project" },
+        ],
+      },
+      { name: "startAt", type: "date", index: true, required: true, admin: { date: { pickerAppearance: "dayAndTime" } } },
+      {
+        name: "endAt",
+        type: "date",
+        admin: { date: { pickerAppearance: "dayAndTime" } },
+        validate: endAfterStartValidate,
+      },
+      {
+        name: "mode",
+        type: "select",
+        defaultValue: "online",
+        options: [
+          { label: "Online", value: "online" },
+          { label: "In person", value: "in_person" },
+          { label: "Hybrid", value: "hybrid" },
+        ],
+      },
+      {
+        name: "locationName",
+        type: "text",
+        admin: { description: "Venue name or city (for in-person/hybrid). Not localized — venue names are proper nouns." },
+      },
+      {
+        name: "place",
+        type: "group",
+        admin: { description: "Where it happens, so it shows on the map." },
+        fields: [
+          { name: "point", type: "point" },
+          { name: "text", type: "text", admin: { description: 'Human-readable place, e.g. "Nakuru, Kenya".' } },
+          {
+            name: "precision",
+            type: "select",
+            defaultValue: "city",
+            options: [
+              { label: "Exact point", value: "exact" },
+              { label: "City", value: "city" },
+              { label: "Country", value: "country" },
+              { label: "Region only (no pin)", value: "region" },
+            ],
+          },
+          {
+            name: "countryCode",
+            type: "text",
+            admin: { description: "ISO alpha-3, e.g. KEN." },
+            validate: countryCodeValidate,
+          },
+        ],
+      },
+      {
+        name: "url",
+        type: "text",
+        label: "Event website",
+        admin: { description: "Where people join or sign up. Required for outside events — their cards open it." },
+        validate: externalNeedsWebsite as never,
+      },
+      imageField("coverImage"),
+      localizedRichText("body", { label: "Page body" }),
+      {
+        name: "recordingUrl",
+        type: "text",
+        admin: { description: "Add it after the event: its page then offers the recording." },
+        validate: urlValidate,
+      },
+      {
+        name: "relatedCollaboration",
+        type: "text",
+        admin: {
+          readOnly: true,
+          description: "The hub workspace organising this event. Filled in by the hub.",
+        },
+      },
+      {
+        name: "linkedProject",
+        type: "text",
+        admin: { description: "For a project event: the hub workspace it belongs to. Filled in by the hub." },
+      },
+      relationshipField("relatedCommunity", "regionalCommunities", { label: "Regional community" }),
+      relationshipField("tags", "tags", { hasMany: true }),
+      projectsField(),
+      {
+        // Studio's approve / request-revision / reject document actions, as
+        // buttons inside the document. A `ui` field has no database column, so
+        // this needs no migration. The gate and the transition table live in
+        // payload/hooks/moderation.ts and are shared with the server action.
+        name: "moderationActions",
+        type: "ui",
+        admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
+      },
+      {
+        name: "moderationStatus",
+        index: true,
+        type: "select",
+        defaultValue: "approved",
+        options: [
+          { label: "Pending Review", value: "pending" },
+          { label: "Rejected", value: "rejected" },
+          { label: "Needs Revision", value: "revision" },
+          { label: "Approved (Published)", value: "approved" },
+        ],
+        admin: {
+          description:
+            "Only approved events appear on the site. Events that members or projects suggest start as waiting for review.",
+        },
+      },
+      {
+        name: "submittedBy",
+        type: "text",
+        admin: { readOnly: true, description: "The member who suggested it. Filled in by the hub." },
+        // Editor-only at FIELD level: a Clerk user id on an otherwise-public
+        // document. No public GROQ projection selects it.
+        access: { read: isEditorField },
+      },
+      {
+        name: "reviewNotes",
+        type: "textarea",
+        admin: { description: "Internal notes / feedback to the submitter." },
+        // Editor-only at FIELD level: internal editorial commentary.
+        access: { read: isEditorField },
+      },
+      // Which outcome the sender was last emailed about (the moderation hook's brake).
+      { name: "notifiedStatus", type: "text", admin: { hidden: true }, access: { read: isEditorField } },
+    ],
     {
-      name: "submittedBy",
-      type: "text",
-      admin: { readOnly: true, description: "Clerk User ID of the submitter (set on in-app submission)." },
-      // Editor-only at FIELD level: a Clerk user id on an otherwise-public
-      // document. No public GROQ projection selects it.
-      access: { read: isEditorField },
+      top: ["title", "moderationActions"],
+      content: ["description", "coverImage", "body", "url", "recordingUrl"],
+      details: ["startAt", "endAt", "mode", "locationName", "place", "origin", "organiser", "organiserName", "scope", "relatedCommunity", "tags", "relatedCollaboration", "linkedProject"],
+      review: ["moderationStatus", "submittedBy", "reviewNotes"],
+      sidebar: ["slug", "projects"],
     },
-    {
-      name: "reviewNotes",
-      type: "textarea",
-      admin: { description: "Internal notes / feedback to the submitter." },
-      // Editor-only at FIELD level: internal editorial commentary.
-      access: { read: isEditorField },
-    },
-    // Which outcome the sender was last emailed about (the moderation hook's brake).
-    { name: "notifiedStatus", type: "text", admin: { hidden: true }, access: { read: isEditorField } },
-  ],
+  ),
 };

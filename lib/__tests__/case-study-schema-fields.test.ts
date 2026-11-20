@@ -3,8 +3,17 @@ import config from "@/payload.config";
 
 type Collection = { slug: string; fields: unknown[] };
 
-const field = (fields: unknown[], name: string) =>
-  (fields as Array<{ name?: string }>).find((f) => f.name === name) as Record<string, unknown> | undefined;
+// Looks inside the form's unnamed tabs and rows too: they store nothing of their own (2026-11-20).
+const inside = (f: { type?: string; fields?: unknown[]; tabs?: Array<{ name?: string; fields: unknown[] }> }) =>
+  f.type === "tabs" ? (f.tabs ?? []).flatMap((t) => (t.name ? [] : t.fields)) : f.type === "row" || f.type === "collapsible" ? (f.fields ?? []) : [];
+const field = (fields: unknown[], name: string): Record<string, unknown> | undefined => {
+  for (const f of fields as Array<{ name?: string; type?: string }>) {
+    if (f.name === name) return f as Record<string, unknown>;
+    const hit = field(inside(f), name);
+    if (hit) return hit;
+  }
+  return undefined;
+};
 
 describe("case study fields", () => {
   let caseStudies: Collection;

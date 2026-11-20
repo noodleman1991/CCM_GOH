@@ -30,6 +30,7 @@ import { livePreview } from "@/payload/fields/live-preview";
 import { sectionsField } from "@/payload/fields/sections";
 import { HOMEPAGE_SECTIONS } from "@/payload/globals/homepage";
 import { cascadeAddress, composeAddress, validateParent } from "@/payload/hooks/page-address";
+import { arrangeForm } from "@/payload/fields/tabs";
 
 /** Regular pages offer the same section library as the homepage (CMS project 4). */
 export const PAGE_SECTIONS = HOMEPAGE_SECTIONS;
@@ -114,66 +115,75 @@ export const Pages: CollectionConfig = {
     update: isEditor,
     delete: isEditor,
   },
-  fields: [
-    documentIdField,
-    sanityUpdatedAt,
-    localizedText("title"),
-    slugField("title", {
-      description: "This page's address, shared by all four languages. With a parent page it goes under the parent's address.",
-    }),
-    {
-      name: "parent",
-      type: "relationship",
-      relationTo: "pages",
-      label: "Parent page",
-      index: true,
-      // Not the page itself (picking one of its own sub-pages is refused on save).
-      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
-      validate: validateParent,
-      admin: {
-        position: "sidebar",
-        description: "Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.",
+  fields: arrangeForm(
+    [
+      documentIdField,
+      sanityUpdatedAt,
+      localizedText("title"),
+      slugField("title", {
+        description: "This page's address, shared by all four languages. With a parent page it goes under the parent's address.",
+      }),
+      {
+        name: "parent",
+        type: "relationship",
+        relationTo: "pages",
+        label: "Parent page",
+        index: true,
+        // Not the page itself (picking one of its own sub-pages is refused on save).
+        filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+        validate: validateParent,
+        admin: {
+          position: "sidebar",
+          description: "Put this page under another one: its address becomes /parent/this-page and it shows breadcrumbs back to the parent.",
+        },
       },
-    },
+      {
+        name: "blocks",
+        type: "blocks",
+        localized: true,
+        label: "Page blocks",
+        // Hidden since project 4: the page reads `sections` once it has any. Kept as the backup.
+        admin: { hidden: true, description: "Compose the page from reusable blocks (drag to reorder). Each language has its own list." },
+        // The first seven keep their order; the rest follow the picker's groups (spec §3.1).
+        blocks: [
+          hero1,
+          sectionHeader,
+          splitRow,
+          gridRow,
+          carousel2,
+          cta1,
+          logoCloud1,
+          hero2,
+          carousel1,
+          timelineRow,
+          faqs,
+          contentFeed,
+          eventsCalendar,
+          peopleWidget,
+          regionMap,
+          atlasEmbed,
+          submitStoryBanner,
+          formNewsletter,
+        ].map(withTranslationStatus),
+      },
+      // Declared AFTER `blocks` so Payload's `_2` table suffixing leaves the old tables intact.
+      ...sectionsField({ blocks: PAGE_SECTIONS }),
+      localizedText("meta_title", { label: "Title in search results" }),
+      localizedTextarea("meta_description", { label: "Description in search results" }),
+      { name: "noindex", type: "checkbox", defaultValue: false, label: "Keep out of search engines" },
+      { ...imageField("ogImage"), label: "Picture when shared" },
+      {
+        name: "orderRank",
+        type: "text",
+        admin: { hidden: true, description: "Sanity's LexoRank orderRank string, preserved for editorial ordering." },
+      },
+    ],
     {
-      name: "blocks",
-      type: "blocks",
-      localized: true,
-      label: "Page blocks",
-      // Hidden since project 4: the page reads `sections` once it has any. Kept as the backup.
-      admin: { hidden: true, description: "Compose the page from reusable blocks (drag to reorder). Each language has its own list." },
-      // The first seven keep their order; the rest follow the picker's groups (spec §3.1).
-      blocks: [
-        hero1,
-        sectionHeader,
-        splitRow,
-        gridRow,
-        carousel2,
-        cta1,
-        logoCloud1,
-        hero2,
-        carousel1,
-        timelineRow,
-        faqs,
-        contentFeed,
-        eventsCalendar,
-        peopleWidget,
-        regionMap,
-        atlasEmbed,
-        submitStoryBanner,
-        formNewsletter,
-      ].map(withTranslationStatus),
+      contentLabel: "Page",
+      top: ["title"],
+      content: ["sectionFocus", "layoutPerLanguage", "sections", "sectionsByLanguage"],
+      sharing: ["meta_title", "meta_description", "noindex", "ogImage"],
+      sidebar: ["slug", "parent"],
     },
-    // Declared AFTER `blocks` so Payload's `_2` table suffixing leaves the old tables intact.
-    ...sectionsField({ blocks: PAGE_SECTIONS }),
-    localizedText("meta_title", { label: "Meta Title" }),
-    localizedTextarea("meta_description", { label: "Meta Description" }),
-    { name: "noindex", type: "checkbox", defaultValue: false, label: "No Index" },
-    imageField("ogImage"),
-    {
-      name: "orderRank",
-      type: "text",
-      admin: { hidden: true, description: "Sanity's LexoRank orderRank string, preserved for editorial ordering." },
-    },
-  ],
+  ),
 };

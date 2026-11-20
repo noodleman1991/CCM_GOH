@@ -8,6 +8,7 @@ import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { projectsField } from "@/payload/fields/projects";
+import { arrangeForm } from "@/payload/fields/tabs";
 
 /**
  * Mirrors sanity/schemas/documents/case-study.ts. Verified against
@@ -107,259 +108,269 @@ export const CaseStudies: CollectionConfig = {
     afterChange: [moderationAfterChange("caseStudies"), searchSyncAfterChange("caseStudies")],
     afterDelete: [searchSyncAfterDelete("caseStudies")],
   },
-  fields: [
-    // Sanity's _id, preserved verbatim so the import is idempotent and the
-    // handful of Prisma rows referencing content ids keep working.
-    documentIdField,
-    sanityUpdatedAt,
-    localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
-    slugField("title"),
-    localizedTextarea("excerpt"),
-    localizedRichText("content"),
-    {
-      name: "image",
-      type: "group",
-      label: "Featured Image",
-      fields: [
-        uploadField("asset", "media"),
-        localizedText("alt", { required: false }),
-        { name: "caption", type: "text" },
-      ],
-    },
-    relationshipField("tags", "tags", { hasMany: true }),
-    projectsField(),
-    {
-      // Free-text tags the submitter proposed and no existing tag matched
-      // (lib/tags/fuzzy.ts). Editors only: create the tag in Tags, attach it
-      // above, then clear this list. Never rendered publicly.
-      name: "suggestedTags",
-      type: "text",
-      hasMany: true,
-      maxRows: 3,
-      access: { read: isEditorField },
-      admin: {
-        position: "sidebar",
-        description: "Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.",
+  fields: arrangeForm(
+    [
+      // Sanity's _id, preserved verbatim so the import is idempotent and the
+      // handful of Prisma rows referencing content ids keep working.
+      documentIdField,
+      sanityUpdatedAt,
+      localizedText("title", { required: true, admin: { description: "Up to 90 characters shows in full on every card; longer titles get cut short there." } }),
+      slugField("title"),
+      localizedTextarea("excerpt"),
+      localizedRichText("content"),
+      {
+        name: "image",
+        type: "group",
+        label: "Featured Image",
+        fields: [
+          uploadField("asset", "media"),
+          localizedText("alt", { required: false }),
+          { name: "caption", type: "text" },
+        ],
       },
-    },
-    {
-      name: "topic",
-      type: "select",
-      admin: { description: "Retired — replaced by theme tags. Kept only until the topic → tag conversion is confirmed in production." },
-      options: [
-        { label: "Climate Change & Environment", value: "climate-environment" },
-        { label: "Mental Health & Wellbeing", value: "mental-health" },
-        { label: "Community Health & Social Care", value: "community-health" },
-        { label: "Youth Engagement & Education", value: "youth-education" },
-        { label: "Policy Research & Governance", value: "policy-governance" },
-        { label: "Technology & Innovation", value: "technology-innovation" },
-        { label: "Economic Development", value: "economic-development" },
-        { label: "Cultural Heritage & Arts", value: "cultural-arts" },
-        { label: "Food Security & Agriculture", value: "food-agriculture" },
-        { label: "Urban Planning & Infrastructure", value: "urban-planning" },
-        { label: "Human Rights & Social Justice", value: "human-rights" },
-        { label: "Migration & Displacement", value: "migration" },
-        { label: "Gender Equality", value: "gender-equality" },
-        { label: "Disaster Risk & Resilience", value: "disaster-resilience" },
-        { label: "Digital Inclusion", value: "digital-inclusion" },
-        { label: "Other", value: "other" },
-      ],
-    },
-    {
-      name: "layout",
-      type: "select",
-      defaultValue: "story",
-      options: [
-        { label: "Story (narrative + photography)", value: "story" },
-        { label: "Feature (one bold statement)", value: "feature" },
-        { label: "Report (evidence + data; sticky 'At a glance')", value: "report" },
-      ],
-      admin: { description: "0/28 real documents have this set — Sanity's initialValue never backfilled existing docs." },
-    },
-    {
-      name: "originalLanguage",
-      type: "select",
-      defaultValue: "en",
-      options: [
-        { label: "English", value: "en" },
-        { label: "Español", value: "es" },
-        { label: "Français", value: "fr" },
-        { label: "العربية", value: "ar" },
-      ],
-      admin: { description: "The language the story was written in. Readers of other languages see it with an 'Originally written in' note." },
-    },
-    {
-      name: "region",
-      type: "select",
-      options: [
-        { label: "Sub-Saharan Africa", value: "ssa" },
-        { label: "Northern Africa & Western Asia", value: "nawa" },
-        { label: "Central & Southern Asia", value: "csa" },
-        { label: "Eastern & South-Eastern Asia", value: "esea" },
-        { label: "Latin America & the Caribbean", value: "lac" },
-        { label: "Oceania", value: "oce" },
-        { label: "Europe & Northern America", value: "enam" },
-      ],
-      admin: { description: "Fixed-7 region code, backfilled from the related community." },
-    },
-    {
-      name: "themes",
-      type: "select",
-      hasMany: true,
-      options: ["displacement", "livelihoods", "youth", "indigenous"].map((value) => ({ label: value, value })),
-    },
-    {
-      name: "populations",
-      type: "select",
-      hasMany: true,
-      options: [
-        { label: "Children & youth", value: "youth" },
-        { label: "Women", value: "women" },
-        { label: "Indigenous peoples", value: "indigenous" },
-        { label: "Farmers & rural livelihoods", value: "farmers" },
-        { label: "Displaced & migrants", value: "displaced" },
-      ],
-    },
-    {
-      name: "submittedBy",
-      type: "text",
-      admin: { readOnly: true, description: "Clerk User ID of the submitter." },
-      access: { read: isEditorField },
-    },
-    { name: "submittedAt", type: "date" },
-    {
-      name: "authors",
-      type: "array",
-      fields: [
-        {
-          name: "userId",
-          type: "text",
-          admin: { description: "Clerk User ID (if registered)." },
-          access: { read: isEditorField },
+      relationshipField("tags", "tags", { hasMany: true }),
+      projectsField(),
+      {
+        // Free-text tags the submitter proposed and no existing tag matched
+        // (lib/tags/fuzzy.ts). Editors only: create the tag in Tags, attach it
+        // above, then clear this list. Never rendered publicly.
+        name: "suggestedTags",
+        type: "text",
+        hasMany: true,
+        maxRows: 3,
+        access: { read: isEditorField },
+        admin: {
+          position: "sidebar",
+          description: "Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.",
         },
-        // `name` and `affiliation` are the public byline and stay readable.
-        { name: "name", type: "text", required: true },
-        { name: "email", type: "text", access: { read: isEditorField } },
-        {
-          name: "role",
-          type: "select",
-          defaultValue: "coauthor",
-          required: true,
-          options: [
-            { label: "Lead Author", value: "lead" },
-            { label: "Co-Author", value: "coauthor" },
-            { label: "Contributor", value: "contributor" },
-            { label: "Advisor", value: "advisor" },
-          ],
-        },
-        relationshipField("affiliation", "organizations"),
-        // Real submitter data not in the Sanity schema — written directly by
-        // the case-study submission form (3/28 real entries). See header note.
-        {
-          name: "clerkUserId",
-          type: "text",
-          admin: { description: "Not in the Sanity schema — real submission-form data (3/28 entries)." },
-          access: { read: isEditorField },
-        },
-        { name: "clerkUsername", type: "text", access: { read: isEditorField } },
-        { name: "clerkImageUrl", type: "text", access: { read: isEditorField } },
-      ],
-    },
-    {
-      name: "studyPeriod",
-      type: "group",
-      fields: [
-        { name: "startDate", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
-        { name: "endDate", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
-      ],
-    },
-    {
-      name: "locationText",
-      type: "group",
-      label: "Study Location (Text)",
-      fields: [
-        { name: "country", type: "text" },
-        { name: "city", type: "text" },
-      ],
-    },
-    { name: "studyLocation", type: "point", label: "Primary Study Location (Map)" },
-    { name: "locationDisplayText", type: "text" },
-    {
-      name: "locationPrecision",
-      type: "select",
-      defaultValue: "city",
-      options: [
-        { label: "Exact point", value: "exact" },
-        { label: "City", value: "city" },
-        { label: "Country", value: "country" },
-        { label: "Region only (no pin)", value: "region" },
-      ],
-    },
-    { name: "locationCountryCode", type: "text", label: "Country code (ISO alpha-3)" },
-    {
-      name: "studyAreas",
-      type: "array",
-      label: "Additional Study Areas",
-      fields: [
-        { name: "location", type: "point", required: true },
-        { name: "name", type: "text", required: true },
-        { name: "description", type: "textarea" },
-      ],
-    },
-    relationshipField("organizations", "organizations", { hasMany: true, admin: { description: "Associated organizations." } }),
-    relationshipField("relatedCommunity", "regionalCommunities"),
-    {
-      // Studio's approve / request-revision / reject document actions, as
-      // buttons inside the document. A `ui` field has no database column, so
-      // this needs no migration. The gate and the transition table live in
-      // payload/hooks/moderation.ts and are shared with the server action.
-      name: "moderationActions",
-      type: "ui",
-      admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
-    },
-    {
-      // Named "moderationStatus", NOT "status" — verified the hard way: a
-      // field literally named `status` on a collection with
-      // `versions.drafts: true` collides with Payload's own internal
-      // `_status` field at the Postgres level. Both generate a type name
-      // that normalizes to `enum_case_studies_status` (Payload strips the
-      // leading underscore from `_status`), and Drizzle collapses them onto
-      // the SAME enum column — `payload migrate` failed with `invalid input
-      // value for enum enum_case_studies_status: "pending"` when this field
-      // was still named `status` with defaultValue "pending", because that
-      // value isn't in `_status`'s own ('draft','published') set. Renaming
-      // eliminates the collision entirely; `researchOutputs.moderationStatus`
-      // (no drafts today) is named the same for consistency.
-      name: "moderationStatus",
-      index: true,
-      type: "select",
-      required: true,
-      defaultValue: "pending",
-      options: [
-        { label: "Pending Review", value: "pending" },
-        { label: "Rejected", value: "rejected" },
-        { label: "Needs Revision", value: "revision" },
-        { label: "Approved (Published)", value: "approved" },
-      ],
-      admin: {
-        description:
-          "Editorial review state — NOT Payload's _status (publish state, set by versions.drafts). Only 'Approved' case studies are meant to be publicly visible.",
       },
-    },
-    { name: "featured", type: "checkbox", index: true, defaultValue: false },
-    { name: "publishedAt", type: "date", index: true, admin: { readOnly: true, description: "Set by the Approve action when the case study goes live." } },
-    // The review block — internal editorial state, editor-only at field level.
-    { name: "reviewNotes", type: "textarea", access: { read: isEditorField } },
-    relationshipField("reviewedBy", "authors", { access: { read: isEditorField } }),
-    { name: "reviewedAt", type: "date", access: { read: isEditorField } },
+      {
+        name: "topic",
+        type: "select",
+        admin: { description: "Retired — replaced by theme tags. Kept only until the topic → tag conversion is confirmed in production." },
+        options: [
+          { label: "Climate Change & Environment", value: "climate-environment" },
+          { label: "Mental Health & Wellbeing", value: "mental-health" },
+          { label: "Community Health & Social Care", value: "community-health" },
+          { label: "Youth Engagement & Education", value: "youth-education" },
+          { label: "Policy Research & Governance", value: "policy-governance" },
+          { label: "Technology & Innovation", value: "technology-innovation" },
+          { label: "Economic Development", value: "economic-development" },
+          { label: "Cultural Heritage & Arts", value: "cultural-arts" },
+          { label: "Food Security & Agriculture", value: "food-agriculture" },
+          { label: "Urban Planning & Infrastructure", value: "urban-planning" },
+          { label: "Human Rights & Social Justice", value: "human-rights" },
+          { label: "Migration & Displacement", value: "migration" },
+          { label: "Gender Equality", value: "gender-equality" },
+          { label: "Disaster Risk & Resilience", value: "disaster-resilience" },
+          { label: "Digital Inclusion", value: "digital-inclusion" },
+          { label: "Other", value: "other" },
+        ],
+      },
+      {
+        name: "layout",
+        type: "select",
+        defaultValue: "story",
+        options: [
+          { label: "Story (narrative + photography)", value: "story" },
+          { label: "Feature (one bold statement)", value: "feature" },
+          { label: "Report (evidence + data; sticky 'At a glance')", value: "report" },
+        ],
+        admin: { description: "How the case study's page is laid out." },
+      },
+      {
+        name: "originalLanguage",
+        type: "select",
+        defaultValue: "en",
+        options: [
+          { label: "English", value: "en" },
+          { label: "Español", value: "es" },
+          { label: "Français", value: "fr" },
+          { label: "العربية", value: "ar" },
+        ],
+        admin: { description: "The language the story was written in. Readers of other languages see it with an 'Originally written in' note." },
+      },
+      {
+        name: "region",
+        type: "select",
+        options: [
+          { label: "Sub-Saharan Africa", value: "ssa" },
+          { label: "Northern Africa & Western Asia", value: "nawa" },
+          { label: "Central & Southern Asia", value: "csa" },
+          { label: "Eastern & South-Eastern Asia", value: "esea" },
+          { label: "Latin America & the Caribbean", value: "lac" },
+          { label: "Oceania", value: "oce" },
+          { label: "Europe & Northern America", value: "enam" },
+        ],
+        admin: { description: "The world region this case study comes from." },
+      },
+      {
+        name: "themes",
+        type: "select",
+        hasMany: true,
+        options: ["displacement", "livelihoods", "youth", "indigenous"].map((value) => ({ label: value, value })),
+      },
+      {
+        name: "populations",
+        type: "select",
+        hasMany: true,
+        options: [
+          { label: "Children & youth", value: "youth" },
+          { label: "Women", value: "women" },
+          { label: "Indigenous peoples", value: "indigenous" },
+          { label: "Farmers & rural livelihoods", value: "farmers" },
+          { label: "Displaced & migrants", value: "displaced" },
+        ],
+      },
+      {
+        name: "submittedBy",
+        type: "text",
+        admin: { readOnly: true, description: "The member who submitted it. Filled in by the hub." },
+        access: { read: isEditorField },
+      },
+      { name: "submittedAt", type: "date" },
+      {
+        name: "authors",
+        type: "array",
+        fields: [
+          {
+            name: "userId",
+            type: "text",
+            admin: { description: "Filled in when the author has a hub account." },
+            access: { read: isEditorField },
+          },
+          // `name` and `affiliation` are the public byline and stay readable.
+          { name: "name", type: "text", required: true },
+          { name: "email", type: "text", access: { read: isEditorField } },
+          {
+            name: "role",
+            type: "select",
+            defaultValue: "coauthor",
+            required: true,
+            options: [
+              { label: "Lead Author", value: "lead" },
+              { label: "Co-Author", value: "coauthor" },
+              { label: "Contributor", value: "contributor" },
+              { label: "Advisor", value: "advisor" },
+            ],
+          },
+          relationshipField("affiliation", "organizations"),
+          // Real submitter data not in the Sanity schema — written directly by
+          // the case-study submission form (3/28 real entries). See header note.
+          {
+            name: "clerkUserId",
+            type: "text",
+            admin: { description: "Filled in by the submission form when the author has a hub account." },
+            access: { read: isEditorField },
+          },
+          { name: "clerkUsername", type: "text", access: { read: isEditorField } },
+          { name: "clerkImageUrl", type: "text", access: { read: isEditorField } },
+        ],
+      },
+      {
+        name: "studyPeriod",
+        type: "group",
+        fields: [
+          { name: "startDate", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
+          { name: "endDate", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
+        ],
+      },
+      {
+        name: "locationText",
+        type: "group",
+        label: "Study Location (Text)",
+        fields: [
+          { name: "country", type: "text" },
+          { name: "city", type: "text" },
+        ],
+      },
+      { name: "studyLocation", type: "point", label: "Primary Study Location (Map)" },
+      { name: "locationDisplayText", type: "text" },
+      {
+        name: "locationPrecision",
+        type: "select",
+        defaultValue: "city",
+        options: [
+          { label: "Exact point", value: "exact" },
+          { label: "City", value: "city" },
+          { label: "Country", value: "country" },
+          { label: "Region only (no pin)", value: "region" },
+        ],
+      },
+      { name: "locationCountryCode", type: "text", label: "Country code (ISO alpha-3)" },
+      {
+        name: "studyAreas",
+        type: "array",
+        label: "Additional Study Areas",
+        fields: [
+          { name: "location", type: "point", required: true },
+          { name: "name", type: "text", required: true },
+          { name: "description", type: "textarea" },
+        ],
+      },
+      relationshipField("organizations", "organizations", { hasMany: true, admin: { description: "Associated organizations." } }),
+      relationshipField("relatedCommunity", "regionalCommunities"),
+      {
+        // Studio's approve / request-revision / reject document actions, as
+        // buttons inside the document. A `ui` field has no database column, so
+        // this needs no migration. The gate and the transition table live in
+        // payload/hooks/moderation.ts and are shared with the server action.
+        name: "moderationActions",
+        type: "ui",
+        admin: { components: { Field: "@/payload/components/moderation-actions#ModerationActions" } },
+      },
+      {
+        // Named "moderationStatus", NOT "status" — verified the hard way: a
+        // field literally named `status` on a collection with
+        // `versions.drafts: true` collides with Payload's own internal
+        // `_status` field at the Postgres level. Both generate a type name
+        // that normalizes to `enum_case_studies_status` (Payload strips the
+        // leading underscore from `_status`), and Drizzle collapses them onto
+        // the SAME enum column — `payload migrate` failed with `invalid input
+        // value for enum enum_case_studies_status: "pending"` when this field
+        // was still named `status` with defaultValue "pending", because that
+        // value isn't in `_status`'s own ('draft','published') set. Renaming
+        // eliminates the collision entirely; `researchOutputs.moderationStatus`
+        // (no drafts today) is named the same for consistency.
+        name: "moderationStatus",
+        index: true,
+        type: "select",
+        required: true,
+        defaultValue: "pending",
+        options: [
+          { label: "Pending Review", value: "pending" },
+          { label: "Rejected", value: "rejected" },
+          { label: "Needs Revision", value: "revision" },
+          { label: "Approved (Published)", value: "approved" },
+        ],
+        admin: {
+          description:
+            "Where the review stands. Only approved case studies appear on the site.",
+        },
+      },
+      { name: "featured", type: "checkbox", index: true, defaultValue: false },
+      { name: "publishedAt", type: "date", index: true, admin: { readOnly: true, description: "Set by the Approve action when the case study goes live." } },
+      // The review block — internal editorial state, editor-only at field level.
+      { name: "reviewNotes", type: "textarea", access: { read: isEditorField } },
+      relationshipField("reviewedBy", "authors", { access: { read: isEditorField } }),
+      { name: "reviewedAt", type: "date", access: { read: isEditorField } },
+      {
+        name: "notifiedStatus",
+        type: "text",
+        admin: { hidden: true, description: "System field — the last status the submitter was emailed about." },
+        access: { read: isEditorField },
+      },
+      { name: "seoTitle", type: "text", label: "Title in search results" },
+      { name: "seoDescription", type: "textarea", label: "Description in search results" },
+      { name: "canonicalUrl", type: "text", label: "First published at", admin: { description: "The address where this case study first appeared, if it was published elsewhere first." } },
+    ],
     {
-      name: "notifiedStatus",
-      type: "text",
-      admin: { hidden: true, description: "System field — the last status the submitter was emailed about." },
-      access: { read: isEditorField },
+      top: ["title", "moderationActions"],
+      content: ["excerpt", "content", "image", "authors", "originalLanguage", "layout"],
+      details: ["region", "themes", "populations", "tags", "topic", "studyPeriod", "locationText", "studyLocation", "locationDisplayText", "locationPrecision", "locationCountryCode", "studyAreas", "organizations", "relatedCommunity"],
+      sharing: ["seoTitle", "seoDescription", "canonicalUrl"],
+      review: ["moderationStatus", "submittedBy", "submittedAt", "reviewNotes", "reviewedBy", "reviewedAt"],
+      sidebar: ["slug", "publishedAt", "featured", "projects", "suggestedTags"],
     },
-    { name: "seoTitle", type: "text" },
-    { name: "seoDescription", type: "textarea" },
-    { name: "canonicalUrl", type: "text", admin: { description: "If this case study was published elsewhere first." } },
-  ],
+  ),
 };
