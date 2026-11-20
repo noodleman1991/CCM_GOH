@@ -45,7 +45,7 @@ import { documentIdField } from "@/payload/fields/document-id";
 export const Files: CollectionConfig = {
   slug: "files",
   admin: {
-    group: "Media",
+    group: "Pictures & files",
     useAsTitle: "filename",
     defaultColumns: ["filename", "mimeType", "filesize"],
   },
