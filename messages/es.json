@@ -2992,7 +2992,6 @@
     "cta": "Envía tu historia"
   },
   "collabSpace": {
-    "header": "Encuentra personas, proyectos y eventos",
     "projectsTab": "Proyectos",
     "peopleTab": "Personas",
     "eventsTab": "Eventos",
@@ -3000,11 +2999,36 @@
     "memberCount": "{count, plural, one {# integrante} other {# integrantes}}",
     "openWorkspace": "Abrir espacio de trabajo",
     "viewProject": "Ver proyecto →",
-    "noProjects": "Aún no hay proyectos públicos: crea uno e invita a colaboradores.",
     "message": "Mensaje",
     "connect": "Conectar",
     "requested": "Solicitado ✓",
-    "connected": "En contacto ✓"
+    "connected": "En contacto ✓",
+    "heroTitle": "Trabajar juntos por el clima y la salud mental",
+    "heroLede": "Investigadores, profesionales, organizadores y personas con experiencia vivida se encuentran aquí y hacen que las cosas pasen juntos.",
+    "pathPeopleTitle": "Encontrar colaboradores",
+    "pathPeopleBody": "{count, plural, =0 {Explora miembros por tema, región y rol.} one {# persona está abierta a colaborar ahora mismo.} other {# personas están abiertas a colaborar ahora mismo.}}",
+    "pathProjectsTitle": "Unirse a un proyecto",
+    "pathProjectsBody": "{count, plural, =0 {Mira los proyectos que dan la bienvenida a nuevos miembros.} one {# proyecto abierto da la bienvenida a nuevos miembros.} other {# proyectos abiertos dan la bienvenida a nuevos miembros.}}",
+    "pathStartTitle": "Empezar algo",
+    "pathStartBody": "Parte de una idea pensada para el trabajo en clima y salud mental, o de un espacio en blanco.",
+    "yourWorkspaces": "Tus espacios de trabajo",
+    "allWorkspaces": "Todos tus espacios",
+    "active": "Activo",
+    "startersTitle": "Ideas para empezar",
+    "startersLede": "Cada una abre un espacio con un plan, primeras tareas y las preguntas que vale la pena responder juntos. Cambia lo que quieras una vez dentro.",
+    "startWith": "Empezar con esta",
+    "blankWorkspace": "Espacio en blanco",
+    "starterPlanLabel": "Tu plan empieza con",
+    "starterIncludes": "{count, plural, one {# primera tarea} other {# primeras tareas}} y un documento con las preguntas para responder juntos.",
+    "examplePlaceholder": "Por ejemplo: {example}",
+    "projectsEmptyTitle": "Aún no hay proyectos abiertos",
+    "projectsEmptyBody": "Los proyectos públicos aparecen aquí para que cualquiera se una. Empieza uno a partir de una idea y otras personas podrán encontrarte.",
+    "startProject": "Empezar un proyecto",
+    "startCardTitle": "Empieza el tuyo",
+    "startCardBody": "Elige una idea pensada para este trabajo o empieza en blanco.",
+    "eventsEmptyTitle": "Aún no hay próximos eventos",
+    "eventsEmptyBody": "¿Organizas un webinar, un taller o un círculo de apoyo? Propónlo y aparecerá aquí una vez aprobado.",
+    "openTasks": "{count, plural, =0 {Sin tareas pendientes} one {# tarea pendiente} other {# tareas pendientes}}"
   },
   "regionalCommunity": {
     "kicker": "Comunidad regional de práctica",
@@ -3582,5 +3606,149 @@
     "addedBy": "Añadido por {name}",
     "formerMember": "un antiguo miembro",
     "notes": "{count, plural, one {# nota} other {# notas}}"
+  },
+  "collabStarters": {
+    "doc": {
+      "title": "Empieza aquí",
+      "purposeHeading": "Para qué es esto",
+      "questionsHeading": "Preguntas para responder juntos",
+      "tip": "Consejo: escribe / para añadir títulos, tablas y más, selecciona cualquier texto para comentarlo y escribe @ para sumar a alguien."
+    },
+    "codesignStudy": {
+      "title": "Investigación codiseñada",
+      "pitch": "Investiga el clima y la salud mental con las personas que lo viven, no solo sobre ellas.",
+      "example": "Calor, sueño y bienestar en pueblos costeros",
+      "purpose": "Qué queremos entender y por qué importa a las personas implicadas.",
+      "note": "Hablar de la angustia climática puede despertar emociones fuertes. Acordad cómo cuidaréis de las personas participantes y entre vosotros, y tened a mano una lista de servicios de apoyo.",
+      "stages": {
+        "s1": "Definir la pregunta",
+        "s2": "Ética y cuidado",
+        "s3": "Recoger y analizar",
+        "s4": "Devolver resultados"
+      },
+      "tasks": {
+        "t1": "Invitar a personas con experiencia vivida a dar forma a las preguntas",
+        "t2": "Acordar cómo se gestionarán el consentimiento, la privacidad y el bienestar",
+        "t3": "Planificar cómo vuelven los resultados a quienes participaron"
+      },
+      "prompts": {
+        "p1": "¿Para quién es esta investigación y quién debería darle forma?",
+        "p2": "¿Qué podría resultar angustiante para las personas participantes y cómo las apoyaremos?",
+        "p3": "¿Cómo conocerán las personas participantes lo que hemos encontrado?"
+      }
+    },
+    "emotionsCircle": {
+      "title": "Círculo de emociones climáticas",
+      "pitch": "Reúne a personas para hablar de ecoansiedad, duelo y agotamiento, y salir un poco más ligeras.",
+      "example": "Círculo mensual para jóvenes activistas climáticos",
+      "purpose": "Para quién es el círculo, con qué frecuencia se reúne y qué pueden esperar las personas.",
+      "note": "Un círculo entre pares es apoyo, no terapia. Tened un plan y una lista de servicios profesionales y de crisis para quien necesite más ayuda.",
+      "stages": {
+        "s1": "Preparar",
+        "s2": "Invitar",
+        "s3": "Reunirse",
+        "s4": "Reflexionar"
+      },
+      "tasks": {
+        "t1": "Elegir a una persona facilitadora y acordar un plan de seguridad sencillo",
+        "t2": "Hacer una lista de servicios de apoyo locales por si alguien necesita más ayuda",
+        "t3": "Fijar un horario, lugar o enlace de llamada regular"
+      },
+      "prompts": {
+        "p1": "¿Qué hará que el espacio se sienta seguro y acogedor?",
+        "p2": "¿Cómo abriremos y cerraremos cada sesión?",
+        "p3": "¿Qué hacemos si alguien necesita más apoyo del que el círculo puede dar?"
+      }
+    },
+    "policyBrief": {
+      "title": "Informe de políticas",
+      "pitch": "Convierte la evidencia y la experiencia vivida en una petición breve y clara para quienes deciden.",
+      "example": "La salud mental en el plan de calor de nuestra ciudad",
+      "purpose": "La decisión que queremos influir, quién la toma y qué pedimos.",
+      "note": "Comparte las historias de las personas solo con su consentimiento y elimina los detalles que puedan identificarlas.",
+      "stages": {
+        "s1": "Reunir evidencia",
+        "s2": "Redactar",
+        "s3": "Revisar",
+        "s4": "Entregar"
+      },
+      "tasks": {
+        "t1": "Reunir los hallazgos clave y ejemplos reales",
+        "t2": "Pedir a una persona profesional y a alguien con experiencia vivida que revisen el borrador",
+        "t3": "Decidir quién debe leerlo y cómo le llegará"
+      },
+      "prompts": {
+        "p1": "¿Cuál es el cambio concreto que pedimos?",
+        "p2": "¿Qué evidencia e historias defienden mejor el caso?",
+        "p3": "¿Quién lo entregará y cuándo?"
+      }
+    },
+    "toolkit": {
+      "title": "Guía práctica o formación",
+      "pitch": "Crea recursos prácticos para profesionales clínicos, docentes, líderes comunitarios o voluntariado.",
+      "example": "Guía de práctica consciente del clima para terapeutas",
+      "purpose": "Quién lo usará, en qué situaciones y qué debería poder hacer después.",
+      "stages": {
+        "s1": "Entender necesidades",
+        "s2": "Crear",
+        "s3": "Probar",
+        "s4": "Compartir"
+      },
+      "tasks": {
+        "t1": "Hablar con algunas futuras personas usuarias sobre lo que necesitan",
+        "t2": "Probar una primera versión con un grupo pequeño y recoger opiniones",
+        "t3": "Decidir idiomas, formatos y una licencia para compartirlo"
+      },
+      "prompts": {
+        "p1": "¿Con qué tienen dificultades hoy quienes lo usarán?",
+        "p2": "¿Cuál es la versión más pequeña que ya ayudaría?",
+        "p3": "¿Cómo sabremos que funciona?"
+      }
+    },
+    "translateAdapt": {
+      "title": "Traducir y adaptar",
+      "pitch": "Lleva un recurso útil a otra lengua y cultura, para que encaje donde se usa.",
+      "example": "Guía sobre ecoansiedad en árabe",
+      "purpose": "Qué adaptamos, para quién y qué debe cambiar más allá de las palabras.",
+      "stages": {
+        "s1": "Elegir",
+        "s2": "Traducir",
+        "s3": "Adaptar",
+        "s4": "Revisar y publicar"
+      },
+      "tasks": {
+        "t1": "Comprobar la licencia del original y pedir permiso a sus autores",
+        "t2": "Adaptar ejemplos, imágenes y términos al contexto local",
+        "t3": "Pedir a hablantes nativos de la comunidad que lo revisen"
+      },
+      "prompts": {
+        "p1": "¿Qué ideas no se trasladan directamente?",
+        "p2": "¿Quién de la comunidad debería revisarlo?",
+        "p3": "¿Dónde lo encontrarán las personas?"
+      }
+    },
+    "climateEvent": {
+      "title": "Tras un evento climático",
+      "pitch": "Organiza apoyo y recuperación tras una inundación, incendio, sequía u ola de calor, junto a las personas afectadas.",
+      "example": "Apoyo tras las inundaciones del río",
+      "purpose": "Qué ocurrió, a quién afecta y qué apoyo podemos ofrecer juntos.",
+      "note": "Las personas pueden estar en shock o en duelo. Empieza escuchando y asegúrate de que las necesidades urgentes lleguen a los servicios de crisis.",
+      "stages": {
+        "s1": "Escuchar",
+        "s2": "Planificar",
+        "s3": "Actuar",
+        "s4": "Hacer seguimiento"
+      },
+      "tasks": {
+        "t1": "Averiguar qué necesitan ahora las personas y quién ya está ayudando",
+        "t2": "Mapear los servicios locales de salud mental y de crisis a los que derivar",
+        "t3": "Volver a contactar al cabo de unas semanas y meses"
+      },
+      "prompts": {
+        "p1": "¿Quién está más afectado y quién podría quedar fuera?",
+        "p2": "¿Qué organizaciones ya están respondiendo?",
+        "p3": "¿Cómo cuidaremos también de quienes ayudan y del voluntariado?"
+      }
+    }
   }
 }

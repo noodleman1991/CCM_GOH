@@ -8,6 +8,9 @@ import { getActor } from "@/lib/authz";
 import { structuredSnippet } from "@/lib/notifications/structured";
 import { authorizeCollab, getMembershipRole } from "@/lib/collaboration/service";
 import { seedWorkspace } from "@/lib/collaboration/seed";
+import { STARTER_IDS, buildStarterSeed } from "@/lib/collaboration/starters";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import type { CollaborationRole } from "@/generated/prisma";
 import { r2Configured, copyObject, deleteObject, rekeyForVisibility } from "@/lib/r2";
 import { getCollaborationAccessFor } from "@/lib/collaboration/access-server";
@@ -20,6 +23,10 @@ const createSchema = z.object({
   title: z.string().trim().min(1).max(LIMITS.collaboration.title),
   description: z.string().trim().max(LIMITS.collaboration.description).optional(),
   visibility: z.enum(["PUBLIC", "MEMBERS"]).default("MEMBERS"),
+  /** Start from an idea (lib/collaboration/starters.ts): its plan and first doc. */
+  starter: z.enum(STARTER_IDS).optional(),
+  /** The creator's language, for the starter's words. */
+  locale: z.enum(routing.locales).optional(),
 });
 
 /** Create a workspace — the creator becomes OWNER. */
@@ -43,10 +50,15 @@ export async function createCollaboration(input: z.infer<typeof createSchema>): 
     select: { id: true },
   });
 
-  // Seed the workspace so it is never empty: a plan with the three starter
-  // stages + a starter doc. Best-effort — never fail creation on a seed error.
+  // Seed the workspace so it is never empty: a plan (the chosen starter's
+  // stages and first tasks, or the three general ones) + a first doc.
+  // Best-effort — never fail creation on a seed error.
   try {
-    await seedWorkspace(prisma, collab.id, actor.id);
+    const { starter, locale } = parsed.data;
+    const seed = starter
+      ? buildStarterSeed(starter, await getTranslations({ locale: locale ?? routing.defaultLocale, namespace: "collabStarters" }))
+      : undefined;
+    await seedWorkspace(prisma, collab.id, actor.id, seed);
   } catch {
     // Seeding is convenience-only; the workspace is the source of truth.
   }

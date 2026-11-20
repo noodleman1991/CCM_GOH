@@ -2992,7 +2992,6 @@
     "cta": "Envoyez votre histoire"
   },
   "collabSpace": {
-    "header": "Trouvez des personnes, des projets et des événements",
     "projectsTab": "Projets",
     "peopleTab": "Personnes",
     "eventsTab": "Événements",
@@ -3000,11 +2999,36 @@
     "memberCount": "{count, plural, one {# membre} other {# membres}}",
     "openWorkspace": "Ouvrir l'espace de travail",
     "viewProject": "Voir le projet →",
-    "noProjects": "Pas encore de projets publics — lancez-en un et invitez des collaborateurs.",
     "message": "Message",
     "connect": "Se connecter",
     "requested": "Demandé ✓",
-    "connected": "En contact ✓"
+    "connected": "En contact ✓",
+    "heroTitle": "Agir ensemble pour le climat et la santé mentale",
+    "heroLede": "Chercheurs, praticiens, organisateurs et personnes ayant une expérience vécue se trouvent ici et font avancer les choses ensemble.",
+    "pathPeopleTitle": "Trouver des collaborateurs",
+    "pathPeopleBody": "{count, plural, =0 {Parcourez les membres par thème, région et rôle.} one {# personne est ouverte à collaborer en ce moment.} other {# personnes sont ouvertes à collaborer en ce moment.}}",
+    "pathProjectsTitle": "Rejoindre un projet",
+    "pathProjectsBody": "{count, plural, =0 {Découvrez les projets qui accueillent de nouveaux membres.} one {# projet ouvert accueille de nouveaux membres.} other {# projets ouverts accueillent de nouveaux membres.}}",
+    "pathStartTitle": "Lancer quelque chose",
+    "pathStartBody": "Partez d'une idée pensée pour le travail climat et santé mentale, ou d'un espace vierge.",
+    "yourWorkspaces": "Vos espaces de travail",
+    "allWorkspaces": "Tous vos espaces",
+    "active": "Actif",
+    "startersTitle": "Des idées pour commencer",
+    "startersLede": "Chacune ouvre un espace avec un plan, des premières tâches et les questions à résoudre ensemble. Modifiez tout ce que vous voulez une fois dedans.",
+    "startWith": "Partir de celle-ci",
+    "blankWorkspace": "Espace vierge",
+    "starterPlanLabel": "Votre plan commence par",
+    "starterIncludes": "{count, plural, one {# première tâche} other {# premières tâches}} et un document avec les questions à résoudre ensemble.",
+    "examplePlaceholder": "Par exemple : {example}",
+    "projectsEmptyTitle": "Pas encore de projet ouvert",
+    "projectsEmptyBody": "Les projets publics apparaissent ici pour que chacun puisse les rejoindre. Lancez-en un à partir d'une idée ci-dessous et d'autres pourront vous trouver.",
+    "startProject": "Lancer un projet",
+    "startCardTitle": "Lancez le vôtre",
+    "startCardBody": "Choisissez une idée pensée pour ce travail, ou partez de zéro.",
+    "eventsEmptyTitle": "Pas encore d'événement à venir",
+    "eventsEmptyBody": "Vous organisez un webinaire, un atelier ou un cercle de soutien ? Proposez-le : il apparaîtra ici une fois approuvé.",
+    "openTasks": "{count, plural, =0 {Aucune tâche en cours} one {# tâche à faire} other {# tâches à faire}}"
   },
   "regionalCommunity": {
     "kicker": "Communauté régionale de pratique",
@@ -3582,5 +3606,149 @@
     "addedBy": "Ajouté par {name}",
     "formerMember": "un ancien membre",
     "notes": "{count, plural, one {# note} other {# notes}}"
+  },
+  "collabStarters": {
+    "doc": {
+      "title": "Commencer ici",
+      "purposeHeading": "À quoi ça sert",
+      "questionsHeading": "Questions à résoudre ensemble",
+      "tip": "Astuce : tapez / pour ajouter des titres, des tableaux et plus, sélectionnez du texte pour le commenter et tapez @ pour inviter quelqu'un."
+    },
+    "codesignStudy": {
+      "title": "Recherche co-construite",
+      "pitch": "Étudiez le climat et la santé mentale avec les personnes qui les vivent, pas seulement à leur sujet.",
+      "example": "Chaleur, sommeil et bien-être dans les villes côtières",
+      "purpose": "Ce que nous voulons comprendre, et pourquoi c'est important pour les personnes concernées.",
+      "note": "Parler de détresse climatique peut susciter des émotions fortes. Convenez de la façon de prendre soin des participants et de vous-mêmes, et gardez une liste de services de soutien à partager.",
+      "stages": {
+        "s1": "Formuler la question",
+        "s2": "Éthique et soin",
+        "s3": "Recueillir et analyser",
+        "s4": "Restituer"
+      },
+      "tasks": {
+        "t1": "Inviter des personnes ayant une expérience vécue à formuler les questions de recherche",
+        "t2": "Convenir de la gestion du consentement, de la confidentialité et du bien-être",
+        "t3": "Prévoir comment les résultats reviendront aux personnes qui ont participé"
+      },
+      "prompts": {
+        "p1": "Pour qui est cette recherche, et qui devrait la façonner ?",
+        "p2": "Qu'est-ce qui pourrait être éprouvant pour les participants, et comment les soutiendrons-nous ?",
+        "p3": "Comment les participants découvriront-ils ce que nous avons trouvé ?"
+      }
+    },
+    "emotionsCircle": {
+      "title": "Cercle des émotions climatiques",
+      "pitch": "Réunissez des personnes pour parler d'éco-anxiété, de deuil et d'épuisement, et repartir un peu plus léger.",
+      "example": "Cercle mensuel pour jeunes militants du climat",
+      "purpose": "À qui s'adresse le cercle, à quelle fréquence il se réunit et ce que chacun peut en attendre.",
+      "note": "Un cercle entre pairs est un soutien, pas une thérapie. Prévoyez un plan et une liste de services professionnels et d'urgence pour qui a besoin de plus d'aide.",
+      "stages": {
+        "s1": "Préparer",
+        "s2": "Inviter",
+        "s3": "Se réunir",
+        "s4": "Faire le bilan"
+      },
+      "tasks": {
+        "t1": "Choisir une personne pour animer et convenir d'un plan de sécurité simple",
+        "t2": "Lister les services de soutien locaux à partager si quelqu'un a besoin de plus d'aide",
+        "t3": "Fixer un horaire, un lieu ou un lien d'appel réguliers"
+      },
+      "prompts": {
+        "p1": "Qu'est-ce qui rendra l'espace sûr et accueillant ?",
+        "p2": "Comment ouvrirons-nous et clôturerons-nous chaque séance ?",
+        "p3": "Que faisons-nous si quelqu'un a besoin de plus de soutien que le cercle ne peut en offrir ?"
+      }
+    },
+    "policyBrief": {
+      "title": "Note de politique publique",
+      "pitch": "Transformez données et expérience vécue en une demande courte et claire pour les décideurs.",
+      "example": "La santé mentale dans le plan canicule de notre ville",
+      "purpose": "La décision que nous voulons influencer, qui la prend et ce que nous demandons.",
+      "note": "Ne partagez les récits des personnes qu'avec leur accord, et retirez les détails qui pourraient les identifier.",
+      "stages": {
+        "s1": "Réunir les preuves",
+        "s2": "Rédiger",
+        "s3": "Relire",
+        "s4": "Remettre"
+      },
+      "tasks": {
+        "t1": "Rassembler les principaux résultats et des exemples concrets",
+        "t2": "Faire relire le brouillon par un praticien et par une personne ayant une expérience vécue",
+        "t3": "Décider qui doit la lire et comment elle lui parviendra"
+      },
+      "prompts": {
+        "p1": "Quel est le changement précis que nous demandons ?",
+        "p2": "Quelles données et quels récits défendent le mieux notre cause ?",
+        "p3": "Qui la remettra, et quand ?"
+      }
+    },
+    "toolkit": {
+      "title": "Boîte à outils ou formation",
+      "pitch": "Créez des ressources pratiques pour soignants, enseignants, responsables associatifs ou bénévoles.",
+      "example": "Guide de pratique sensible au climat pour les psychologues",
+      "purpose": "Qui l'utilisera, dans quelles situations, et ce que ces personnes devraient savoir faire ensuite.",
+      "stages": {
+        "s1": "Comprendre les besoins",
+        "s2": "Construire",
+        "s3": "Tester",
+        "s4": "Partager"
+      },
+      "tasks": {
+        "t1": "Parler à quelques futurs utilisateurs de leurs besoins",
+        "t2": "Tester une première version avec un petit groupe et recueillir des retours",
+        "t3": "Choisir les langues, les formats et une licence de partage"
+      },
+      "prompts": {
+        "p1": "Avec quoi les futurs utilisateurs ont-ils du mal aujourd'hui ?",
+        "p2": "Quelle est la plus petite version qui aiderait déjà ?",
+        "p3": "Comment saurons-nous que cela fonctionne ?"
+      }
+    },
+    "translateAdapt": {
+      "title": "Traduire et adapter",
+      "pitch": "Faites passer une ressource utile dans une autre langue et une autre culture, pour qu'elle colle à son contexte.",
+      "example": "Guide sur l'éco-anxiété en arabe",
+      "purpose": "Ce que nous adaptons, pour qui, et ce qui doit changer au-delà des mots.",
+      "stages": {
+        "s1": "Choisir",
+        "s2": "Traduire",
+        "s3": "Adapter",
+        "s4": "Relire et publier"
+      },
+      "tasks": {
+        "t1": "Vérifier la licence de l'original et demander l'accord de ses auteurs",
+        "t2": "Adapter les exemples, les images et les termes au contexte local",
+        "t3": "Faire relire par des locuteurs natifs de la communauté"
+      },
+      "prompts": {
+        "p1": "Quelles idées ne se transposent pas directement ?",
+        "p2": "Qui, dans la communauté, devrait relire ?",
+        "p3": "Où les gens le trouveront-ils ?"
+      }
+    },
+    "climateEvent": {
+      "title": "Après un événement climatique",
+      "pitch": "Organisez soutien et rétablissement après une inondation, un incendie, une sécheresse ou une canicule, avec les personnes touchées.",
+      "example": "Soutien après la crue de la rivière",
+      "purpose": "Ce qui s'est passé, qui est touché, et quel soutien nous pouvons offrir ensemble.",
+      "note": "Les personnes peuvent être en état de choc ou en deuil. Commencez par écouter, et veillez à ce que les besoins urgents parviennent aux services d'urgence.",
+      "stages": {
+        "s1": "Écouter",
+        "s2": "Planifier",
+        "s3": "Agir",
+        "s4": "Assurer le suivi"
+      },
+      "tasks": {
+        "t1": "Comprendre ce dont les gens ont besoin maintenant, et qui aide déjà",
+        "t2": "Recenser les services locaux de santé mentale et d'urgence vers lesquels orienter",
+        "t3": "Reprendre contact après quelques semaines et quelques mois"
+      },
+      "prompts": {
+        "p1": "Qui est le plus touché, et qui risque d'être oublié ?",
+        "p2": "Quelles organisations interviennent déjà ?",
+        "p3": "Comment prendrons-nous aussi soin des aidants et des bénévoles ?"
+      }
+    }
   }
 }

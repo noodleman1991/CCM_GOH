@@ -35,28 +35,53 @@ export function starterDocContent(): { type: "doc"; content: unknown[] } {
   };
 }
 
+/** What a new workspace starts with: plan stages, first tasks, a first doc. */
+export type WorkspaceSeed = {
+  stages: string[];
+  /** `stage` is an index into `stages`. */
+  tasks: { stage: number; title: string }[];
+  doc: { title: string; content: { type: "doc"; content: unknown[] } };
+};
+
+/** The general-purpose seed (no starter chosen). */
+export function defaultSeed(): WorkspaceSeed {
+  return { stages: [...STARTER_STAGES], tasks: [], doc: { title: STARTER_DOC_TITLE, content: starterDocContent() } };
+}
+
 /**
- * Seed a freshly-created workspace so it is never empty: a plan with the three
- * starter stages and one starter document. Accepts a Prisma client OR a
- * transaction client so the caller controls the transaction boundary.
- * Best-effort: the caller wraps this so a seed failure never blocks creation.
+ * Seed a freshly-created workspace so it is never empty: a plan with its
+ * stages (and any first tasks) and one starter document. Accepts a Prisma
+ * client OR a transaction client so the caller controls the transaction
+ * boundary. Best-effort: the caller wraps this so a seed failure never blocks
+ * creation.
  */
 export async function seedWorkspace(
-  db: Pick<PrismaClient, "plan" | "planStage" | "collaborationDoc">,
+  db: Pick<PrismaClient, "plan" | "planStage" | "task" | "collaborationDoc">,
   collaborationId: string,
-  actorId: string
+  actorId: string,
+  seed: WorkspaceSeed = defaultSeed()
 ): Promise<void> {
   const plan = await db.plan.create({ data: { collaborationId }, select: { id: true } });
-  for (let i = 0; i < STARTER_STAGES.length; i++) {
-    await db.planStage.create({ data: { planId: plan.id, title: STARTER_STAGES[i], order: i } });
+  const stageIds: string[] = [];
+  for (let i = 0; i < seed.stages.length; i++) {
+    const stage = await db.planStage.create({ data: { planId: plan.id, title: seed.stages[i], order: i }, select: { id: true } });
+    stageIds.push(stage.id);
+  }
+  const nextOrder = new Map<number, number>();
+  for (const task of seed.tasks) {
+    const stageId = stageIds[task.stage];
+    if (!stageId) continue;
+    const order = nextOrder.get(task.stage) ?? 0;
+    nextOrder.set(task.stage, order + 1);
+    await db.task.create({ data: { stageId, title: task.title, order } });
   }
   await db.collaborationDoc.create({
     data: {
       collaborationId,
       createdById: actorId,
-      title: STARTER_DOC_TITLE,
+      title: seed.doc.title,
       order: 0,
-      content: starterDocContent() as never,
+      content: seed.doc.content as never,
     },
   });
 }

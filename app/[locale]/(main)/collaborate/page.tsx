@@ -6,16 +6,20 @@ import { redirect } from '@/i18n/navigation'
 import { CollaboratePageClient } from './page-client'
 import { CollabTabs } from '@/components/collaborate/collab-tabs'
 import { ProjectCard } from '@/components/collaborate/project-card'
-import { getPublicProjects } from '@/lib/collaboration/public-list'
+import { getMyRecentWorkspaces, getPublicProjects } from '@/lib/collaboration/public-list'
 import { getAllApprovedEvents } from '@/lib/content/discovery'
 import { isUpcoming } from '@/lib/events/listing'
 import { EventCard } from '@/components/events/event-card'
-import { CreateCollaborationButton } from '@/components/collaboration/create-collaboration-button'
+import { CollabHero, COLLAB_TABS_ID, STARTERS_ID } from '@/components/collaborate/collab-hero'
+import { MyWorkspaces } from '@/components/collaborate/my-workspaces'
+import { StarterIdeas } from '@/components/collaborate/starter-ideas'
+import { HashScroll } from '@/components/collaborate/hash-scroll'
+import { WorkspaceEmptyState } from '@/components/collaboration/workspace-empty-state'
+import { getHubIllustrations } from '@/lib/content/illustrations'
 import { PageContainer } from '@/components/ui/page-container'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
-import { Plus } from 'lucide-react'
+import { CalendarDays, FolderKanban, Plus } from 'lucide-react'
 import { getCollaborationAccessFor } from '@/lib/collaboration/access-server'
 import { getActor } from '@/lib/authz'
 import { decodeOpenParam, openFirst } from '@/lib/collaborate-filters'
@@ -77,7 +81,7 @@ export default async function CollaboratePage({ params, searchParams }: Collabor
 
   // §4.6 collab space: Projects and Events panels (People keeps its own
   // data path below). Both degrade to empty lists on fetch failure.
-  const [tCollab, tEvents, projects, events, access] = await Promise.all([
+  const [tCollab, tEvents, projects, events, access, myWorkspaces, { collaborateHeader }] = await Promise.all([
     getTranslations({ locale, namespace: 'collabSpace' }),
     getTranslations({ locale, namespace: 'events' }),
     getPublicProjects().catch(() => []),
@@ -86,7 +90,10 @@ export default async function CollaboratePage({ params, searchParams }: Collabor
       .then((all) => all.filter((e) => e.startAt && isUpcoming({ startAt: e.startAt, endAt: e.endAt }, new Date())).slice(0, 12))
       .catch(() => []),
     getActor().then((actor) => getCollaborationAccessFor(actor)),
+    getMyRecentWorkspaces().catch(() => []),
+    getHubIllustrations().catch(() => ({ collaborateHeader: undefined })),
   ])
+  const canCreate = access.workspaces.create
 
   const eventLabels = {
     community: tEvents('scopeCommunity'),
@@ -97,48 +104,87 @@ export default async function CollaboratePage({ params, searchParams }: Collabor
   }
 
   const projectsPanel = (
-    <div className="space-y-6">
+    <div className="space-y-12">
       {projects.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">{tCollab('noProjects')}</Card>
+        <WorkspaceEmptyState
+          icon={FolderKanban}
+          title={tCollab('projectsEmptyTitle')}
+          body={tCollab('projectsEmptyBody')}
+          action={
+            canCreate ? (
+              <Button asChild className="min-h-[44px]">
+                <a href={`#${STARTERS_ID}`}>{tCollab('startProject')}</a>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <li key={project.id}>
+              <ProjectCard project={project} />
+            </li>
           ))}
-        </div>
+          {canCreate && (
+            <li>
+              <a
+                href={`#${STARTERS_ID}`}
+                className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-colors hover:border-ccm-sea/50 hover:bg-ccm-sky/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="flex size-10 items-center justify-center rounded-full bg-ccm-sky/20 text-ccm-sea">
+                  <Plus className="size-5" aria-hidden />
+                </span>
+                <span className="font-heading font-semibold text-ccm-midnight">{tCollab('startCardTitle')}</span>
+                <span className="text-sm text-muted-foreground">{tCollab('startCardBody')}</span>
+              </a>
+            </li>
+          )}
+        </ul>
       )}
+      {canCreate && <StarterIdeas id={STARTERS_ID} />}
     </div>
   )
 
-  const eventsPanel = (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button asChild variant="outline" className="gap-2">
-          <Link href="/events/suggest">
-            <Plus className="size-4" />
-            {tEvents('submit')}
-          </Link>
-        </Button>
+  const suggestEvent = (
+    <Button asChild variant="outline" className="min-h-[44px] gap-2">
+      <Link href="/events/suggest">
+        <Plus className="size-4" aria-hidden />
+        {tEvents('submit')}
+      </Link>
+    </Button>
+  )
+
+  const eventsPanel =
+    events.length === 0 ? (
+      <WorkspaceEmptyState
+        icon={CalendarDays}
+        title={tCollab('eventsEmptyTitle')}
+        body={tCollab('eventsEmptyBody')}
+        action={suggestEvent}
+      />
+    ) : (
+      <div className="space-y-4">
+        <div className="flex justify-end">{suggestEvent}</div>
+        {events.map((e) => (
+          <EventCard key={e._id} event={e} signedIn={!!userId} labels={eventLabels} />
+        ))}
       </div>
-      {events.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">{tEvents('empty')}</Card>
-      ) : (
-        events.map((e) => <EventCard key={e._id} event={e} signedIn={!!userId} labels={eventLabels} />)
-      )}
-    </div>
-  )
+    )
 
-  const shell = (peoplePanel: React.ReactNode) => (
+  const shell = (peoplePanel: React.ReactNode, openCount = 0) => (
     <PageContainer>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-heading text-3xl font-bold text-balance text-ccm-midnight md:text-4xl">
-            {tCollab('header')}
-          </h1>
-        </div>
-        {access.workspaces.create && <CreateCollaborationButton />}
+      <CollabHero
+        openCount={openCount}
+        projectCount={projects.length}
+        canCreate={canCreate}
+        showPeople={access.people}
+        illustration={collaborateHeader}
+      />
+      {access.workspaces.see && <MyWorkspaces workspaces={myWorkspaces} />}
+      <div id={COLLAB_TABS_ID} className="scroll-mt-24">
+        <CollabTabs projects={projectsPanel} people={peoplePanel} events={eventsPanel} />
       </div>
-      <CollabTabs projects={projectsPanel} people={peoplePanel} events={eventsPanel} />
+      <HashScroll />
     </PageContainer>
   )
 
@@ -293,7 +339,8 @@ export default async function CollaboratePage({ params, searchParams }: Collabor
           openCount={openCount}
           embedded
         />
-      </Suspense>
+      </Suspense>,
+      openCount
     )
   } catch (error) {
     console.error('Collaborate page data fetch error:', error)
