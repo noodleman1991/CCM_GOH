@@ -16,6 +16,8 @@ vi.mock("@/components/blocks", () => ({
     <div data-testid="blocks" data-href={editHref ? editHref(2) : ""} data-label={editLabel ?? ""} />
   ),
 }));
+// Sub-page breadcrumbs are an async server component with tests of their own.
+vi.mock("@/components/pages/page-breadcrumbs", () => ({ PageBreadcrumbs: () => null }));
 import Page from "@/app/[locale]/(main)/[...slug]/page";
 
 const params = Promise.resolve({ locale: "en", slug: ["about"] });
