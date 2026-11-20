@@ -1752,7 +1752,8 @@
       "daysAgo": "{count}d ago",
       "weeksAgo": "{count}w ago",
       "monthsAgo": "{count}mo ago",
-      "openToCollaborate": "Open to collaborate"
+      "openToCollaborate": "Open to collaborate",
+      "inCommon": "In common: {items}"
     },
     "stats": {
       "totalMembers": "{count} members",
@@ -1787,6 +1788,18 @@
       "cancel": "Cancel",
       "help": "If they accept, you'll each see the other's email.",
       "connected": "You're connected"
+    },
+    "people": {
+      "suggestedTitle": "People who share your focus",
+      "suggestedLede": "Matched on the themes, fields, kind of work and region in your profile.",
+      "everyone": "Everyone",
+      "everyoneElse": "Everyone else",
+      "results": "Results",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "showMore": "Show {count} more",
+      "addFocusTitle": "See who shares your focus",
+      "addFocusBody": "Add the themes you care about and the work you do to your profile, and the people who share them will show up first.",
+      "addFocusCta": "Add to your profile"
     }
   },
   "onboarding": {

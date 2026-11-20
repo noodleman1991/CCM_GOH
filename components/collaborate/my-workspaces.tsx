@@ -20,7 +20,7 @@ export async function MyWorkspaces({ workspaces }: { workspaces: MyWorkspaceCard
           <ArrowRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
         </Link>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {workspaces.map((w) => (
           <li key={w.id}>
             <Link

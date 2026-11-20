@@ -1656,7 +1656,8 @@
       "daysAgo": "hace {count}d",
       "weeksAgo": "hace {count}sem",
       "monthsAgo": "hace {count}mes",
-      "openToCollaborate": "Abierto a colaborar"
+      "openToCollaborate": "Abierto a colaborar",
+      "inCommon": "En común: {items}"
     },
     "stats": {
       "totalMembers": "{count} miembros",
@@ -1691,6 +1692,18 @@
       "cancel": "Cancelar",
       "help": "Si acepta, cada uno verá el correo del otro.",
       "connected": "Están conectados"
+    },
+    "people": {
+      "suggestedTitle": "Personas con tu mismo enfoque",
+      "suggestedLede": "Según los temas, áreas, tipo de trabajo y región de tu perfil.",
+      "everyone": "Todas las personas",
+      "everyoneElse": "Todas las demás",
+      "results": "Resultados",
+      "count": "{count, plural, one {# persona} other {# personas}}",
+      "showMore": "Ver {count} más",
+      "addFocusTitle": "Descubre quién comparte tu enfoque",
+      "addFocusBody": "Añade a tu perfil los temas que te importan y el trabajo que haces, y las personas que los comparten aparecerán primero.",
+      "addFocusCta": "Completar mi perfil"
     }
   },
   "onboarding": {

@@ -11,7 +11,7 @@ import { useState, useSyncExternalStore, useTransition } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { toast } from 'sonner'
 import { Link, useRouter } from '@/i18n/navigation'
-import { useTranslations, useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,12 +19,13 @@ import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { MapPin, Briefcase, Clock, FileText, MessageCircle, UserPlus } from 'lucide-react'
+import { MapPin, Briefcase, Clock, FileText, MessageCircle, Sparkles, UserPlus } from 'lucide-react'
 import { startConversation } from '@/lib/actions/messaging'
 import { requestContact } from '@/lib/actions/requests'
 import type { LocalizedUser } from '@/types/prisma'
 import type { RequestStatus } from '@/generated/prisma'
 import { useCollaboration } from '@/hooks/use-collaboration'
+import { EXPERTISE_KEY, WORK_TYPE_KEY, keyFor } from '@/lib/collaborate/labels'
 
 interface CollaborateUserCardProps {
   /**
@@ -33,6 +34,9 @@ interface CollaborateUserCardProps {
    * "Requested" / "Connected" instead of a fresh Connect button.
    */
   contactStatus?: RequestStatus | null
+  /** What this member shares with the viewer, already in words (themes,
+   *  fields, kind of work, region). Shown as one "In common" line. */
+  inCommon?: string[]
   user: LocalizedUser & {
     lastLoginAt?: Date | null
     headline?: string | null
@@ -61,7 +65,7 @@ const subscribeNoop = () => () => {}
 const snapshotTrue = () => true
 const snapshotFalse = () => false
 
-export function CollaborateUserCard({ user, contactStatus, className }: CollaborateUserCardProps) {
+export function CollaborateUserCard({ user, contactStatus, inCommon, className }: CollaborateUserCardProps) {
   const t = useTranslations('collaborate.userCard')
   const tCollab = useTranslations('collabSpace')
   // Root-scoped: server actions return message-catalogue keys (with a `code`)
@@ -69,8 +73,6 @@ export function CollaborateUserCard({ user, contactStatus, className }: Collabor
   const tRoot = useTranslations()
   const tWorkTypes = useTranslations('profile.work.types')
   const tExpertise = useTranslations('profile.work.expertise')
-  const locale = useLocale()
-  const isRTL = locale === 'ar'
   const router = useRouter()
   const { isSignedIn, user: viewer } = useUser()
   const access = useCollaboration()
@@ -126,30 +128,8 @@ export function CollaborateUserCard({ user, contactStatus, className }: Collabor
   const canConnect = access.people && !self && (user.openToCollaboration === true || contactState !== null)
   const canMessage = access.messages && !self
 
-  // Map work type enum values to translation keys
-  const getWorkTypeKey = (workType: string): string => {
-    const keyMap: Record<string, string> = {
-      'RESEARCH': 'research',
-      'POLICY': 'policy',
-      'LIVED_EXPERIENCE_EXPERT': 'livedExperience',
-      'NGO': 'ngo',
-      'COMMUNITY_ORGANIZATION': 'communityOrg',
-      'EDUCATION_TEACHING': 'education'
-    }
-    return keyMap[workType] || workType.toLowerCase().replace(/_/g, '')
-  }
-
-  // Map expertise enum values to translation keys
-  const getExpertiseKey = (expertise: string): string => {
-    const keyMap: Record<string, string> = {
-      'CLIMATE_CHANGE': 'climate',
-      'MENTAL_HEALTH': 'mentalHealth',
-      'HEALTH': 'health',
-      'EDUCATION': 'education',
-      'SOCIAL_JUSTICE': 'socialJustice'
-    }
-    return keyMap[expertise] || expertise.toLowerCase().replace(/_/g, '')
-  }
+  const getWorkTypeKey = (workType: string) => keyFor(WORK_TYPE_KEY, workType)
+  const getExpertiseKey = (expertise: string) => keyFor(EXPERTISE_KEY, expertise)
 
   // Format last active time
   const getLastActiveText = (lastLogin: Date | null | undefined) => {
@@ -190,36 +170,48 @@ export function CollaborateUserCard({ user, contactStatus, className }: Collabor
         </div>
 
         <CardContent className="-mt-8 flex flex-col gap-3 p-4">
-          {/* Avatar overlapping the band */}
-          <div className="flex items-end gap-3">
-            <Avatar className="size-16 shrink-0 ring-4 ring-card transition-transform duration-200 group-hover:scale-105">
-              {user.image && <AvatarImage src={user.image} alt={user.displayName} />}
-              <AvatarFallback className="bg-ccm-sea/15 text-ccm-sea font-semibold">{user.initials}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1 pb-1">
-              <h3 className="truncate font-heading font-semibold text-ccm-midnight transition-colors group-hover:text-primary">
-                {user.displayName}
-              </h3>
-              {user.username && (
-                <p className="truncate text-sm text-muted-foreground">@{user.username}</p>
-              )}
-            </div>
+          {/* Avatar overlapping the band; the name below it, so a long
+              name wraps instead of being cut off or running into the band */}
+          <Avatar className="size-16 shrink-0 ring-4 ring-card transition-transform duration-200 group-hover:scale-105">
+            {user.image && <AvatarImage src={user.image} alt={user.displayName} />}
+            <AvatarFallback className="bg-ccm-sea/15 text-ccm-sea font-semibold">{user.initials}</AvatarFallback>
+          </Avatar>
+          <div className="-mt-1 min-w-0">
+            <h3 className="line-clamp-2 break-words font-heading text-lg font-semibold leading-snug text-ccm-midnight transition-colors group-hover:text-primary">
+              <bdi>{user.displayName}</bdi>
+            </h3>
+            {user.username && (
+              <p className="truncate text-sm text-muted-foreground">@{user.username}</p>
+            )}
           </div>
 
-          {/* Headline — the at-a-glance "what I'm about" line */}
-          {user.headline && (
-            <p className="line-clamp-2 text-sm font-medium text-ccm-sea">
-              {user.headline}
+          {/* What you share — the reason this person is worth a look */}
+          {inCommon && inCommon.length > 0 && (
+            <p className="flex items-start gap-1.5 rounded-lg bg-ccm-sky/15 px-2.5 py-1.5 text-xs text-ccm-midnight">
+              <Sparkles className="mt-0.5 size-3.5 shrink-0 text-ccm-sea" aria-hidden="true" />
+              <span>{t('inCommon', { items: inCommon.join(' · ') })}</span>
             </p>
           )}
+
+          {/* Headline — the at-a-glance "what I'm about" line; the bio's
+              opening when there's none, so a card is never just a name */}
+          {user.headline ? (
+            <p className="line-clamp-2 text-sm font-medium text-ccm-sea">
+              <bdi>{user.headline}</bdi>
+            </p>
+          ) : user.bio ? (
+            <p className="line-clamp-2 text-sm text-muted-foreground">
+              <bdi>{user.bio}</bdi>
+            </p>
+          ) : null}
 
             {/* Affiliation */}
             {user.showWorkDetails && (user.organization || user.position) && (
               <div className="flex items-start gap-2">
                 <Briefcase className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <div className="text-sm text-muted-foreground min-w-0">
-                  {user.organization && <p className="font-medium truncate">{user.organization}</p>}
-                  {user.position && <p className="truncate">{user.position}</p>}
+                  {user.organization && <p className="font-medium truncate"><bdi>{user.organization}</bdi></p>}
+                  {user.position && <p className="truncate"><bdi>{user.position}</bdi></p>}
                 </div>
               </div>
             )}
@@ -229,7 +221,7 @@ export function CollaborateUserCard({ user, contactStatus, className }: Collabor
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                 <p className="text-sm text-muted-foreground truncate">
-                  {[user.city, user.country].filter(Boolean).join(', ')}
+                  <bdi>{[user.city, user.country].filter(Boolean).join(', ')}</bdi>
                 </p>
               </div>
             )}
@@ -274,9 +266,9 @@ export function CollaborateUserCard({ user, contactStatus, className }: Collabor
                   <span>{t('recentProjects', { count: user.recentWork.length })}</span>
                 </div>
                 <div className="text-xs text-muted-foreground space-y-0.5">
-                  {user.recentWork.slice(0, 3).map((work, index) => (
+                  {user.recentWork.slice(0, 3).map((work) => (
                     <div key={work.id} className="truncate">
-                      • {work.title}
+                      • <bdi>{work.title}</bdi>
                     </div>
                   ))}
                   {user.recentWork.length > 3 && (

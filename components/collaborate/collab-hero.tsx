@@ -66,7 +66,7 @@ export async function CollabHero({
         <p className="mt-2 max-w-2xl text-pretty text-muted-foreground md:text-lg">{t("heroLede")}</p>
         <HeaderIllustration image={illustration} />
       </div>
-      <ul className={cn("grid gap-3", paths.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      <ul className={cn("grid grid-cols-1 gap-3", paths.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {paths.map(({ key, href, icon: Icon, title, body }) => (
           <li key={key}>
             <Link

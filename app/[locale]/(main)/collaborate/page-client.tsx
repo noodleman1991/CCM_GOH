@@ -12,53 +12,27 @@ import { useRouter, Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { buildCollaborateParams } from '@/lib/collaborate-filters'
 import { CommunityFilters, type CommunityFiltersState } from '@/components/collaborate/community-filters'
-import { UserCarousel } from '@/components/collaborate/user-carousel'
+import { PeopleDirectoryView } from '@/components/collaborate/people-directory'
 import { cn } from '@/lib/utils'
 import { heading } from '@/lib/design-tokens'
 import { PageContainer } from '@/components/ui/page-container'
 import { SearchInput } from '@/components/ui/search-input'
 import { FolderKanban } from 'lucide-react'
 import { useCollaboration } from '@/hooks/use-collaboration'
-import type { SupportedLocale, LocalizedUser } from '@/types/prisma'
+import type { SupportedLocale } from '@/types/prisma'
+import type { PeopleDirectory } from '@/lib/collaborate/people-directory'
 import type { RequestStatus } from '@/generated/prisma'
 
-// All possible filter values (workTypes and expertiseAreas are static enums)
-const ALL_WORK_TYPES = [
-  'RESEARCH',
-  'POLICY',
-  'LIVED_EXPERIENCE_EXPERT',
-  'NGO',
-  'COMMUNITY_ORGANIZATION',
-  'EDUCATION_TEACHING'
-]
-
-const ALL_EXPERTISE_AREAS = [
-  'CLIMATE_CHANGE',
-  'MENTAL_HEALTH',
-  'HEALTH',
-  'EDUCATION',
-  'SOCIAL_JUSTICE'
-]
-
-// Map regional name enum values to translation keys
-const REGIONAL_NAME_TO_TRANSLATION_KEY: Record<string, string> = {
-  'ssa': 'subSaharanAfrica',
-  'nawa': 'northernAfricaWesternAsia',
-  'csa': 'centralSouthernAsia',
-  'esea': 'easternSouthEasternAsia',
-  'lac': 'latinAmericaCaribbean',
-  'oce': 'oceania',
-  'enam': 'europeNorthAmerica'
-}
-
 interface CollaboratePageClientProps {
-  initialCommunityUsers: Record<string, { users: LocalizedUser[]; total: number }>
+  /** Everyone once, ranked for the viewer (lib/collaborate/people-directory.ts). */
+  directory: PeopleDirectory
+  /** CMS focus-topic value → label, for the "In common" lines. */
+  focusTopicLabels?: Record<string, string>
   communities: Array<{
     id: string
     name: string
     regionalName: string | null
   }>
-  userCommunityIds: string[]
   /** Viewer's contact-request status by member id (server-read); threaded to
    *  each card so "Requested"/"Connected" survives a reload. */
   contactStatuses?: Record<string, RequestStatus>
@@ -75,8 +49,6 @@ interface CollaboratePageClientProps {
     /** Only people open to collaborating (`?open=1`). */
     open?: boolean
   }
-  /** How many listed people are open to collaborating (the chip's count). */
-  openCount?: number
   /** Rendered inside the Collaborate tabs shell — the parent owns the page
    *  container and header, so skip both here. */
   embedded?: boolean
@@ -89,25 +61,20 @@ function collaborateHref(params: URLSearchParams): string {
 }
 
 export function CollaboratePageClient({
-  initialCommunityUsers,
+  directory,
+  focusTopicLabels = {},
   communities,
-  userCommunityIds,
   contactStatuses,
   locale,
   initialSearch,
   initialFilters,
-  openCount = 0,
   embedded
 }: CollaboratePageClientProps) {
   const t = useTranslations('collaborate')
-  const tNav = useTranslations('navigation')
   const tCommon = useTranslations('common')
   const access = useCollaboration()
   const router = useRouter()
   const isRTL = locale === 'ar'
-
-  // Get all community IDs (UUIDs) for filter initialization
-  const ALL_COMMUNITY_IDS = useMemo(() => communities.map(c => c.id), [communities])
 
   const [searchInput, setSearchInput] = useState(initialSearch || '')
 
@@ -139,8 +106,6 @@ export function CollaboratePageClient({
     setSearchInput(initialSearch || '')
   }
 
-  // No local state for community users - always use prop from server
-  const communityUsers = initialCommunityUsers
   const searchQuery = initialSearch || ''
 
   // Handle search submission - updates URL to trigger server re-render
@@ -159,33 +124,14 @@ export function CollaboratePageClient({
     router.push(collaborateHref(params))
   }
 
-  // Render exactly the carousels the server returned.
-  // All filtering (communities, work types, expertise, search) is applied server-side
-  // and reflected in `communityUsers`. Re-filtering here would drop groups the server
-  // intended to show (e.g. the "No Regional Community" group). We only impose a stable
-  // display order: regional groups in the `communities` prop order, then "No Regional
-  // Community" last, then any remaining keys.
-  const filteredCommunities = useMemo(() => {
-    const keys = Object.keys(communityUsers)
-    const orderedRegional = communities
-      .map(c => c.regionalName || c.name)
-      .filter(name => keys.includes(name))
-
-    const seen = new Set(orderedRegional)
-    const noRegional = keys.includes('No Regional Community') ? ['No Regional Community'] : []
-    seen.add('No Regional Community')
-    const rest = keys.filter(name => !seen.has(name))
-
-    return [...orderedRegional, ...rest, ...noRegional]
-  }, [communityUsers, communities])
-
   // Inclusion model: a filter is "active" when the user has selected something
   // (or searched). Empty = no filter.
   const hasActiveFilters = Boolean(
     searchQuery ||
     filters.communities.length ||
     filters.workTypes.length ||
-    filters.expertiseAreas.length
+    filters.expertiseAreas.length ||
+    filters.open
   )
 
   const handleClearFilters = () => {
@@ -242,46 +188,21 @@ export function CollaboratePageClient({
           onChangeAction={handleFilterChange}
           communities={communities}
           isRTL={isRTL}
-          openCount={access.people ? openCount : undefined}
+          openCount={access.people ? directory.openCount : undefined}
         />
       </div>
 
-      {/* Community Carousels */}
-      {filteredCommunities.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-lg font-medium mb-2">{t('noResults')}</p>
-          <p className="text-muted-foreground mb-4">{t('noResultsDescription')}</p>
-          {hasActiveFilters && (
-            <Button onClick={handleClearFilters}>
-              {t('filters.clearFilters')}
-            </Button>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {filteredCommunities.map(communityName => {
-            // communityName is the regionalName enum value (e.g., "esea")
-            // or "No Regional Community" for users without a regional community
-            const translationKey = communityName === 'No Regional Community'
-              ? 'noRegionalCommunity'
-              : REGIONAL_NAME_TO_TRANSLATION_KEY[communityName]
-
-            const translatedTitle = translationKey
-              ? tNav(`regions.${translationKey}`)
-              : communityName
-
-            return (
-              <UserCarousel
-                key={communityName}
-                title={translatedTitle}
-                users={communityUsers[communityName]?.users || []}
-                total={communityUsers[communityName]?.total}
-                contactStatuses={contactStatuses}
-              />
-            )
-          })}
-        </div>
-      )}
+      {/* Keyed on the query so a new search or filter starts a fresh list. */}
+      <PeopleDirectoryView
+        key={JSON.stringify([searchQuery, filtersFromProps])}
+        directory={directory}
+        query={{ search: searchQuery || undefined, ...filtersFromProps, open: filtersFromProps.open ?? false }}
+        communities={communities}
+        focusTopicLabels={focusTopicLabels}
+        contactStatuses={contactStatuses}
+        filtered={hasActiveFilters}
+        onClear={handleClearFilters}
+      />
     </Wrapper>
   )
 }

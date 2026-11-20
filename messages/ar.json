@@ -1656,7 +1656,8 @@
       "daysAgo": "منذ {count} يوم",
       "weeksAgo": "منذ {count} أسبوع",
       "monthsAgo": "منذ {count} شهر",
-      "openToCollaborate": "منفتح على التعاون"
+      "openToCollaborate": "منفتح على التعاون",
+      "inCommon": "قواسم مشتركة: {items}"
     },
     "stats": {
       "totalMembers": "{count} أعضاء",
@@ -1691,6 +1692,18 @@
       "cancel": "إلغاء",
       "help": "إذا وافق، سيرى كل منكما البريد الإلكتروني للآخر.",
       "connected": "أنتما متواصلان"
+    },
+    "people": {
+      "suggestedTitle": "أشخاص يشاركونك اهتمامك",
+      "suggestedLede": "بحسب الموضوعات والمجالات ونوع العمل والمنطقة في ملفك الشخصي.",
+      "everyone": "الجميع",
+      "everyoneElse": "بقية الأعضاء",
+      "results": "النتائج",
+      "count": "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+      "showMore": "{count, plural, one {عرض شخص آخر} two {عرض شخصين آخرين} few {عرض # أشخاص آخرين} many {عرض # شخصًا آخر} other {عرض # شخص آخر}}",
+      "addFocusTitle": "اعرف من يشاركك اهتمامك",
+      "addFocusBody": "أضف إلى ملفك الشخصي الموضوعات التي تهمّك ونوع العمل الذي تقوم به، وسيظهر لك أولًا من يشاركونك إياها.",
+      "addFocusCta": "أكمل ملفك الشخصي"
     }
   },
   "onboarding": {

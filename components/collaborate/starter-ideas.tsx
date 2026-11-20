@@ -59,7 +59,7 @@ export function StarterIdeas({ id }: { id: string }) {
         </Button>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {STARTER_IDS.map((starter) => {
           const { icon: Icon, tone } = LOOK[starter];
           const stages = starterStageKeys(starter).map((key) => ts(key));

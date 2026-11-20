@@ -4,6 +4,7 @@ import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 
 import { cn } from "@/lib/utils"
+import { useDirection } from "@/hooks/use-direction"
 
 /**
  * CCM tabs standard (Gate-2 §tabs) — two variants from one grammar:
@@ -24,11 +25,16 @@ const TabsVariantContext = React.createContext<TabsVariant>("pill")
 
 function Tabs({
   className,
+  dir,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  // Radix writes dir="ltr" on the root unless told otherwise, which turned
+  // every tab panel left-to-right in Arabic. Same rule as Dialog/Popover.
+  const autoDir = useDirection()
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
+      dir={dir ?? autoDir}
       className={cn("flex flex-col gap-2", className)}
       // Suppress hydration warning due to Radix UI useId mismatch in Next.js 16/React 19
       // See: https://github.com/radix-ui/primitives/issues/3700

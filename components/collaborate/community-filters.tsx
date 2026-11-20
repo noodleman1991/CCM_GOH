@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { FilterChip } from '@/components/ui/filter-chip'
 import { cn } from '@/lib/utils'
 import { X } from 'lucide-react'
+import { REGION_KEY } from '@/lib/collaborate/labels'
 
 export interface CommunityFiltersState {
   communities: string[]
@@ -32,17 +33,6 @@ interface CommunityFiltersProps {
   isRTL?: boolean
   /** Shown as an "Open to collaborate (N)" chip when set (Settings → Collaboration has it on). */
   openCount?: number
-}
-
-// Map regional name enum values to translation keys
-const REGIONAL_NAME_TO_TRANSLATION_KEY: Record<string, string> = {
-  'ssa': 'subSaharanAfrica',
-  'nawa': 'northernAfricaWesternAsia',
-  'csa': 'centralSouthernAsia',
-  'esea': 'easternSouthEasternAsia',
-  'lac': 'latinAmericaCaribbean',
-  'oce': 'oceania',
-  'enam': 'europeNorthAmerica'
 }
 
 const WORK_TYPES = [
@@ -84,7 +74,7 @@ export function CommunityFilters({ filters, onChangeAction, communities, classNa
     filters.communities.length + filters.workTypes.length + filters.expertiseAreas.length + (filters.open ? 1 : 0)
 
   const communityOptions = communities.map(c => {
-    const key = c.regionalName ? REGIONAL_NAME_TO_TRANSLATION_KEY[c.regionalName] : null
+    const key = c.regionalName ? REGION_KEY[c.regionalName] : null
     return { value: c.id, label: key ? tNav(`regions.${key}`) : c.name }
   })
   const workTypeOptions = WORK_TYPES.map(w => ({ value: w.value, label: tWorkTypes(w.labelKey) }))

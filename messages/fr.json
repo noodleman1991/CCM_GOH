@@ -1656,7 +1656,8 @@
       "daysAgo": "il y a {count}j",
       "weeksAgo": "il y a {count}sem",
       "monthsAgo": "il y a {count}m",
-      "openToCollaborate": "Ouvert à collaborer"
+      "openToCollaborate": "Ouvert à collaborer",
+      "inCommon": "En commun : {items}"
     },
     "stats": {
       "totalMembers": "{count} membres",
@@ -1691,6 +1692,18 @@
       "cancel": "Annuler",
       "help": "Si la personne accepte, chacun verra l'adresse e-mail de l'autre.",
       "connected": "Vous êtes en relation"
+    },
+    "people": {
+      "suggestedTitle": "Des personnes qui partagent vos centres d'intérêt",
+      "suggestedLede": "Selon les thèmes, domaines, type de travail et région de votre profil.",
+      "everyone": "Tout le monde",
+      "everyoneElse": "Toutes les autres personnes",
+      "results": "Résultats",
+      "count": "{count, plural, one {# personne} other {# personnes}}",
+      "showMore": "Afficher {count} de plus",
+      "addFocusTitle": "Trouvez qui partage vos centres d'intérêt",
+      "addFocusBody": "Ajoutez à votre profil les thèmes qui vous tiennent à cœur et le travail que vous faites : les personnes qui les partagent apparaîtront en premier.",
+      "addFocusCta": "Compléter mon profil"
     }
   },
   "onboarding": {
