@@ -5,7 +5,14 @@ import { getTranslations } from "next-intl/server";
 import { getResearchOutputBySlug } from "@/lib/content/outputs";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Calendar, Building } from "lucide-react";
+import { Calendar, Building, BookOpen, FolderOpen } from "lucide-react";
+import type { PortableTextBlock } from "@portabletext/types";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
+import { ReaderToc } from "@/components/reader/reader-toc";
+import { ReaderFootnotes } from "@/components/reader/reader-footnotes";
+import { extractFootnotes, extractToc } from "@/lib/portable-text-headings";
+import { readerHref } from "@/lib/reader/resolve-path";
 import { BackLink } from "@/components/ui/back-link";
 import { imageUrl } from "@/lib/content/images";
 import { getLocalizedText } from "@/lib/case-study-utils";
@@ -46,6 +53,13 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
   const excerpt = getLocalizedText(ro.excerpt, supportedLocale, "");
   const publishDate = ro.publishDate ? new Date(ro.publishDate) : null;
   const layout = (ro.layout as "story" | "feature" | "report") || "report";
+  // Reads like the reader (2026-11-20): headings make an "On this page" menu,
+  // footnotes are numbered and collected after the text.
+  const body = (Array.isArray(ro.content) ? ro.content : []) as PortableTextBlock[];
+  const toc = extractToc(body);
+  const { footnotes, numberByKey } = extractFootnotes(body);
+  const tReport = await getTranslations({ locale: supportedLocale, namespace: "reportSection" });
+  const projects = ro.projects ?? [];
 
   return (
     <div className={cn("container py-8 space-y-8", layout === "report" ? "max-w-5xl" : "max-w-4xl")} data-layout={layout}>
@@ -84,6 +98,29 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
           )}
         </div>
 
+        {(ro.readerSlug || projects.length > 0) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            {ro.readerSlug && (
+              <Button asChild variant={layout === "feature" ? "secondary" : "default"}>
+                <Link href={readerHref(ro.readerSlug)} className="gap-2">
+                  <BookOpen className="size-4" aria-hidden />
+                  {tReport("readOnline")}
+                </Link>
+              </Button>
+            )}
+            {projects.map((project) => (
+              <Link
+                key={project._id}
+                href={`/projects/${project.slug}`}
+                className={cn("flex items-center gap-1.5 text-sm underline-offset-4 hover:underline", layout === "feature" ? "text-white/80 hover:text-white" : "text-muted-foreground hover:text-ccm-sea")}
+              >
+                <FolderOpen className="size-4" aria-hidden />
+                <bdi>{tReport("partOf", { project: getLocalizedText(project.name as LocalizedString | undefined, supportedLocale, project.slug) })}</bdi>
+              </Link>
+            ))}
+          </div>
+        )}
+
         {ro.tags && ro.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {sortedTags(ro.tags, supportedLocale).map((tag) => {
@@ -113,9 +150,10 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
         layout === "report" ? (
           <div className="grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
             <article className="min-w-0 text-base md:text-lg leading-relaxed">
-              <PortableTextRenderer value={ro.content as never} locale={supportedLocale} isRTL={supportedLocale === "ar"} />
+              <PortableTextRenderer value={ro.content as never} locale={supportedLocale} isRTL={supportedLocale === "ar"} footnoteNumbers={numberByKey} />
+              <ReaderFootnotes footnotes={footnotes} />
             </article>
-            <aside className="rounded-xl border bg-muted/20 p-5 text-sm lg:sticky lg:top-24">
+            <aside className="rounded-xl border bg-muted/20 p-5 text-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
               <h3 className="mb-3 font-heading font-semibold text-ccm-midnight">{t("atAGlance")}</h3>
               <dl className="space-y-2">
                 {ro.outputType && (
@@ -128,11 +166,17 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
                   <div><dt className="text-muted-foreground">{t("organizations")}</dt><dd>{ro.organizations.map((o) => o.name).join(", ")}</dd></div>
                 )}
               </dl>
+              {toc.length > 1 && (
+                <div className="mt-5 hidden border-t pt-5 lg:block">
+                  <ReaderToc items={toc} embedded />
+                </div>
+              )}
             </aside>
           </div>
         ) : (
           <article className="mx-auto max-w-prose text-base md:text-lg leading-relaxed">
-            <PortableTextRenderer value={ro.content as never} locale={supportedLocale} isRTL={supportedLocale === "ar"} />
+            <PortableTextRenderer value={ro.content as never} locale={supportedLocale} isRTL={supportedLocale === "ar"} footnoteNumbers={numberByKey} />
+            <ReaderFootnotes footnotes={footnotes} />
           </article>
         )
       )}

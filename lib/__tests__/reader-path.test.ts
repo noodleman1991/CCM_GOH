@@ -21,6 +21,11 @@ describe("resolveReaderPath — which document and chapter a /reader address mea
     expect(resolveReaderPath(["climate-report", "methods"], docs)).toEqual({ doc: "climate-report", chapter: "methods" });
   });
 
+  it("has one address for the Global Agenda, even once it has a record", () => {
+    expect(resolveReaderPath(["global-agenda"], ["global-agenda", ...docs])).toBeNull();
+    expect(resolveReaderPath(["introduction"], ["global-agenda", ...docs])).toEqual({ doc: "global-agenda", chapter: "introduction" });
+  });
+
   it("means nothing deeper than a document's chapter", () => {
     expect(resolveReaderPath(["climate-report", "methods", "x"], docs)).toBeNull();
     expect(resolveReaderPath(["introduction", "x"], docs)).toBeNull();

@@ -11,8 +11,11 @@ import type { TocItem } from "@/lib/portable-text-headings";
  * it's given the chapter's heading outline (server-computed via extractToc) and
  * tracks the active heading with IntersectionObserver (scroll-spy), the same
  * pattern used elsewhere in the app. Hidden when a chapter has < 2 headings.
+ *
+ * `embedded` (2026-11-20): just the list, for a sidebar that is already
+ * sticky — a report page's "At a glance" box.
  */
-export function ReaderToc({ items }: { items: TocItem[] }) {
+export function ReaderToc({ items, embedded = false }: { items: TocItem[]; embedded?: boolean }) {
   const t = useTranslations("reader");
   const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
 
@@ -48,33 +51,38 @@ export function ReaderToc({ items }: { items: TocItem[] }) {
 
   if (items.length < 2) return null;
 
+  const list = (
+    <>
+      <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ccm-water">
+        <ListTree className="size-4" />
+        {t("onThisPage")}
+      </p>
+      <nav className="space-y-px">
+        {items.map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            className={cn(
+              // Active item gets an accent inline-start border + color.
+              "block border-s-2 py-1 text-sm leading-snug transition-colors",
+              item.level === 3 ? "ps-6" : "ps-3",
+              item.id === activeId
+                ? "border-ccm-sea font-medium text-ccm-sea"
+                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
+            )}
+          >
+            <bdi>{item.text}</bdi>
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+  if (embedded) return <div>{list}</div>;
+
   return (
     <aside className="hidden xl:block">
       {/* Sticky, viewport-bounded so a long outline scrolls within itself. */}
-      <div className="sticky top-20 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-4">
-        <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ccm-water">
-          <ListTree className="size-4" />
-          {t("onThisPage")}
-        </p>
-        <nav className="space-y-px">
-          {items.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={cn(
-                // Active item gets an accent inline-start border + color.
-                "block border-s-2 py-1 text-sm leading-snug transition-colors",
-                item.level === 3 ? "ps-6" : "ps-3",
-                item.id === activeId
-                  ? "border-ccm-sea font-medium text-ccm-sea"
-                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
-              )}
-            >
-              <bdi>{item.text}</bdi>
-            </a>
-          ))}
-        </nav>
-      </div>
+      <div className="sticky top-20 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-4">{list}</div>
     </aside>
   );
 }

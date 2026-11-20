@@ -9,7 +9,8 @@ export const GLOBAL_AGENDA = "global-agenda";
  *   /reader/<document>           → another document, its first chapter
  *   /reader/<document>/<chapter> → one of that document's chapters
  *
- * Null for anything deeper, or a chapter under a Global Agenda chapter.
+ * Null for anything deeper, a chapter under a Global Agenda chapter, or
+ * /reader/global-agenda (the Agenda's record lives at /reader itself).
  */
 export function resolveReaderPath(
   segments: string[] | undefined,
@@ -18,6 +19,8 @@ export function resolveReaderPath(
   const [first, second, ...rest] = segments ?? [];
   if (!first) return { doc: GLOBAL_AGENDA, chapter: null };
   if (rest.length > 0) return null;
+  // The Global Agenda lives at /reader itself, record or not: one address.
+  if (first === GLOBAL_AGENDA) return null;
   if (documentSlugs.includes(first)) return { doc: first, chapter: second ?? null };
   return second ? null : { doc: GLOBAL_AGENDA, chapter: first };
 }

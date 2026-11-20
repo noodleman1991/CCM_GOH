@@ -21,22 +21,8 @@ import { ReaderNav } from "@/components/reader/reader-nav";
 import { ReaderToc } from "@/components/reader/reader-toc";
 import { ReaderFootnotes } from "@/components/reader/reader-footnotes";
 import { extractToc, extractFootnotes, stripLeadingTitleHeading } from "@/lib/portable-text-headings";
-import { getReaderDocument, getReaderDocumentSlugs, type ReaderDocumentView } from "@/lib/content/reader";
-import { GLOBAL_AGENDA, readerHref, resolveReaderPath } from "@/lib/reader/resolve-path";
-import type { Locale } from "@/lib/content/types";
-
-/**
- * Which document and chapter this address means (2026-11-20), and the
- * document itself — null for the Global Agenda, which has no document record
- * and keeps today's titles. `undefined` when the address means nothing.
- */
-async function locate(locale: string, slug: string[] | undefined) {
-  const where = resolveReaderPath(slug, await getReaderDocumentSlugs());
-  if (!where) return undefined;
-  if (where.doc === GLOBAL_AGENDA) return { ...where, document: null as ReaderDocumentView | null };
-  const document = await getReaderDocument(where.doc, locale as Locale);
-  return document ? { ...where, document } : undefined;
-}
+import { readerHref } from "@/lib/reader/resolve-path";
+import { locateReader as locate } from "@/lib/reader/locate";
 
 export async function generateMetadata({
   params,

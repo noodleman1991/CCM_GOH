@@ -804,6 +804,30 @@ function researchOutputDetail(row: ResearchOutputRow): ResearchOutput {
   }) as unknown as ResearchOutput;
 }
 
+/** The projects a report is part of (2026-11-20): only the ones that resolved. */
+function reportProjects(value: unknown): Array<{ _id: string; name: unknown; slug: string }> {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((p): p is Record<string, unknown> => typeof p === "object" && p !== null && typeof (p as { slug?: unknown }).slug === "string")
+    .map((p) => ({ _id: String(p.id), name: p.name ?? null, slug: String(p.slug) }));
+}
+
+/** The published reader document that is this report's online version, if any (2026-11-20). */
+async function readerSlugFor(id: unknown): Promise<string | null> {
+  if (id === undefined || id === null) return null;
+  const result = await query<Paginated<{ slug?: unknown }>>({
+    type: "find",
+    collection: "readerDocuments",
+    where: { researchOutput: { equals: String(id) } },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    select: { slug: true },
+  });
+  const found = result?.docs?.[0]?.slug;
+  return typeof found === "string" && found ? found : null;
+}
+
 export async function getResearchOutputBySlug(slug: string): Promise<ResearchOutput | null> {
   const result = await query<Paginated<ResearchOutputRow>>({
     type: "find",
@@ -814,7 +838,12 @@ export async function getResearchOutputBySlug(slug: string): Promise<ResearchOut
     depth: 2,
   });
   const row = result.docs[0];
-  return row ? researchOutputDetail(row) : null;
+  if (!row) return null;
+  return {
+    ...researchOutputDetail(row),
+    projects: reportProjects((row as { projects?: unknown }).projects),
+    readerSlug: await readerSlugFor((row as { id?: unknown }).id),
+  } as ResearchOutput;
 }
 
 export async function getResearchOutputs(): Promise<ResearchOutput[]> {

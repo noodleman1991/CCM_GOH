@@ -30,6 +30,7 @@ import * as migration_20261120_075448_feed_project_filter from './20261120_07544
 import * as migration_20261120_202729_page_parent from './20261120_202729_page_parent';
 import * as migration_20261120_210655_reader_documents from './20261120_210655_reader_documents';
 import * as migration_20261120_220000_report_section from './20261120_220000_report_section';
+import * as migration_20261120_222500_chapter_first_versions from './20261120_222500_chapter_first_versions';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261120_220000_report_section.up,
     down: migration_20261120_220000_report_section.down,
-    name: '20261120_220000_report_section'
+    name: '20261120_220000_report_section',
+  },
+  {
+    up: migration_20261120_222500_chapter_first_versions.up,
+    down: migration_20261120_222500_chapter_first_versions.down,
+    name: '20261120_222500_chapter_first_versions'
   },
 ];

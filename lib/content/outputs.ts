@@ -683,6 +683,10 @@ export interface ResearchOutput {
   content?: RichText;
   /** Polymorphic connection targets — opaque, per RELATED_CONTENT_PROJECTION. */
   relatedContent?: unknown;
+  /** Detail-only (2026-11-20): the projects it's part of. */
+  projects?: Array<{ _id: string; name?: unknown; slug: string }>;
+  /** Detail-only (2026-11-20): the reader document that is its online version. */
+  readerSlug?: string | null;
 }
 
 const RESEARCH_OUTPUT_FRAGMENT = `
