@@ -19,11 +19,15 @@ const output = {
   slug: "coastal-report",
   title: { en: "Coastal report" },
   moderationStatus: "approved",
-  projects: [{ id: "p1", slug: "coastal-livelihoods-study", name: { en: "Coastal Livelihoods Study" } }, "p-unresolved"],
+  projects: [
+    { id: "p1", slug: "coastal-livelihoods-study", name: { en: "Coastal Livelihoods Study" }, _status: "published" },
+    { id: "p2", slug: "secret-plan", name: { en: "Secret plan" }, _status: "draft" },
+    "p-unresolved",
+  ],
 };
 
 describe("a report's page knows its projects and its online version (2026-11-20)", () => {
-  it("lists the projects it's part of", async () => {
+  it("lists the projects it's part of — published ones only, so a draft project's name never shows (review fix 2026-11-21)", async () => {
     answer({ researchOutputs: [output] });
     expect((await getResearchOutputBySlug("coastal-report"))?.projects).toEqual([
       { _id: "p1", name: { en: "Coastal Livelihoods Study" }, slug: "coastal-livelihoods-study" },

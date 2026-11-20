@@ -14,15 +14,20 @@ export type ChartRender = { svg: string | null; status: "ok" | "failed" };
  * engine (lazily imported: it brings jsdom).
  *
  * "Paste data", when filled, replaces the rows below it, so the editor sees
- * exactly what was read from the paste.
+ * exactly what was read from the paste — once: the box is emptied after use,
+ * so later saves keep the editor's changes to the rows, and a series the new
+ * paste names again keeps its highlight (review fix 2026-11-21).
  */
 export async function renderChartFields(sibling: Sibling): Promise<ChartRender> {
   const pasted = typeof sibling.pastedData === "string" ? sibling.pastedData.trim() : "";
   if (pasted) {
     const parsed = chartData(pasted);
     if (parsed.series.length > 0) {
+      const before = Array.isArray(sibling.series) ? (sibling.series as Sibling[]) : [];
+      const highlighted = new Set(before.filter((s) => s?.highlight === true).map((s) => s.name));
       sibling.labels = parsed.labels;
-      sibling.series = parsed.series.map((s) => ({ name: s.name, values: s.values }));
+      sibling.series = parsed.series.map((s) => ({ name: s.name, values: s.values, ...(highlighted.has(s.name) ? { highlight: true } : {}) }));
+      sibling.pastedData = null;
     }
   }
   const { renderStoryBlock } = await import("@/lib/story-blocks/render");

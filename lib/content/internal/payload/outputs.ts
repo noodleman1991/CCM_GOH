@@ -804,11 +804,14 @@ function researchOutputDetail(row: ResearchOutputRow): ResearchOutput {
   }) as unknown as ResearchOutput;
 }
 
-/** The projects a report is part of (2026-11-20): only the ones that resolved. */
+/** The projects a report is part of (2026-11-20): published ones only, so a draft project's name never shows. */
 function reportProjects(value: unknown): Array<{ _id: string; name: unknown; slug: string }> {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((p): p is Record<string, unknown> => typeof p === "object" && p !== null && typeof (p as { slug?: unknown }).slug === "string")
+    .filter(
+      (p): p is Record<string, unknown> =>
+        typeof p === "object" && p !== null && typeof (p as { slug?: unknown }).slug === "string" && (p as { _status?: unknown })._status === "published",
+    )
     .map((p) => ({ _id: String(p.id), name: p.name ?? null, slug: String(p.slug) }));
 }
 

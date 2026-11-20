@@ -34,6 +34,7 @@ type PayloadLike = {
   findByID: (args: Record<string, unknown>) => Promise<unknown>;
   find: (args: Record<string, unknown>) => Promise<{ docs: unknown[] }>;
   update: (args: Record<string, unknown>) => Promise<unknown>;
+  db: { updateOne: (args: Record<string, unknown>) => Promise<unknown> };
 };
 
 async function slugOf(payload: PayloadLike, id: string, req: unknown): Promise<string | null> {
@@ -89,41 +90,58 @@ export const validateParent: Validate = async (value, { id, data, req }) => {
 const MAX_CASCADE_DEPTH = 10;
 
 /**
- * After a page is published at a new address, its sub-pages move with it
- * (and theirs, through this same hook). A draft save moves nothing: the live
- * addresses change when the change goes live.
+ * When a page is published, its sub-pages sit under its address — and theirs
+ * under theirs (review fix 2026-11-21).
+ *
+ * It doesn't compare with the version before: pages autosave, so by the time
+ * an editor presses Publish the newest version already has the new address.
+ * Each sub-page is checked against where it should be instead.
+ *
+ * A sub-page with unpublished changes keeps them unpublished: its live page
+ * moves alone (the address and nothing else), and its draft follows as a
+ * draft. Saving it as usual would have published the draft — or taken the
+ * live page offline.
+ *
+ * A saved draft moves nothing: the live addresses change when the change
+ * goes live.
  */
-
-export const cascadeAddress: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
+export const cascadeAddress: CollectionAfterChangeHook = async ({ doc, req, context }) => {
+  // The cascade saves sub-pages itself and walks the whole tree; their own saves don't start another.
+  if ((context as { cascadingAddress?: unknown } | undefined)?.cascadingAddress) return doc;
+  const status = (doc as { _status?: unknown })._status;
+  const slug = (doc as { slug?: unknown }).slug;
+  if ((status !== undefined && status !== "published") || typeof slug !== "string") return doc;
   const depth = Number((context as { cascadeDepth?: unknown } | undefined)?.cascadeDepth ?? 0);
-  if (depth >= MAX_CASCADE_DEPTH) return doc;
-  const published = (doc as { _status?: unknown })._status === undefined || (doc as { _status?: unknown })._status === "published";
-  const before = (previousDoc as { slug?: unknown } | undefined)?.slug;
-  const now = (doc as { slug?: unknown }).slug;
-  if (!published || typeof now !== "string" || typeof before !== "string" || before === now) return doc;
+  await moveSubPages(req.payload as unknown as PayloadLike, String((doc as { id: unknown }).id), slug, req, context ?? {}, depth);
+  return doc;
+};
 
-  const payload = req.payload as unknown as PayloadLike;
+async function moveSubPages(payload: PayloadLike, parentId: string, parentSlug: string, req: unknown, context: object, depth: number): Promise<void> {
+  if (depth >= MAX_CASCADE_DEPTH) return;
   const children = (await payload.find({
     collection: "pages",
-    where: { parent: { equals: (doc as { id: unknown }).id } },
+    where: { parent: { equals: parentId } },
     depth: 0,
     limit: 200,
     pagination: false,
     overrideAccess: true,
     req,
-  })) as { docs: Array<{ id: unknown; slug?: unknown }> };
+  })) as { docs: Array<{ id: unknown; slug?: unknown; _status?: unknown }> };
+  const saving = { ...context, cascadingAddress: true };
 
   for (const child of children.docs) {
     if (typeof child.slug !== "string") continue;
-    await payload.update({
-      collection: "pages",
-      id: child.id,
-      data: { slug: joinAddress(now, leafOf(child.slug)) },
-      depth: 0,
-      overrideAccess: true,
-      req,
-      context: { ...(context ?? {}), cascadingAddress: true, cascadeDepth: depth + 1 },
-    });
+    const address = joinAddress(parentSlug, leafOf(child.slug));
+    if (address === child.slug) continue;
+    const latest = (await payload
+      .findByID({ collection: "pages", id: child.id, draft: true, depth: 0, overrideAccess: true, disableErrors: true, req })
+      .catch(() => null)) as { _status?: unknown } | null;
+    if (latest?._status === "draft") {
+      if (child._status === "published") await payload.db.updateOne({ collection: "pages", id: child.id, data: { slug: address }, req });
+      await payload.update({ collection: "pages", id: child.id, draft: true, data: { slug: address }, depth: 0, overrideAccess: true, req, context: saving });
+    } else {
+      await payload.update({ collection: "pages", id: child.id, data: { slug: address }, depth: 0, overrideAccess: true, req, context: saving });
+    }
+    await moveSubPages(payload, String(child.id), address, req, context, depth + 1);
   }
-  return doc;
-};
+}

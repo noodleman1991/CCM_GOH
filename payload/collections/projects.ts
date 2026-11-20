@@ -65,6 +65,8 @@ export const PROJECT_STAGES = [
 
 export const Projects: CollectionConfig = {
   slug: "projects",
+  // A page that mentions a project carries only its name and address, never its sections or pages (review fix 2026-11-21).
+  defaultPopulate: { name: true, slug: true, _status: true },
   labels: { singular: "Project", plural: "Projects" },
   admin: {
     group: "Projects",

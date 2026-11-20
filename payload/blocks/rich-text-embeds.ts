@@ -203,7 +203,7 @@ export const richTextStoryChart: Block = {
       admin: {
         rows: 5,
         description:
-          "Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below and draws the chart.",
+          "Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below, draws the chart and empties this box.",
       },
     },
     {

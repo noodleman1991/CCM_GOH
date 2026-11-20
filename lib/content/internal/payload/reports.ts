@@ -50,8 +50,10 @@ function versionsOf(output: Row | null, locale: Locale): ReportVersion[] {
     .map(({ v }) => v);
 }
 
+/** The first published project; a draft project's name never shows (review fix 2026-11-21). */
 function projectOf(value: unknown, locale: Locale): { name: string; slug: string } | null {
-  const first = Array.isArray(value) ? value.find(isRow) : isRow(value) ? value : null;
+  const published = (v: unknown): v is Row => isRow(v) && v._status === "published";
+  const first = Array.isArray(value) ? value.find(published) : published(value) ? value : null;
   const name = first ? inLocale(first.name, locale) : null;
   const slug = first ? str(first.slug) : null;
   return name && slug ? { name, slug } : null;
@@ -59,7 +61,7 @@ function projectOf(value: unknown, locale: Locale): { name: string; slug: string
 
 const APPROVED = { moderationStatus: { equals: "approved" } };
 
-async function first(collection: string, where: Row, depth: number, select?: Row): Promise<Row | null> {
+async function first(collection: string, where: Row, depth: number, select?: Row, populate?: Row): Promise<Row | null> {
   const result = await query<{ docs?: Row[] }>({
     type: "find",
     collection,
@@ -69,6 +71,7 @@ async function first(collection: string, where: Row, depth: number, select?: Row
     limit: 1,
     pagination: false,
     ...(select ? { select } : {}),
+    ...(populate ? { populate } : {}),
   } as never);
   return result?.docs?.find(isRow) ?? null;
 }
@@ -100,12 +103,19 @@ export async function reportSpotlight(kind: ReportKind, id: string, locale: Loca
     };
   }
 
-  const doc = await first("readerDocuments", { id: { equals: id } }, 2);
+  // Only what the section shows: no chapters, and the report trimmed (a page's cache entry stays small).
+  const doc = await first(
+    "readerDocuments",
+    { id: { equals: id } },
+    2,
+    { slug: true, title: true, summary: true, cover: true, project: true, researchOutput: true },
+    { researchOutputs: { slug: true, title: true, excerpt: true, coverImage: true, versions: true, projects: true, moderationStatus: true } },
+  );
   const title = doc ? inLocale(doc.title, locale) : null;
   const slug = doc ? str(doc.slug) : null;
   if (!doc || !title || !slug) return null;
   // Its report's page and files only when that report is approved.
-  const output = isRow(doc.researchOutput) && doc.researchOutput.moderationStatus !== undefined && doc.researchOutput.moderationStatus !== "approved" ? null : isRow(doc.researchOutput) ? doc.researchOutput : null;
+  const output = isRow(doc.researchOutput) && doc.researchOutput.moderationStatus === "approved" ? doc.researchOutput : null;
   const outputSlug = output ? str(output.slug) : null;
   return {
     title,

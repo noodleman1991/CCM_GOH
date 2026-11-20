@@ -6,6 +6,7 @@ import { SLUG_MAX_LENGTH } from "@/payload/fields/validation";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { livePreviewAt } from "@/payload/fields/live-preview";
+import { readerHref } from "@/lib/reader/resolve-path";
 
 /**
  * A long document read chapter by chapter (2026-11-20) — /reader/<address>.
@@ -15,13 +16,16 @@ import { livePreviewAt } from "@/payload/fields/live-preview";
  */
 export const ReaderDocuments: CollectionConfig = {
   slug: "readerDocuments",
+  // A page or chapter that mentions a document carries only its title and address, never its chapters (review fix 2026-11-21).
+  defaultPopulate: { title: true, slug: true, _status: true },
   labels: { singular: "Reader document", plural: "Reader documents" },
   admin: {
     group: "Reports & reader",
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status"],
     description: "A long document people read chapter by chapter, with a menu of chapters and footnotes. Add its chapters from the Chapters tab.",
-    livePreview: livePreviewAt((data, locale) => `/${locale}/reader/${String(data.slug ?? "")}`),
+    // readerHref: the Global Agenda's record lives at /reader itself.
+    livePreview: livePreviewAt((data, locale) => `/${locale}${readerHref(String(data.slug ?? ""))}`),
   },
   versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
   access: {

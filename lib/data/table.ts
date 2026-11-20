@@ -1,9 +1,11 @@
 /**
  * The Data table section's data, as editors paste it from a spreadsheet.
  *
- * Pure (no imports): the admin's live preview and the site both use it, so
- * what the editor sees under the paste box is exactly what visitors get.
+ * Pure (its one import, number-text, is pure too): the admin's live preview
+ * and the site both use it, so what the editor sees under the paste box is
+ * exactly what visitors get.
  */
+import { DIGITS, readNumber } from "./number-text";
 
 export interface TableData {
   header: string[];
@@ -37,20 +39,17 @@ function splitCsv(line: string): string[] {
   return cells;
 }
 
-/** Thousands separators out, the true minus sign (U+2212) in, prefix/suffix kept apart. */
-const NUMBER = /^([^\d\-−.]*?)([-−]?\d[\d,]*(?:\.\d+)?|[-−]?\.\d+)([^\d]*)$/;
+/** Prefix ("$"), the number, suffix ("%") kept apart; how the number reads is number-text's job. */
+const NUMBER = new RegExp(String.raw`^([^\d\-−.]*?)(${DIGITS}|[-−]?\.\d+)([^\d]*)$`);
 
-function numberParts(cell: string): { prefix: string; value: number; decimals: number; suffix: string } | null {
+function numberParts(cell: string): { prefix: string; value: number; decimals: number; grouping: boolean; suffix: string } | null {
   const m = cell.trim().match(NUMBER);
   if (!m) return null;
   const [, prefix, digits, suffix] = m;
   // Only symbols around a table number: "$", "€", "%", "pp" — not words like "2020s".
   if (!/^[^\p{L}]{0,2}$/u.test(prefix) || !/^(%|pp|[^\p{L}\d]{0,2})$/u.test(suffix.trim())) return null;
-  const normalized = digits.replace(/−/g, "-").replace(/,/g, "");
-  const value = Number.parseFloat(normalized);
-  if (!Number.isFinite(value)) return null;
-  const decimals = normalized.includes(".") ? normalized.split(".")[1].length : 0;
-  return { prefix, value, decimals, suffix };
+  const read = readNumber(digits);
+  return read ? { prefix, ...read, suffix } : null;
 }
 
 export function parseNumber(cell: string): number | null {
@@ -85,6 +84,7 @@ export function formatCell(cell: string, numeric: boolean, locale: string): stri
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: parts.decimals,
     maximumFractionDigits: parts.decimals,
+    useGrouping: parts.grouping,
   }).format(parts.value);
   return `${parts.prefix}${formatted}${parts.suffix}`;
 }

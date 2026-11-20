@@ -1,5 +1,5 @@
 import "server-only";
-import { query, queryPreviewable } from "@/lib/content/internal/payload-source";
+import { queryPreviewable } from "@/lib/content/internal/payload-source";
 import { imageGroup } from "@/lib/content/internal/image-shape";
 import { collapseLocales } from "@/lib/content/internal/localize";
 import type { Locale } from "@/lib/content/types";
@@ -39,13 +39,18 @@ export async function readerDocument(slug: string, locale: Locale): Promise<Read
     depth: 1,
     limit: 1,
     pagination: false,
+    // Only what the reader shows: no chapters, its report trimmed (review fix 2026-11-21).
+    select: { slug: true, title: true, summary: true, cover: true, project: true, researchOutput: true },
+    populate: { researchOutputs: { slug: true, title: true, moderationStatus: true } },
   });
   const doc = result?.docs?.[0];
   if (!doc) return null;
   const title = text(doc.title, locale);
   if (!title) return null;
-  const project = doc.project && typeof doc.project === "object" ? (doc.project as Row) : null;
-  const output = doc.researchOutput && typeof doc.researchOutput === "object" ? (doc.researchOutput as Row) : null;
+  // A draft project or a report still under review is never named (review fix 2026-11-21).
+  const project = doc.project && typeof doc.project === "object" && (doc.project as Row)._status === "published" ? (doc.project as Row) : null;
+  const output =
+    doc.researchOutput && typeof doc.researchOutput === "object" && (doc.researchOutput as Row).moderationStatus === "approved" ? (doc.researchOutput as Row) : null;
   const projectName = project ? text(project.name, locale) : null;
   const outputTitle = output ? text(output.title, locale) : null;
   return {
@@ -59,9 +64,9 @@ export async function readerDocument(slug: string, locale: Locale): Promise<Read
   };
 }
 
-/** Every published reader document's address. */
+/** Every published reader document's address — and a draft's too while it is previewed. */
 export async function readerDocumentSlugs(): Promise<string[]> {
-  const result = await query<{ docs?: Row[] }>({
+  const result = await queryPreviewable<{ docs?: Row[] }>({
     type: "find",
     collection: "readerDocuments",
     depth: 0,

@@ -15,7 +15,7 @@ import PictureLayout from "@/components/blocks/picture-layout";
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
 describe("Data table on the site", () => {
-  const data = "Region\tShare\tHouseholds\nSSA\t72%\t1204\nLAC\t64%\t980";
+  const data = "Region\tShare\tHouseholds\nSSA\t72%\t1,204\nLAC\t64%\t980";
 
   it("renders a header cell per column and every row", () => {
     const out = html(<DataTable data={data} locale="en" />);
@@ -32,6 +32,13 @@ describe("Data table on the site", () => {
   it("marks the highlighted row", () => {
     const out = html(<DataTable data={data} highlight="row:LAC" locale="en" />);
     expect(out.match(/data-highlight="row"/g)?.length).toBe(1);
+  });
+
+  it("keeps a first column of years as row names: not formatted, not lined up as numbers (review fix 2026-11-21)", () => {
+    const out = html(<DataTable data={"Year\tHouseholds\n2019\t1,204\n2020\t980"} locale="en" />);
+    expect(out).toContain("<bdi>2019</bdi>");
+    expect(out).not.toContain("2,019");
+    expect(out).not.toMatch(/class="[^"]*text-end[^"]*"[^>]*><bdi>2019<\/bdi>/);
   });
 
   it("formats numbers for the reader's language and lines them up at the end", () => {
@@ -53,6 +60,12 @@ describe("Data table on the site", () => {
 });
 
 describe("Key figures on the site", () => {
+  it("gives screen readers the final figure as text, not as a label on a plain span (review fix 2026-11-21)", () => {
+    const out = html(<KeyFigures items={[{ _key: "k1", value: "72%", label: "lost income" }]} locale="en" />);
+    expect(out).toMatch(/<span class="sr-only">72%<\/span>/);
+    expect(out).not.toContain("aria-label=");
+  });
+
   it("shows each final figure in the server markup (no script needed to read it)", () => {
     const out = html(
       <KeyFigures

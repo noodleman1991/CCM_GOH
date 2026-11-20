@@ -60,14 +60,36 @@ describe("parseNumber", () => {
   });
 });
 
+describe("numbers as people type them (review fix 2026-11-21)", () => {
+  it("reads a decimal comma as a decimal, never as thousands", () => {
+    expect(parseNumber("3,5")).toBe(3.5);
+    expect(parseNumber("−12,75")).toBe(-12.75);
+    expect(parseNumber("1,204")).toBe(1204);
+    expect(parseNumber("1,204.5")).toBe(1204.5);
+    expect(parseNumber("1,2,3")).toBeNull();
+  });
+  it("shows a decimal comma as a decimal in the reader's language", () => {
+    expect(formatCell("3,5", true, "fr")).toBe("3,5");
+    expect(formatCell("3,5", true, "en")).toBe("3.5");
+  });
+  it("leaves years and short numbers as typed", () => {
+    expect(formatCell("2019", true, "en")).toBe("2019");
+    expect(formatCell("1204", true, "en")).toBe("1204");
+  });
+  it("groups what the editor grouped, and long numbers", () => {
+    expect(formatCell("1,204", true, "en")).toBe("1,204");
+    expect(formatCell("12045", true, "en")).toBe("12,045");
+  });
+});
+
 describe("formatCell", () => {
   it("formats numbers for the reader's language, keeping % and currency", () => {
-    expect(formatCell("1204", true, "en")).toBe("1,204");
-    expect(formatCell("$1204.5", true, "en")).toBe("$1,204.5");
+    expect(formatCell("1,204", true, "en")).toBe("1,204");
+    expect(formatCell("$1,204.5", true, "en")).toBe("$1,204.5");
     const fr = formatCell("72%", true, "fr");
     expect(fr.startsWith("72")).toBe(true);
     expect(fr.endsWith("%")).toBe(true);
-    expect(formatCell("1204", true, "ar")).toBe(new Intl.NumberFormat("ar").format(1204));
+    expect(formatCell("1,204", true, "ar")).toBe(new Intl.NumberFormat("ar").format(1204));
   });
   it("leaves text and non-numeric columns alone", () => {
     expect(formatCell("1204", false, "en")).toBe("1204");

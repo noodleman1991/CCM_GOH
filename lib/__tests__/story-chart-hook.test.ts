@@ -22,6 +22,29 @@ describe("a chart added in the CMS is drawn when it is saved", () => {
     expect(result.svg).toContain("<svg");
   });
 
+  it("uses a paste once, so the next save keeps the editor's highlight (review fix 2026-11-21)", async () => {
+    const row: Record<string, unknown> = { chartType: "line", pastedData: "Year\tNorth\tSouth\n2022\t1\t2\n2023\t3\t4" };
+    await renderChartFields(row);
+    expect(row.pastedData).toBeNull();
+    // The editor ticks the story series, then saves again.
+    (row.series as Array<Record<string, unknown>>)[1].highlight = true;
+    await renderChartFields(row);
+    expect((row.series as Array<Record<string, unknown>>).map((s) => s.highlight ?? false)).toEqual([false, true]);
+  });
+
+  it("keeps a series' highlight when a new paste names it again", async () => {
+    const row: Record<string, unknown> = {
+      chartType: "line",
+      series: [{ name: "North", values: [1], highlight: true }],
+      pastedData: "Year\tNorth\tSouth\n2022\t5\t6",
+    };
+    await renderChartFields(row);
+    expect(row.series).toEqual([
+      { name: "North", values: [5], highlight: true },
+      { name: "South", values: [6] },
+    ]);
+  });
+
   it("draws from the rows below when nothing is pasted", async () => {
     const result = await renderChartFields({ chartType: "bar", labels: ["A", "B"], series: [{ name: "v", values: [1, 2] }] });
     expect(result.status).toBe("ok");

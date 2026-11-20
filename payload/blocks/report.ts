@@ -18,6 +18,8 @@ export const report: Block = {
       type: "relationship",
       relationTo: ["researchOutputs", "readerDocuments"],
       required: true,
+      // The page reads the report when it renders; the section itself stores only which one (review fix 2026-11-21).
+      maxDepth: 0,
       label: "Report",
       admin: { description: "The report to feature: a research output, or a document in the reader." },
     },

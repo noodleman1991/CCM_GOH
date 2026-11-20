@@ -41,10 +41,12 @@ export default function DataTable({
   const { column, row } = highlightIndex(table, highlight);
   const labels = firstColumnLabels !== false;
 
+  // A first column of row names ("2019", "SSA") is never treated as a number (review fix 2026-11-21).
+  const isNumber = (c: number) => table.numeric[c] && !(c === 0 && labels);
   const cellClass = (c: number, r: number | null) =>
     cn(
       "px-3 py-2.5 align-top",
-      table.numeric[c] ? "text-end tabular-nums whitespace-nowrap" : "text-start",
+      isNumber(c) ? "text-end tabular-nums whitespace-nowrap" : "text-start",
       c === 0 && labels && "sticky start-0 z-[1] bg-background font-semibold text-ccm-midnight",
       c === column && "bg-amber-50 font-semibold text-ccm-midnight",
       r !== null && r === row && "bg-amber-50 font-semibold text-ccm-midnight",
@@ -80,7 +82,7 @@ export default function DataTable({
               <tr key={r} className={cn("border-b border-ccm-midnight/10 last:border-b-0", r === row && "shadow-[inset_3px_0_0_0_theme(colors.amber.500)] rtl:shadow-[inset_-3px_0_0_0_theme(colors.amber.500)]")}>
                 {cells.map((value, c) => {
                   const marked = c === column ? "column" : r === row && c === 0 ? "row" : undefined;
-                  const content = <bdi>{formatCell(value, table.numeric[c], locale)}</bdi>;
+                  const content = <bdi>{formatCell(value, isNumber(c), locale)}</bdi>;
                   return c === 0 && labels ? (
                     <th key={c} scope="row" data-highlight={marked} className={cellClass(c, r)}>
                       {content}

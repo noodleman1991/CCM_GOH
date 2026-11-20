@@ -64,7 +64,9 @@ function Figure({ item, locale }: { item: KeyFigure; locale: string }) {
 
   return (
     <div className="flex flex-col gap-1.5 border-s-[3px] border-ccm-sky ps-4">
-      <span ref={ref} className={cn("font-heading font-bold text-ccm-sea tabular-nums", headingScale("xl"))} aria-label={final}>
+      <span ref={ref} className={cn("font-heading font-bold text-ccm-sea tabular-nums", headingScale("xl"))}>
+        {/* Screen readers get the final figure as text; the counting digits are for the eye only. */}
+        <span className="sr-only">{final}</span>
         <span aria-hidden="true">{shown}</span>
       </span>
       <span className="text-base font-semibold text-ccm-midnight text-pretty">{item.label}</span>
