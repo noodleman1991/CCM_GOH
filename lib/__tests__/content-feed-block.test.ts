@@ -106,6 +106,8 @@ describe("content feed section (site)", () => {
       count: 4,
       layout: "carousel",
       viewAll: { show: true, href: null, label: null },
+      emptyTitle: null,
+      emptyText: null,
     });
   });
 });

@@ -29,7 +29,7 @@ describe("admin menu order", () => {
     const hub = visible.filter((x) => x.admin?.group === "Hub content").map((x) => x.slug);
     expect(hub).toEqual(["newsPosts", "externalSources", "events", "caseStudies", "livedExperiences", "testimonials", "researchOutputs", "agendas"]);
     const site = visible.filter((x) => x.admin?.group === "Site pages").map((x) => x.slug);
-    expect(site).toEqual(["pages", "regionalCommunities"]);
+    expect(site).toEqual(["pages", "regionalCommunities", "specialCommunities"]);
   });
   it("calls testimonials what they are: short quotes", async () => {
     const t = (await config).collections.find((x) => x.slug === "testimonials")!;

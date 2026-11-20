@@ -103,6 +103,11 @@ export default function SectionContainer({
             // descendant selectors (kept narrow — only text colours, not links).
             lightText &&
               "text-background [&_h1]:text-background [&_h2]:text-background [&_h3]:text-background [&_p]:text-background/90 [&_.text-muted-foreground]:text-background/80 [&_.text-ccm-midnight]:text-background",
+            // Buttons too, the way the community header does it: the main one
+            // solid white, the others white outlines. Their own colours are
+            // made for light pages and all but vanish on a dark one.
+            lightText &&
+              "[&_[data-variant=default]]:bg-white [&_[data-variant=default]]:text-ccm-midnight [&_[data-variant=default]:hover]:bg-ccm-sky [&_[data-variant=secondary]]:border-white/50 [&_[data-variant=secondary]]:bg-transparent [&_[data-variant=secondary]]:text-white [&_[data-variant=secondary]:hover]:bg-white/10 [&_[data-variant=outline]]:border-white/50 [&_[data-variant=outline]]:text-white [&_[data-variant=outline]:hover]:bg-white/10 [&_[data-variant=ghost]]:text-white",
             maxWidth,
             className
           )}

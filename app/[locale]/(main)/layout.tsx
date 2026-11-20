@@ -13,6 +13,7 @@ import { getActor, isStaff } from "@/lib/authz";
 import { ReportIssueWidget } from "@/components/issue-report/report-issue-widget";
 import { RefreshOnSave } from "@/components/preview/refresh-on-save";
 import { isSanityContentBackend } from "@/lib/content/backend";
+import { getSpecialCommunities } from "@/lib/content/special-communities";
 
 export default async function MainLayout({
     children,
@@ -31,10 +32,12 @@ export default async function MainLayout({
     // Draft mode is also Payload live preview now; the Sanity live stream and
     // overlays only belong on the Sanity backend.
     const onSanity = isSanityContentBackend();
+    // Communities of shared experience for the menu — whatever the CMS lists as active.
+    const specialCommunities = (await getSpecialCommunities(locale as "en" | "es" | "fr" | "ar")).map(({ slug, name }) => ({ slug, name }));
 
     return (
         <SidebarProvider isRtl={isRtl}>
-            <AppSidebar />
+            <AppSidebar specialCommunities={specialCommunities} />
             {/* overflow-x-clip, NOT -hidden: hidden makes the inset a scroll
                 container, which silently breaks every position:sticky inside
                 (region-page spine, reader menus). clip keeps the horizontal

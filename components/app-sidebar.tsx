@@ -16,6 +16,7 @@ import {
     BookMarked,
     Compass,
     Search,
+    HeartHandshake,
 } from "lucide-react"
 import Logo from "@/components/logo"
 import { Link, usePathname } from "@/i18n/navigation"
@@ -44,12 +45,19 @@ import {
 } from "@/components/ui/sidebar"
 import { CookiePreferencesButton } from "@/components/cookie-consent/cookie-preferences-button"
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+    specialCommunities = [],
+    ...props
+}: React.ComponentProps<typeof Sidebar> & {
+    /** Communities of shared experience, from the CMS (Indigenous communities, Youth…), in menu order. */
+    specialCommunities?: Array<{ slug: string; name: string }>
+}) {
     const { userData } = useClerkUser();
     const locale = useLocale()
     const isRTL = rtlLocales.includes(locale)
     const t = useTranslations('navigation')
     const tCommon = useTranslations('common')
+    const tSpecial = useTranslations('specialCommunity')
     const pathname = usePathname()
     const [openAccordion, setOpenAccordion] = React.useState<string | null>(null)
 
@@ -150,24 +158,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
     ];
 
-    // Projects section commented out as requested
-    // const projects = [
-    //     {
-    //         name: t('specialGroups.youth'),
-    //         url: "/communities/youth",
-    //         icon: GraduationCap,
-    //     },
-    //     {
-    //         name: t('specialGroups.indigenous'),
-    //         url: "/communities/indigenous",
-    //         icon: Users,
-    //     },
-    //     {
-    //         name: t('specialGroups.smallholderFarmers'),
-    //         url: "/communities/smallholder-farmers",
-    //         icon: Leaf,
-    //     },
-    // ];
+    const sharedExperience = React.useMemo(
+        () => specialCommunities.map((c) => ({ title: c.name, url: `/communities/${c.slug}` })),
+        [specialCommunities]
+    );
 
     // Two-group nav. DISCOVER = find content/knowledge; COLLABORATE = find &
     // work with people and communities. Workspaces only appears when the
@@ -185,6 +179,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 items: regionalCommunities.map((s) => ({ ...s, isActive: isLinkActive(s.url) })),
                 onToggle: () => setOpenAccordion(openAccordion === 'regional' ? null : 'regional')
             },
+            ...(sharedExperience.length > 0 ? [{
+                title: tSpecial('sidebar'),
+                url: "#",
+                icon: HeartHandshake,
+                isActive: openAccordion === 'shared',
+                items: sharedExperience.map((s) => ({ ...s, isActive: isLinkActive(s.url) })),
+                onToggle: () => setOpenAccordion(openAccordion === 'shared' ? null : 'shared')
+            }] : []),
             {
                 title: t('researchAction'),
                 url: "#",
@@ -220,7 +222,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         ],
         navSecondary,
         user: userData
-    }), [navSecondary, userData, t, openAccordion, researchActionItems, regionalCommunities, isLinkActive]);
+    }), [navSecondary, userData, t, tSpecial, openAccordion, researchActionItems, regionalCommunities, sharedExperience, isLinkActive]);
 
     return (
         <Sidebar

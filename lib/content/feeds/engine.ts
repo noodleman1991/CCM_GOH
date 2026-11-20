@@ -62,6 +62,8 @@ export function normalizeFeedSettings(raw: unknown): FeedSettings {
     heading: nonEmpty(r.heading),
     intro: nonEmpty(r.intro),
     viewAll: { show: v.show !== false, href: nonEmpty(v.href), label: nonEmpty(v.label) },
+    emptyTitle: nonEmpty(r.emptyTitle),
+    emptyText: nonEmpty(r.emptyText),
   };
 }
 

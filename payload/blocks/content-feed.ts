@@ -165,6 +165,7 @@ export const contentFeed: Block = {
       type: "select",
       defaultValue: "grid",
       options: [
+        { value: "spotlight", label: "Spotlight — the newest with a picture leads, the rest beside it" },
         { value: "grid", label: "Grid" },
         { value: "carousel", label: "Carousel" },
         { value: "list", label: "List" },
@@ -179,6 +180,19 @@ export const contentFeed: Block = {
         { name: "show", label: "Show a View all link", type: "checkbox", defaultValue: true },
         { name: "href", label: "Link (for several kinds)", type: "text" },
         localizedText("label", { label: "Link text (for several kinds)" }),
+      ],
+    },
+    {
+      type: "collapsible",
+      label: "When there's nothing to show",
+      admin: {
+        initCollapsed: true,
+        description: "An events feed with nothing coming up shows a short invitation to suggest an event. Other feeds simply hide.",
+        condition: (_data, sibling: { kinds?: string[] }) => (sibling?.kinds ?? []).length === 1 && sibling?.kinds?.[0] === "events",
+      },
+      fields: [
+        localizedText("emptyTitle", { label: "Invitation heading (optional)", admin: { description: "Empty: “Nothing on the calendar just yet”." } }),
+        localizedTextarea("emptyText", { label: "Invitation text (optional)", admin: { description: "Empty: a standard line asking people to share their event." } }),
       ],
     },
     // No stored value: a live list of what the settings above would show.

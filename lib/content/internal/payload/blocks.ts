@@ -878,7 +878,18 @@ function mapBlock(row: unknown): Row | undefined {
     case "communityCarousel":
       return communityCarouselBlock(row);
     case "communityHeader":
-      return groqObject({ _key: blockKey(row), _type: "community-header", intro: orNull(text(row.intro)), padding: paddingObject(row.padding) });
+      return groqObject({
+        _key: blockKey(row),
+        _type: "community-header",
+        kicker: orNull(text(row.kicker)),
+        title: orNull(text(row.title)),
+        intro: orNull(text(row.intro)),
+        links: linksArray(row.links),
+        image: projectedImage(row.image),
+        accent: orNull(text(row.accent)),
+        showNumbers: row.showNumbers !== false,
+        padding: paddingObject(row.padding),
+      });
     case "communityMembers":
       return groqObject({ _key: blockKey(row), _type: "community-members", padding: paddingObject(row.padding), title: orNull(text(row.title)) });
     default:
@@ -1061,6 +1072,8 @@ export function contentFeedSettings(row: Row): Row {
     count: orNull(num(row.count)),
     layout: orNull(text(row.layout)),
     viewAll: { show: viewAll.show !== false, href: orNull(text(viewAll.href)), label: orNull(text(viewAll.label)) },
+    emptyTitle: orNull(text(row.emptyTitle)),
+    emptyText: orNull(text(row.emptyText)),
   };
 }
 

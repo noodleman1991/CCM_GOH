@@ -20,6 +20,8 @@ export interface CommunityPage {
   id: string;
   slug: string;
   name: string;
+  /** The community's one-line tagline (its card's words) — the header's intro when it sets none. */
+  tagline: string | null;
   sections: unknown[];
   /** User ids of the community's leads — they see "Edit this section" here (editor-experience spec §3.5). */
   leadIds: string[];
@@ -57,6 +59,7 @@ export async function findCommunity(slug: string, locale: Locale): Promise<Commu
     select: {
       slug: true,
       name: true,
+      tagline: true,
       layoutPerLanguage: true,
       sections: true,
       sectionsByLanguage: true,
@@ -85,6 +88,7 @@ export async function findCommunity(slug: string, locale: Locale): Promise<Commu
     id: String(record.id),
     slug: String(record.slug ?? slug),
     name: text(collapseLocales(record.name, locale)) ?? "",
+    tagline: text(collapseLocales(record.tagline, locale)),
     sections,
     leadIds: Array.isArray(record.leadIds) ? record.leadIds.map(String) : [],
     region: text(record.region),

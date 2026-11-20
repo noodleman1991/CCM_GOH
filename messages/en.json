@@ -3317,7 +3317,12 @@
       "researchOutputs": "All research outputs",
       "agendas": "All agendas"
     },
-    "suggestEvent": "Suggest an event"
+    "suggestEvent": "Suggest an event",
+    "emptyEvents": {
+      "title": "Nothing on the calendar just yet",
+      "body": "Running a talk, workshop, screening or gathering on climate and mental health? Share it and we'll add it here for the community.",
+      "all": "Browse all events"
+    }
   },
   "organization": {
     "onTheHub": "On the hub",
@@ -3377,6 +3382,13 @@
     "partners": "Partners",
     "previous": "Previous logos",
     "next": "More logos"
+  },
+  "specialCommunity": {
+    "kicker": "Community of practice",
+    "getInvolved": "Get involved",
+    "statCaseStudies": "Case studies",
+    "menu": "Communities of shared experience",
+    "sidebar": "Special Communities"
   },
   "docEditor": {
     "groupText": "Text",

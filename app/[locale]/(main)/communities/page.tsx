@@ -9,6 +9,8 @@ import {
   REGION_I18N_KEY,
   REGION_TO_RC_SLUG,
 } from "@/lib/maps/region-codes";
+import { getSpecialCommunities } from "@/lib/content/special-communities";
+import type { Locale } from "@/lib/content/types";
 
 export async function generateMetadata({
   params,
@@ -31,6 +33,9 @@ export default async function CommunitiesIndexPage({
     locale,
     namespace: "navigation.regions",
   });
+  const tSpecial = await getTranslations({ locale, namespace: "specialCommunity" });
+  // Communities of shared experience: whatever the CMS lists as active.
+  const special = await getSpecialCommunities(locale as Locale);
 
   return (
     <div className="container py-8 space-y-8">
@@ -65,6 +70,31 @@ export default async function CommunitiesIndexPage({
           </Link>
         ))}
       </div>
+
+      {special.length > 0 && (
+        <section className="space-y-4" aria-labelledby="shared-experience">
+          <h2 id="shared-experience" className="text-2xl font-bold tracking-tight">
+            {tSpecial("menu")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {special.map((c) => (
+              <Link key={c.slug} href={`/communities/${c.slug}`} className="group">
+                <Card className="flex h-full items-start gap-4 overflow-hidden p-5 transition-shadow hover:shadow-md">
+                  <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full bg-ccm-gold" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium leading-snug group-hover:underline">{c.name}</span>
+                    {c.tagline && <span className="mt-1 block text-sm text-muted-foreground text-pretty">{c.tagline}</span>}
+                  </span>
+                  <ChevronRight
+                    className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden
+                  />
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

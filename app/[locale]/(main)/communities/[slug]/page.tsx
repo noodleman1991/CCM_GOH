@@ -14,6 +14,7 @@ import { RegionHero } from "@/components/regions/region-hero";
 import { slugToShortCode } from "@/lib/maps/region-codes";
 import { getActor } from "@/lib/authz";
 import { canEditCommunity } from "@/lib/cms/can-edit-community";
+import { getSpecialCommunity } from "@/lib/content/special-communities";
 
 export async function generateMetadata({
     params,
@@ -29,6 +30,17 @@ export async function generateMetadata({
             description: community.meta_description ?? undefined,
             ...(community.noindex ? { robots: { index: false } } : {}),
         };
+    }
+    // Special communities (Indigenous communities, Youth, Small farmers & fisher peoples).
+    if (!slugToShortCode(slug)) {
+        const special = await getSpecialCommunity(slug, locale as Locale);
+        if (special) {
+            return {
+                title: special.meta_title || special.name || undefined,
+                description: special.meta_description ?? special.tagline ?? undefined,
+                ...(special.noindex ? { robots: { index: false } } : {}),
+            };
+        }
     }
     const pageData = await getRegionalCommunityPage(slug, locale as Locale);
     // RC page documents are per-language, so `title` is already a plain string.
@@ -75,6 +87,31 @@ export default async function RegionalCommunityPage({
                 />
             </div>
         );
+    }
+
+    // Special communities live in their own collection, at the same address
+    // pattern. Only staff edit them (no community leads yet).
+    if (!slugToShortCode(slug)) {
+        const special = await getSpecialCommunity(slug, locale as Locale);
+        if (special && special.sections.length > 0) {
+            const canEdit = canEditCommunity(await getActor(), []);
+            const editLabel = canEdit ? (await getTranslations({ locale, namespace: "blocks" }))("editSection") : undefined;
+            return (
+                <div dir={rtl ? 'rtl' : 'ltr'}>
+                    <CommunitySections
+                        sections={special.sections as ComponentProps<typeof CommunitySections>["sections"]}
+                        communityId={special.id}
+                        communitySlug={special.slug}
+                        adminCollection="specialCommunities"
+                        locale={locale}
+                        userId={userId ?? undefined}
+                        canEdit={canEdit}
+                        editLabel={editLabel}
+                        returnTo={`/${locale}/communities/${slug}`}
+                    />
+                </div>
+            );
+        }
     }
 
     const pageData = await getRegionalCommunityPage(slug, locale as Locale);

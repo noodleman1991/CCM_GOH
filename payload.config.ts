@@ -12,6 +12,7 @@ import { ExpertiseAreas } from "./payload/collections/expertise-areas";
 import { Authors } from "./payload/collections/authors";
 import { Organizations } from "./payload/collections/organizations";
 import { RegionalCommunities } from "./payload/collections/regional-communities";
+import { SpecialCommunities } from "./payload/collections/special-communities";
 import { CaseStudies } from "./payload/collections/case-studies";
 import { LivedExperiences } from "./payload/collections/lived-experiences";
 import { ResearchOutputs } from "./payload/collections/research-outputs";
@@ -137,6 +138,7 @@ export default buildConfig({
     // Site pages
     Pages,
     RegionalCommunities,
+    SpecialCommunities,
     RegionalCommunityPages,
     // Projects: each project's page, then the pages inside projects (2026-11-20)
     Projects,

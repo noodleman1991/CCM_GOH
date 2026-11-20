@@ -14,7 +14,7 @@ export type FeedFill = (typeof FEED_FILLS)[number];
 export const FEED_SORTS = ["newest", "featuredFirst", "upcomingSoonest", "myOrder"] as const;
 export type FeedSort = (typeof FEED_SORTS)[number];
 
-export const FEED_LAYOUTS = ["grid", "carousel", "list"] as const;
+export const FEED_LAYOUTS = ["grid", "carousel", "list", "spotlight"] as const;
 export type FeedLayout = (typeof FEED_LAYOUTS)[number];
 
 export interface FeedPick {
@@ -46,6 +46,9 @@ export interface FeedSettings {
   heading: string | null;
   intro: string | null;
   viewAll: { show: boolean; href: string | null; label: string | null };
+  /** Events-only feeds with nothing coming up: the invitation's own words (else the standard ones). */
+  emptyTitle: string | null;
+  emptyText: string | null;
 }
 
 export interface FeedContext {

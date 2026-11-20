@@ -49,9 +49,16 @@ export default function Timeline1({
         }}
       />
       <div>
-        <h3 className="flex justify-between items-center font-semibold mb-4">
-          <span>{title}</span>
-          <span>{tagLine}</span>
+        {/* The tag line (a date, or a label like "What we heard") sits above
+            the title as a small kicker; side by side, at heading size, it read
+            as a second competing title. */}
+        {tagLine && (
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-ccm-water">
+            <bdi>{tagLine}</bdi>
+          </p>
+        )}
+        <h3 className="mb-3 font-heading text-xl font-semibold text-balance text-ccm-midnight @content-md/page:text-2xl">
+          <bdi>{title}</bdi>
         </h3>
         {body && <PortableTextRenderer value={body} locale={locale} />}
       </div>

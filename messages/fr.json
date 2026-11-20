@@ -3317,7 +3317,12 @@
       "researchOutputs": "Toutes les productions de recherche",
       "agendas": "Tous les agendas"
     },
-    "suggestEvent": "Proposer un événement"
+    "suggestEvent": "Proposer un événement",
+    "emptyEvents": {
+      "title": "Rien au calendrier pour le moment",
+      "body": "Vous organisez une conférence, un atelier, une projection ou une rencontre sur le climat et la santé mentale ? Partagez-le et nous l'ajouterons ici pour la communauté.",
+      "all": "Voir tous les événements"
+    }
   },
   "organization": {
     "onTheHub": "Sur le hub",
@@ -3377,6 +3382,13 @@
     "partners": "Partenaires",
     "previous": "Logos précédents",
     "next": "Plus de logos"
+  },
+  "specialCommunity": {
+    "kicker": "Communauté de pratique",
+    "getInvolved": "S'impliquer",
+    "statCaseStudies": "Études de cas",
+    "menu": "Communautés d'expérience partagée",
+    "sidebar": "Communautés spécifiques"
   },
   "docEditor": {
     "groupText": "Texte",
