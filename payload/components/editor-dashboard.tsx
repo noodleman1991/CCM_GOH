@@ -4,11 +4,13 @@ import config from "@payload-config";
 import { MODERATED_COLLECTIONS, MODERATION_WORKFLOWS } from "@/payload/moderation/workflows";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
+import { CREATE_CARDS, UNPUBLISHED_KINDS, newestUnpublished, unpublishedRows, type UnpublishedKind, type UnpublishedRow } from "./unpublished";
 
 /**
  * The first thing an editor sees in /admin (editor-experience spec §3.6):
- * shortcuts to what they edit most, what is waiting for a decision, and the
- * latest changes. Payload's own collection grid follows below.
+ * what they can create, what isn't published yet (2026-11-20), shortcuts to
+ * what they edit most, what is waiting for a decision, and the latest
+ * changes. Payload's own collection grid follows below.
  *
  * Styles: the hub's card / shortcut / button classes in app/(payload)/custom.scss.
  *
@@ -23,6 +25,8 @@ const LABELS: Record<string, string> = {
   researchOutputs: "Research outputs",
 };
 
+const heading: React.CSSProperties = { margin: "0 0 0.75rem", font: "700 1.15rem/1.2 var(--ccm-font-heading)", color: "var(--ccm-midnight)" };
+const hint: React.CSSProperties = { display: "block", marginTop: "0.3rem", font: "400 0.85rem/1.35 var(--ccm-font-body)", opacity: 0.75 };
 const list: React.CSSProperties = { display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", margin: "0.75rem 0 0", padding: 0, listStyle: "none" };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -50,6 +54,39 @@ async function recentChanges(payload: Awaited<ReturnType<typeof getPayload>>): P
     ...(homepage?.updatedAt ? [{ kind: "Homepage", label: "Homepage", href: "/admin/globals/homepage", updatedAt: str(homepage.updatedAt) }] : []),
   ];
   return latestChanges(changes.filter((c) => c.updatedAt), 8);
+}
+
+/**
+ * Pages, projects, project pages and reader documents whose newest version is
+ * a draft — the "review before it goes live" list. `draft: true` reads each
+ * one's newest version; the second read says which already have a live one.
+ */
+async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>): Promise<{ rows: UnpublishedRow[]; total: number }> {
+  const lists = await Promise.all(
+    (Object.keys(UNPUBLISHED_KINDS) as UnpublishedKind[]).map(async (kind) => {
+      const [drafts, live] = await Promise.all([
+        payload
+          .find({
+            collection: kind,
+            where: { _status: { equals: "draft" } },
+            select: { [UNPUBLISHED_KINDS[kind].name]: true, _status: true, updatedAt: true } as never,
+            sort: "-updatedAt",
+            limit: 25,
+            draft: true,
+            locale: "en",
+            depth: 0,
+            overrideAccess: true,
+          })
+          .catch(() => ({ docs: [] })),
+        payload
+          .find({ collection: kind, where: { _status: { equals: "published" } }, select: { _status: true } as never, pagination: false, depth: 0, overrideAccess: true })
+          .catch(() => ({ docs: [] })),
+      ]);
+      return unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id))));
+    }),
+  );
+  const all = lists.flat();
+  return { rows: newestUnpublished(all, 8), total: all.length };
 }
 
 /**
@@ -133,7 +170,7 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
   if (user?.role === "community_editor") return user.clerkId ? <LeadHome clerkId={user.clerkId} /> : null;
 
   const payload = await getPayload({ config });
-  const [rows, changes, untagged] = await Promise.all([
+  const [rows, changes, untagged, unpublished] = await Promise.all([
     Promise.all(
       MODERATED_COLLECTIONS.map(async (collection) => {
         const [pending, revision] = await Promise.all(
@@ -149,6 +186,7 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
     ),
     recentChanges(payload),
     needsTags(payload),
+    notPublishedYet(payload),
   ]);
   const waiting = rows.reduce((n, r) => n + r.pending, 0);
 
@@ -161,6 +199,48 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
 
   return (
     <div>
+      <h2 style={heading}>Create</h2>
+      <div className="ccm-shortcuts">
+        {CREATE_CARDS.map((c) => (
+          <Link key={c.href} href={c.href} className="ccm-shortcut">
+            <span>
+              <span style={{ display: "block" }}>{c.label}</span>
+              <span style={hint}>{c.description}</span>
+            </span>
+            <span aria-hidden="true">+</span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="ccm-card">
+        <h2>{unpublished.total === 0 ? "Everything is published" : "Not published yet"}</h2>
+        <p style={{ margin: "0.5rem 0 0", opacity: 0.8, fontSize: "0.9rem" }}>
+          {unpublished.total === 0
+            ? "Pages, projects and reader documents: visitors see the newest version of each."
+            : "Drafts of pages, projects and reader documents. Visitors don't see them until someone opens one and presses Publish."}
+        </p>
+        {unpublished.rows.length > 0 && (
+          <ul style={{ margin: "0.75rem 0 0", padding: 0, listStyle: "none", display: "grid", gap: "0.4rem" }}>
+            {unpublished.rows.map((r) => (
+              <li key={r.href}>
+                <span style={{ opacity: 0.7 }}>{r.kind} · </span>
+                <Link href={r.href}>{r.label}</Link>
+                <span style={{ opacity: 0.7 }}>
+                  {" "}
+                  — {r.neverPublished ? "not live yet" : "changes not live yet"}
+                  {r.updatedAt ? `, saved ${ago(r.updatedAt)}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {unpublished.total > unpublished.rows.length && (
+          <p style={{ margin: "0.6rem 0 0", opacity: 0.7, fontSize: "0.9rem" }}>
+            The {unpublished.rows.length} most recent of {unpublished.total}.
+          </p>
+        )}
+      </div>
+
       <div className="ccm-shortcuts">
         {shortcuts.map((s) => (
           <Link key={s.href} href={s.href} className="ccm-shortcut">
