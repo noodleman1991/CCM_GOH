@@ -24,7 +24,7 @@ vi.mock("@clerk/nextjs/server", () => ({ auth: async () => ({ userId: null }) })
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/lib/content/images", () => ({ imageUrl: () => "https://img.test/x.png" }));
 vi.mock("@/components/blocks/community/region-members-block", () => ({
-  RegionMembersBlock: ({ slug }: { slug: string }) => <div data-testid="members">{slug}</div>,
+  RegionMembersBlock: ({ slug, title }: { slug: string; title?: string | null }) => <div data-testid="members">{title ? `${slug}|${title}` : slug}</div>,
 }));
 
 import CommunityHeader from "@/components/blocks/community-header";
@@ -89,5 +89,10 @@ describe("community sections", () => {
   it("members shows the community's members", async () => {
     render(<>{await CommunityMembers({ communitySlug: "oceania", locale: "en" })}</>);
     expect(screen.getByTestId("members").textContent).toBe("oceania");
+  });
+
+  it("members carries the section's own heading from the CMS", async () => {
+    render(<>{await CommunityMembers({ communitySlug: "oceania", locale: "en", title: "The people behind this community" })}</>);
+    expect(screen.getByTestId("members").textContent).toBe("oceania|The people behind this community");
   });
 });

@@ -16,9 +16,12 @@ import { initials } from "@/lib/community/contributions";
 export async function RegionMembersBlock({
   slug,
   locale,
+  title = null,
 }: {
   slug: string;
   locale: string;
+  /** The section's own heading from the CMS; empty → the standard "Community members". */
+  title?: string | null;
 }) {
   const members = await getRegionMembers(slug);
   if (members.length === 0) return null;
@@ -30,7 +33,7 @@ export async function RegionMembersBlock({
       <div className="mx-auto max-w-6xl px-4 @content-sm/page:px-6 @content-lg/page:px-8">
         <div className="mb-6 @content-md/page:mb-8 text-center">
           <h2 className={cn("font-bold font-heading text-ccm-midnight text-balance", heading("md"))}>
-            {t("communityMembers")}
+            {title?.trim() || t("communityMembers")}
           </h2>
         </div>
         <ul className="grid grid-cols-2 gap-6 @content-sm/page:grid-cols-3 @content-xl/page:grid-cols-4">
