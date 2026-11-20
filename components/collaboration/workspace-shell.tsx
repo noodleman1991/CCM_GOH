@@ -114,6 +114,7 @@ export function WorkspaceShell({
   myRole,
   isStaff,
   isSignedIn,
+  viewerId = null,
   r2Configured,
   planStages,
   docs,
@@ -125,6 +126,8 @@ export function WorkspaceShell({
   myRole: CollaborationRole | null;
   isStaff: boolean;
   isSignedIn: boolean;
+  /** The signed-in member's user id (for "Mine" / "Assign to me"). */
+  viewerId?: string | null;
   r2Configured: boolean;
   planStages: PlanStageProp[];
   docs: DocProp[];
@@ -358,8 +361,10 @@ export function WorkspaceShell({
               collaborationId={collaboration.id}
               initialStages={planStages}
               canEdit={canEdit}
-              members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name }))}
-              focusTaskId={focus.task ?? null}
+              members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name, image: m.image }))}
+              viewerId={viewerId}
+              openTaskId={focus.task ?? null}
+              onOpenTask={(taskId) => go("plan", taskId ? { task: taskId } : {}, { replace: !taskId })}
             />
           )}
 

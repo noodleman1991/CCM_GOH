@@ -128,6 +128,7 @@ export default async function CollaborationDetailPage({
       myRole={myRole}
       isStaff={isStaff(actor)}
       isSignedIn={!!userId}
+      viewerId={actor?.id ?? null}
       r2Configured={r2Configured()}
       planStages={planStages}
       docs={docs}

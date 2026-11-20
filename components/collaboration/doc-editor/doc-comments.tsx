@@ -87,6 +87,7 @@ export function CommentComposer({
       <textarea
         ref={ref}
         autoFocus={autoFocus}
+        dir="auto"
         value={body}
         rows={compact ? 1 : 2}
         maxLength={4000}
