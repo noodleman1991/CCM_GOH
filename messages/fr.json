@@ -3511,5 +3511,76 @@
       "cancelled": "Annulé"
     },
     "viewProject": "Voir le projet"
+  },
+  "pdfReview": {
+    "loading": "Ouverture du PDF…",
+    "saveFailed": "Impossible d'enregistrer vos annotations.",
+    "notYours": "Vous ne pouvez modifier que vos propres annotations : ce changement a été annulé.",
+    "tools": {
+      "select": "Sélectionner (Échap)",
+      "highlight": "Surligner le texte",
+      "underline": "Souligner le texte",
+      "strikeout": "Barrer le texte",
+      "pen": "Dessiner",
+      "note": "Ajouter une note",
+      "box": "Dessiner un cadre"
+    },
+    "colorLabel": "Couleur",
+    "colors": {
+      "yellow": "Jaune",
+      "green": "Vert",
+      "blue": "Bleu",
+      "pink": "Rose",
+      "red": "Rouge"
+    },
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "notSaved": "Non enregistré",
+    "viewOnly": "Lecture seule : vous pouvez voir les annotations et les notes.",
+    "prevPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageOf": "{page} / {total}",
+    "zoomOut": "Dézoomer",
+    "zoomIn": "Zoomer",
+    "fitWidth": "Ajuster à la largeur",
+    "notes": "Notes",
+    "closeNotes": "Fermer les notes",
+    "comment": "Commenter",
+    "commentPlaceholder": "Ajouter un commentaire…",
+    "delete": "Supprimer l'annotation",
+    "emptyHint": "Choisissez Surligner et sélectionnez du texte, ou déposez une note n'importe où sur la page. Tout l'espace de travail voit vos annotations et commentaires.",
+    "empty": "Aucune annotation ni note sur ce fichier pour l'instant.",
+    "page": "Page {page}",
+    "you": "Vous",
+    "kinds": {
+      "highlight": "Surlignage",
+      "underline": "Soulignement",
+      "strikeout": "Texte barré",
+      "drawing": "Dessin",
+      "note": "Note",
+      "box": "Cadre",
+      "other": "Annotation"
+    },
+    "openFailed": "Impossible d'ouvrir ce PDF ici.",
+    "openFailedHint": "Il est peut-être endommagé ou protégé par un mot de passe. Vous pouvez toujours le télécharger depuis la liste des fichiers."
+  },
+  "workspaceFiles": {
+    "dropHint": "Glissez des fichiers ici ou",
+    "choose": "Choisir des fichiers",
+    "typesHint": "PDF, documents, tableurs, présentations, images, audio et vidéo, jusqu'à {max} Mo chacun. Les PDF s'ouvrent pour surligner et annoter ensemble.",
+    "uploadsLabel": "Envois",
+    "waiting": "En attente…",
+    "done": "Ajouté",
+    "retry": "Réessayer",
+    "dismiss": "Ignorer",
+    "notAllowed": "Ce type de fichier ne peut pas être partagé ici.",
+    "tooBig": "Ce fichier dépasse {max} Mo.",
+    "tooMany": "{max} fichiers maximum à la fois : les autres n'ont pas été ajoutés.",
+    "added": "{count, plural, one {Fichier ajouté.} other {# fichiers ajoutés.}}",
+    "addedBy": "Ajouté par {name}",
+    "formerMember": "un ancien membre",
+    "notes": "{count, plural, one {# note} other {# notes}}"
   }
 }

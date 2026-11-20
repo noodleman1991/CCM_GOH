@@ -3511,5 +3511,76 @@
       "cancelled": "Cancelled"
     },
     "viewProject": "See the project"
+  },
+  "pdfReview": {
+    "loading": "Opening the PDF…",
+    "saveFailed": "Couldn't save your marks.",
+    "notYours": "You can only change your own marks, so that change was undone.",
+    "tools": {
+      "select": "Select (Esc)",
+      "highlight": "Highlight text",
+      "underline": "Underline text",
+      "strikeout": "Strike through text",
+      "pen": "Draw",
+      "note": "Add a note",
+      "box": "Draw a box"
+    },
+    "colorLabel": "Colour",
+    "colors": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "pink": "Pink",
+      "red": "Red"
+    },
+    "undo": "Undo",
+    "redo": "Redo",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved",
+    "viewOnly": "View only: you can read the marks and notes.",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "{page} / {total}",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fitWidth": "Fit to width",
+    "notes": "Notes",
+    "closeNotes": "Close notes",
+    "comment": "Comment",
+    "commentPlaceholder": "Add a comment…",
+    "delete": "Delete mark",
+    "emptyHint": "Pick Highlight and select some text, or drop a note anywhere on the page. Everyone in the workspace sees your marks and comments.",
+    "empty": "No marks or notes on this file yet.",
+    "page": "Page {page}",
+    "you": "You",
+    "kinds": {
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeout": "Strike-through",
+      "drawing": "Drawing",
+      "note": "Note",
+      "box": "Box",
+      "other": "Mark"
+    },
+    "openFailed": "This PDF couldn't be opened here.",
+    "openFailedHint": "It may be damaged or password-protected. You can still download it from the file list."
+  },
+  "workspaceFiles": {
+    "dropHint": "Drag files here or",
+    "choose": "Choose files",
+    "typesHint": "PDFs, documents, spreadsheets, slides, images, audio and video, up to {max} MB each. PDFs open for shared highlights and notes.",
+    "uploadsLabel": "Uploads",
+    "waiting": "Waiting…",
+    "done": "Added",
+    "retry": "Try again",
+    "dismiss": "Dismiss",
+    "notAllowed": "This kind of file can't be shared here.",
+    "tooBig": "This file is larger than {max} MB.",
+    "tooMany": "Up to {max} files at a time: the rest weren't added.",
+    "added": "{count, plural, one {File added.} other {# files added.}}",
+    "addedBy": "Added by {name}",
+    "formerMember": "a former member",
+    "notes": "{count, plural, one {# note} other {# notes}}"
   }
 }

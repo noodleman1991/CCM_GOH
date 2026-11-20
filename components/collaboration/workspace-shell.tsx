@@ -398,6 +398,8 @@ export function WorkspaceShell({
               <WorkspaceFiles
                 collaborationId={collaboration.id}
                 myRole={myRole}
+                viewerId={viewerId}
+                members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name }))}
                 focusFileId={focus.file ?? null}
                 onOpenPdf={(f) => f.url && setPdf({ fileId: f.id, fileName: f.fileName, url: f.url })}
               />
@@ -428,6 +430,11 @@ export function WorkspaceShell({
           fileName={pdf.fileName}
           url={pdf.url}
           canAnnotate={myRole === "COMMENTER" || myRole === "EDITOR" || myRole === "OWNER"}
+          canModerate={myRole === "EDITOR" || myRole === "OWNER"}
+          viewer={(() => {
+            const me = viewerId ? collaboration.members.find((m) => m.userId === viewerId) : undefined;
+            return me ? { id: me.userId, name: me.name } : null;
+          })()}
           isSignedIn={isSignedIn}
         />
       )}

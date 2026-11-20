@@ -3511,5 +3511,76 @@
       "cancelled": "Cancelado"
     },
     "viewProject": "Ver el proyecto"
+  },
+  "pdfReview": {
+    "loading": "Abriendo el PDF…",
+    "saveFailed": "No se pudieron guardar tus marcas.",
+    "notYours": "Solo puedes cambiar tus propias marcas, así que se deshizo ese cambio.",
+    "tools": {
+      "select": "Seleccionar (Esc)",
+      "highlight": "Resaltar texto",
+      "underline": "Subrayar texto",
+      "strikeout": "Tachar texto",
+      "pen": "Dibujar",
+      "note": "Añadir una nota",
+      "box": "Dibujar un recuadro"
+    },
+    "colorLabel": "Color",
+    "colors": {
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "blue": "Azul",
+      "pink": "Rosa",
+      "red": "Rojo"
+    },
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "notSaved": "Sin guardar",
+    "viewOnly": "Solo lectura: puedes ver las marcas y notas.",
+    "prevPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageOf": "{page} / {total}",
+    "zoomOut": "Alejar",
+    "zoomIn": "Acercar",
+    "fitWidth": "Ajustar al ancho",
+    "notes": "Notas",
+    "closeNotes": "Cerrar notas",
+    "comment": "Comentar",
+    "commentPlaceholder": "Añade un comentario…",
+    "delete": "Eliminar marca",
+    "emptyHint": "Elige Resaltar y selecciona texto, o deja una nota en cualquier lugar de la página. Todo el espacio de trabajo ve tus marcas y comentarios.",
+    "empty": "Este archivo aún no tiene marcas ni notas.",
+    "page": "Página {page}",
+    "you": "Tú",
+    "kinds": {
+      "highlight": "Resaltado",
+      "underline": "Subrayado",
+      "strikeout": "Tachado",
+      "drawing": "Dibujo",
+      "note": "Nota",
+      "box": "Recuadro",
+      "other": "Marca"
+    },
+    "openFailed": "No se pudo abrir este PDF aquí.",
+    "openFailedHint": "Puede estar dañado o protegido con contraseña. Aún puedes descargarlo desde la lista de archivos."
+  },
+  "workspaceFiles": {
+    "dropHint": "Arrastra archivos aquí o",
+    "choose": "Elegir archivos",
+    "typesHint": "PDF, documentos, hojas de cálculo, presentaciones, imágenes, audio y vídeo, hasta {max} MB cada uno. Los PDF se abren para resaltar y anotar en conjunto.",
+    "uploadsLabel": "Subidas",
+    "waiting": "En espera…",
+    "done": "Añadido",
+    "retry": "Reintentar",
+    "dismiss": "Descartar",
+    "notAllowed": "Este tipo de archivo no se puede compartir aquí.",
+    "tooBig": "Este archivo supera los {max} MB.",
+    "tooMany": "Hasta {max} archivos a la vez: el resto no se añadió.",
+    "added": "{count, plural, one {Archivo añadido.} other {# archivos añadidos.}}",
+    "addedBy": "Añadido por {name}",
+    "formerMember": "un antiguo miembro",
+    "notes": "{count, plural, one {# nota} other {# notas}}"
   }
 }

@@ -165,7 +165,8 @@ export const config = {
          */
         // xml/txt cover sitemap.xml + robots.txt — without them the locale
         // redirect sent crawlers to /en/sitemap.xml, which 404s (B7 fix).
-        '/((?!studio(?:/|$)|guide-to-editors(?:/|$)|_next|_vercel|[^?]*\\.(?:html?|css|js(?!on)|jpg|jpeg|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|xml|txt)).*)',
+        // wasm: the PDF engine (/vendor/pdfium.wasm) must not be locale-redirected.
+        '/((?!studio(?:/|$)|guide-to-editors(?:/|$)|_next|_vercel|[^?]*\\.(?:html?|css|js(?!on)|jpg|jpeg|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|xml|txt|wasm)).*)',
         '/(api|trpc)(.*)',
         // Old upload URLs carry an image extension the pattern above excludes;
         // they are matched explicitly so the 308 to the public host can run.

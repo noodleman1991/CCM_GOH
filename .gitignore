@@ -93,3 +93,6 @@ migration-log-*.json
 
 # Parity harness dist dirs (scripts/parity/render-diff.ts)
 /.next-parity-*/
+
+# Copied from node_modules on install (scripts/vendor/copy-pdfium.mjs)
+/public/vendor/
