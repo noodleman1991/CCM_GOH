@@ -1,10 +1,10 @@
 /** The hub output types a workspace can produce/link (Sanity documents).
  *  `label` is a developer-facing name; the UI renders `typedCards.type.<type>` (Slice 14). */
 export const OUTPUT_TYPES = [
-  { type: "caseStudy", label: "Case study", route: "/research-and-action/case-studies" },
-  { type: "livedExperience", label: "Lived experience", route: "/lived-experiences" },
-  { type: "researchOutput", label: "Research output", route: "/research-and-action/research-outputs" },
-  { type: "event", label: "Event", route: "/events" },
+  { type: "caseStudy", label: "Case study", route: "/research-and-action/case-studies", submitRoute: "/research-and-action/case-studies/submit" },
+  { type: "livedExperience", label: "Lived experience", route: "/lived-experiences", submitRoute: "/lived-experiences/submit" },
+  { type: "researchOutput", label: "Research output", route: "/research-and-action/research-outputs", submitRoute: "/research-and-action/research-outputs/submit" },
+  { type: "event", label: "Event", route: "/events", submitRoute: "/events/suggest" },
 ] as const;
 
 const TYPE_SET = new Set(OUTPUT_TYPES.map((o) => o.type));
@@ -15,6 +15,28 @@ export function isOutputType(v: string): boolean {
 export function outputDetailHref(type: string, slug: string): string {
   const def = OUTPUT_TYPES.find((o) => o.type === type);
   return def ? `${def.route}/${slug}` : "#";
+}
+
+/** Start a new output of this type from a workspace (the real submit flow;
+ *  ?workspace= links the result back here). */
+export function outputCreateHref(type: string, collaborationId: string): string | null {
+  const def = OUTPUT_TYPES.find((o) => o.type === type);
+  return def ? `${def.submitRoute}?workspace=${encodeURIComponent(collaborationId)}` : null;
+}
+
+/** Reopen a not-yet-published output in its submit form. */
+export function outputEditHref(type: string, sanityId: string, collaborationId: string): string | null {
+  const def = OUTPUT_TYPES.find((o) => o.type === type);
+  return def
+    ? `${def.submitRoute}?edit=${encodeURIComponent(sanityId)}&workspace=${encodeURIComponent(collaborationId)}`
+    : null;
+}
+
+/** "Untitled" is the placeholder every output starts with (and what an
+ *  empty title falls back to) — the UI words it per type instead. */
+export function isUntitledOutput(title: string | null | undefined): boolean {
+  const v = (title ?? "").trim();
+  return v === "" || v.toLowerCase() === "untitled";
 }
 
 const STATUSES = new Set(["draft", "pending", "revision", "approved"]);

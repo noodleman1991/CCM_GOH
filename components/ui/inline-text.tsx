@@ -20,6 +20,8 @@ export function InlineText({
   className,
   inputClassName,
   maxLength,
+  startEditing = false,
+  onCancel,
 }: {
   value: string;
   onCommit: (next: string) => void | Promise<void>;
@@ -31,8 +33,12 @@ export function InlineText({
   inputClassName?: string;
   /** The cap from lib/validation/limits.ts; enforced by the browser here and by the action on commit. */
   maxLength?: number;
+  /** Open straight into edit mode (e.g. a "Rename" button swapped this in). */
+  startEditing?: boolean;
+  /** Called when editing ends without a change (Esc, or blur with no edit). */
+  onCancel?: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [draft, setDraft] = useState(value);
   const ref = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
@@ -53,11 +59,15 @@ export function InlineText({
     setEditing(false);
     const next = draft.trim();
     if (next !== value.trim()) onCommit(next);
-    else setDraft(value);
+    else {
+      setDraft(value);
+      onCancel?.();
+    }
   };
   const cancel = () => {
     setDraft(value);
     setEditing(false);
+    onCancel?.();
   };
 
   const Tag = as;

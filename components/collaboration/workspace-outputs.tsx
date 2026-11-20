@@ -3,20 +3,21 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Link, useRouter } from "@/i18n/navigation";
+import { BookOpen, CalendarDays, FlaskConical, HeartHandshake, Plus, type LucideIcon } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
-import { OUTPUT_TYPES, outputDetailHref } from "@/lib/collaboration/outputs";
-import { addOutput, removeOutput } from "@/lib/actions/workspace-outputs";
+import { OUTPUT_TYPES, outputCreateHref } from "@/lib/collaboration/outputs";
+import { removeOutput } from "@/lib/actions/workspace-outputs";
+import { OutputCard, type WorkspaceOutput } from "./output-card";
+import { ConfirmDialog } from "./confirm-dialog";
 
-type Output = { id: string; sanityId: string; sanityType: string; title: string; status: string; slug: string | null };
-
-const STATUS_BADGE: Record<string, { key: string; cls: string }> = {
-  draft: { key: "statusDraft", cls: "bg-muted text-muted-foreground" },
-  pending: { key: "statusPending", cls: "bg-[#fde9c8] text-[#92610a]" },
-  revision: { key: "statusRevision", cls: "bg-[#fde9c8] text-[#92610a]" },
-  approved: { key: "statusApproved", cls: "bg-[#d7f0dc] text-[#1d7a36]" },
+const TYPE_ICON: Record<string, LucideIcon> = {
+  caseStudy: BookOpen,
+  livedExperience: HeartHandshake,
+  researchOutput: FlaskConical,
+  event: CalendarDays,
 };
 
 export default function WorkspaceOutputs({
@@ -24,141 +25,112 @@ export default function WorkspaceOutputs({
   collaborationId,
   canEdit,
 }: {
-  outputs: Output[];
+  outputs: WorkspaceOutput[];
   collaborationId: string;
   canEdit: boolean;
 }) {
   const t = useTranslations("outputs");
   const tType = useTranslations("typedCards");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [adding, setAdding] = useState(false);
-  // Two-click removal (matches the members/threads pattern — no blocking
-  // confirm dialog) + optimistic hide instead of a full page reload.
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const [adding, setAdding] = useState(outputs.length === 0);
+  const [removing, setRemoving] = useState<WorkspaceOutput | null>(null);
   const [gone, setGone] = useState<Set<string>>(new Set());
 
-  // Case studies and lived experiences have real submit flows — creating
-  // there (with ?workspace=) produces actual content that links back here.
-  const SUBMIT_ROUTES: Record<string, string> = {
-    caseStudy: "/research-and-action/case-studies/submit",
-    livedExperience: "/lived-experiences/submit",
-    event: "/events/suggest",
-    researchOutput: "/research-and-action/research-outputs/submit",
-  };
-
-  const create = (sanityType: string) => {
-    const submitRoute = SUBMIT_ROUTES[sanityType];
-    if (submitRoute) {
-      router.push(`${submitRoute}?workspace=${collaborationId}`);
-      return;
-    }
-    start(async () => {
-      const res = await addOutput({ collaborationId, sanityType, mode: "create", title: tCommon("untitled") });
-      if (res.ok) {
-        setAdding(false);
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  };
-  const remove = (outputId: string) => {
-    if (confirmRemove !== outputId) {
-      setConfirmRemove(outputId);
-      return;
-    }
-    setConfirmRemove(null);
-    start(async () => {
-      const res = await removeOutput({ collaborationId, outputId });
-      if (res.ok) {
-        setGone((g) => new Set(g).add(outputId));
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  };
+  const visible = outputs.filter((o) => !gone.has(o.id));
 
   return (
     <div className="space-y-5">
       <SectionHeader title={t("title")} subtitle={t("subtitle")} />
 
-      {outputs.length === 0 && !adding && (
+      {visible.length === 0 && !canEdit && (
         <Card className="p-6 text-sm text-muted-foreground">{t("empty")}</Card>
       )}
 
-      {outputs.length > 0 && (
+      {visible.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {outputs.filter((o) => !gone.has(o.id)).map((o) => {
-            const def = OUTPUT_TYPES.find((d) => d.type === o.sanityType);
-            const badge = STATUS_BADGE[o.status] ?? STATUS_BADGE.draft;
-            const published = o.status === "approved" && !!o.slug;
-            return (
-              <Card key={o.id} className="space-y-2 p-4">
-                <span className="inline-block rounded-full bg-ccm-sky/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ccm-sea">
-                  {def ? tType(`type.${def.type}`) : o.sanityType}
-                </span>
-                {published ? (
-                  <Link
-                    href={outputDetailHref(o.sanityType, o.slug!)}
-                    className="block font-medium text-ccm-midnight underline-offset-2 hover:underline"
+          {visible.map((o) => (
+            <OutputCard
+              key={o.id}
+              output={o}
+              collaborationId={collaborationId}
+              canEdit={canEdit}
+              footer={
+                canEdit ? (
+                  <button
+                    onClick={() => setRemoving(o)}
+                    disabled={pending}
+                    className="text-xs text-muted-foreground hover:text-destructive"
                   >
-                    <bdi>{o.title}</bdi>
-                  </Link>
-                ) : (
-                  <p className="font-medium text-ccm-midnight">
-                    <bdi>{o.title}</bdi>
-                  </p>
-                )}
-                <div className="flex items-center justify-between">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}>{t(badge.key)}</span>
-                  {canEdit && (
-                    <button
-                      onClick={() => remove(o.id)}
-                      onBlur={() => setConfirmRemove((c) => (c === o.id ? null : c))}
-                      disabled={pending}
-                      className={
-                        confirmRemove === o.id
-                          ? "text-xs font-semibold text-destructive"
-                          : "text-xs text-muted-foreground hover:text-destructive"
-                      }
-                    >
-                      {confirmRemove === o.id ? t("removeArmed") : t("remove")}
-                    </button>
-                  )}
-                </div>
-                {!published &&
-                  (canEdit && SUBMIT_ROUTES[o.sanityType] ? (
-                    <Link
-                      href={`${SUBMIT_ROUTES[o.sanityType]}?edit=${o.sanityId}&workspace=${collaborationId}`}
-                      className="text-xs font-bold text-ccm-sea underline-offset-2 hover:underline"
-                    >
-                      {t("continueEditing")}
-                    </Link>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">{t("pendingHint")}</p>
-                  ))}
-              </Card>
-            );
-          })}
+                    {t("remove")}
+                  </button>
+                ) : null
+              }
+            />
+          ))}
         </div>
       )}
 
       {canEdit &&
         (adding ? (
           <Card className="space-y-3 p-4">
-            <p className="text-sm font-medium text-ccm-midnight">{t("pickType")}</p>
-            <div className="flex flex-wrap gap-2">
-              {OUTPUT_TYPES.map((d) => (
-                <Button key={d.type} size="sm" variant="outline" disabled={pending} onClick={() => create(d.type)}>
-                  {tType(`type.${d.type}`)}
-                </Button>
-              ))}
+            <p className="font-medium text-ccm-midnight">{t("pickType")}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {OUTPUT_TYPES.map((d) => {
+                const Icon = TYPE_ICON[d.type] ?? Plus;
+                return (
+                  <button
+                    key={d.type}
+                    onClick={() => {
+                      const href = outputCreateHref(d.type, collaborationId);
+                      if (href) router.push(href);
+                    }}
+                    className="flex items-start gap-3 rounded-lg border p-3 text-start transition-colors hover:border-ccm-sea/50 hover:bg-ccm-sky/5"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ccm-sky/20 text-ccm-sea">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-medium text-ccm-midnight">{tType(`type.${d.type}`)}</span>
+                      <span className="block text-xs text-muted-foreground">{t(`typeHint.${d.type}`)}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            {visible.length > 0 && (
+              <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>
+                {t("cancelAdd")}
+              </Button>
+            )}
           </Card>
         ) : (
-          <Button size="sm" onClick={() => setAdding(true)}>
-            {t("addOutput")}
+          <Button size="sm" onClick={() => setAdding(true)} className="gap-1.5">
+            <Plus className="size-4" aria-hidden /> {t("addOutput")}
           </Button>
         ))}
+
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title={t("removeTitle")}
+        body={t("removeBody")}
+        confirmLabel={t("remove")}
+        onConfirm={async () => {
+          if (!removing) return;
+          const target = removing;
+          await new Promise<void>((resolve) =>
+            start(async () => {
+              const res = await removeOutput({ collaborationId, outputId: target.id });
+              if (res.ok) {
+                setGone((g) => new Set(g).add(target.id));
+                router.refresh();
+              } else toast.error(res.error);
+              resolve();
+            })
+          );
+        }}
+      />
     </div>
   );
 }

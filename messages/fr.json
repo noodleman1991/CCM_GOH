@@ -2539,7 +2539,57 @@
     "errors": {
       "tooLong": "Ce champ doit faire moins de {max} caractères.",
       "empty": "Ce champ ne peut pas être vide."
-    }
+    },
+    "archivedBadge": "Archivé",
+    "membersCount": "{count, plural, one {# membre} other {# membres}}",
+    "workspaceActions": "Actions de l’espace",
+    "makePublicBody": "Tout le monde pourra explorer cet espace en lecture seule : son plan, ses documents, ses fils et ses fichiers. Seuls les membres peuvent modifier.",
+    "makePrivateBody": "Seuls les membres pourront l’ouvrir. Les autres verront le titre et un moyen de demander à rejoindre.",
+    "leaveTitle": "Quitter « {title} » ?",
+    "leaveBody": "Vous perdrez l’accès à ses documents, fils et fichiers. Une personne propriétaire peut vous réinviter.",
+    "archiveTitle": "Archiver « {title} » ?",
+    "archiveBody": "Il quitte la liste des espaces et les profils des membres. Tout son contenu est conservé.",
+    "roleHint": {
+      "OWNER": "Gère les membres et les réglages",
+      "EDITOR": "Peut tout modifier",
+      "COMMENTER": "Peut discuter et annoter",
+      "VIEWER": "Peut lire"
+    },
+    "roleFor": "Rôle de {name}",
+    "removeTitle": "Retirer {name} de cet espace ?",
+    "removeBody": "L’accès est retiré immédiatement. Ce que la personne a écrit et déposé reste.",
+    "planProgress": "Plan · {done}/{total} faites",
+    "startPlan": "Commencer un plan →",
+    "recentActivity": "Activité récente",
+    "activity": {
+      "doc": "« {title} » a été modifié",
+      "taskDone": "Fait : {title}",
+      "thread": "Nouveau fil : {title}",
+      "file": "{title} a été déposé",
+      "member": "{title} a rejoint l’espace",
+      "none": "Rien pour l’instant. L’activité apparaîtra ici au fil du travail de l’équipe.",
+      "outputStatus": {
+        "draft": "« {title} » a été commencé",
+        "pending": "« {title} » est parti en relecture",
+        "revision": "« {title} » doit être modifié",
+        "approved": "« {title} » a été publié"
+      },
+      "untitledKind": {
+        "doc": "Un document sans titre",
+        "output": "Une réalisation sans titre",
+        "taskDone": "Une tâche",
+        "thread": "Un fil",
+        "file": "Un fichier",
+        "member": "Quelqu’un"
+      }
+    },
+    "loading": "Chargement…",
+    "threadGone": "Ce fil a été archivé ou n’existe plus.",
+    "renameThread": "Renommer le fil",
+    "archiveThreadTitle": "Archiver « {title} » ?",
+    "archiveThreadBody": "Il quitte la liste. Ses messages sont conservés.",
+    "deleteFileTitle": "Supprimer {name} ?",
+    "deleteFileBody": "Le fichier et ses notes sont supprimés pour tout le monde. Action irréversible."
   },
   "messages": {
     "title": "Messages",
@@ -2604,7 +2654,15 @@
     "deleteDoc": "Supprimer le document",
     "backToDocs": "Retour aux documents",
     "untitled": "Sans titre",
-    "startWriting": "Commencez à écrire…"
+    "startWriting": "Commencez à écrire…",
+    "deleted": "« {title} » supprimé",
+    "deleteTitle": "Supprimer « {title} » ?",
+    "deleteBody": "Il est supprimé pour tout l’espace. Action irréversible.",
+    "docGone": "Ce document a été supprimé ou n’existe plus.",
+    "edited": "Modifié",
+    "saved": "Enregistré",
+    "saving": "Enregistrement…",
+    "saveFailed": "Échec de l’enregistrement — réessayer"
   },
   "home": {
     "peopleTitle": "Personnes dans votre région",
@@ -2646,7 +2704,19 @@
     "removeConfirm": "Retirer cette production de l’espace ? Le brouillon n’est pas supprimé.",
     "pendingHint": "Le lien apparaîtra ici après publication",
     "continueEditing": "Continuer la rédaction →",
-    "removeArmed": "Confirmer le retrait"
+    "removeArmed": "Confirmer le retrait",
+    "untitledOf": "{type} — pas encore de titre",
+    "giveItATitle": "Lui donner un titre",
+    "readIt": "Lire",
+    "cancelAdd": "Annuler",
+    "removeTitle": "Retirer cette réalisation de l’espace ?",
+    "removeBody": "Seul le lien est retiré. La pièce elle-même, brouillon ou publiée, reste.",
+    "typeHint": {
+      "caseStudy": "Un projet ou une initiative, raconté avec ses résultats",
+      "livedExperience": "Un témoignage à la première personne sur le climat et la santé mentale",
+      "researchOutput": "Un article, rapport, guide ou jeu de données",
+      "event": "Une conférence, un atelier ou une rencontre"
+    }
   },
   "projectPublic": {
     "aboutHeading": "About this project",

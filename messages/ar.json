@@ -2539,7 +2539,57 @@
     "errors": {
       "tooLong": "يجب أن يكون هذا الحقل أقل من {max} حرفًا.",
       "empty": "لا يمكن ترك هذا الحقل فارغًا."
-    }
+    },
+    "archivedBadge": "مؤرشف",
+    "membersCount": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+    "workspaceActions": "إجراءات مساحة العمل",
+    "makePublicBody": "سيتمكن أي شخص من استكشاف مساحة العمل هذه للقراءة فقط: خطتها ومستنداتها ونقاشاتها وملفاتها. الأعضاء وحدهم يمكنهم التعديل.",
+    "makePrivateBody": "لن يتمكن من فتحها إلا الأعضاء. سيرى الآخرون العنوان وطريقة لطلب الانضمام.",
+    "leaveTitle": "مغادرة «{title}»؟",
+    "leaveBody": "ستفقد الوصول إلى مستنداتها ونقاشاتها وملفاتها. يمكن للمالك دعوتك مجددًا.",
+    "archiveTitle": "أرشفة «{title}»؟",
+    "archiveBody": "تختفي من قائمة مساحات العمل ومن ملفات الأعضاء. يُحتفظ بكل محتواها.",
+    "roleHint": {
+      "OWNER": "يدير الأعضاء والإعدادات",
+      "EDITOR": "يمكنه تعديل كل شيء",
+      "COMMENTER": "يمكنه النقاش والتعليق",
+      "VIEWER": "يمكنه القراءة"
+    },
+    "roleFor": "دور {name}",
+    "removeTitle": "إزالة {name} من مساحة العمل؟",
+    "removeBody": "يفقد الوصول فورًا. ما كتبه ورفعه يبقى.",
+    "planProgress": "الخطة · أُنجز {done} من {total}",
+    "startPlan": "ابدأ خطة ←",
+    "recentActivity": "النشاط الأخير",
+    "activity": {
+      "doc": "عُدّل «{title}»",
+      "taskDone": "أُنجز: {title}",
+      "thread": "نقاش جديد: {title}",
+      "file": "رُفع {title}",
+      "member": "انضم {title}",
+      "none": "لا شيء بعد. سيظهر النشاط هنا مع عمل الفريق.",
+      "outputStatus": {
+        "draft": "بدأ العمل على «{title}»",
+        "pending": "أُرسل «{title}» للمراجعة",
+        "revision": "«{title}» يحتاج إلى تعديلات",
+        "approved": "نُشر «{title}»"
+      },
+      "untitledKind": {
+        "doc": "مستند بلا عنوان",
+        "output": "ناتج بلا عنوان",
+        "taskDone": "مهمة",
+        "thread": "نقاش",
+        "file": "ملف",
+        "member": "شخص ما"
+      }
+    },
+    "loading": "جارٍ التحميل…",
+    "threadGone": "أُرشف هذا النقاش أو لم يعد موجودًا.",
+    "renameThread": "إعادة تسمية النقاش",
+    "archiveThreadTitle": "أرشفة «{title}»؟",
+    "archiveThreadBody": "يختفي من القائمة. تُحفظ رسائله.",
+    "deleteFileTitle": "حذف {name}؟",
+    "deleteFileBody": "يُحذف الملف وملاحظاته للجميع. لا يمكن التراجع."
   },
   "messages": {
     "title": "الرسائل",
@@ -2604,7 +2654,15 @@
     "deleteDoc": "حذف المستند",
     "backToDocs": "العودة إلى المستندات",
     "untitled": "بدون عنوان",
-    "startWriting": "ابدأ الكتابة…"
+    "startWriting": "ابدأ الكتابة…",
+    "deleted": "حُذف «{title}»",
+    "deleteTitle": "حذف «{title}»؟",
+    "deleteBody": "يُحذف لجميع أعضاء مساحة العمل. لا يمكن التراجع.",
+    "docGone": "حُذف هذا المستند أو لم يعد موجودًا.",
+    "edited": "عُدّل",
+    "saved": "تم الحفظ",
+    "saving": "جارٍ الحفظ…",
+    "saveFailed": "تعذّر الحفظ — أعد المحاولة"
   },
   "home": {
     "peopleTitle": "أشخاص في منطقتك",
@@ -2646,7 +2704,19 @@
     "removeConfirm": "إزالة هذا المُخرَج من المساحة؟ لن تُحذف المسودة نفسها.",
     "pendingHint": "سيظهر الرابط هنا بعد النشر",
     "continueEditing": "متابعة التحرير ←",
-    "removeArmed": "تأكيد الإزالة"
+    "removeArmed": "تأكيد الإزالة",
+    "untitledOf": "{type} — بلا عنوان بعد",
+    "giveItATitle": "أعطه عنوانًا",
+    "readIt": "اقرأه",
+    "cancelAdd": "إلغاء",
+    "removeTitle": "إزالة هذا الناتج من مساحة العمل؟",
+    "removeBody": "يُزال الرابط فقط. يبقى العمل نفسه، مسودةً كان أو منشورًا.",
+    "typeHint": {
+      "caseStudy": "مشروع أو مبادرة تُروى مع ما حققته",
+      "livedExperience": "شهادة شخصية عن المناخ والصحة النفسية",
+      "researchOutput": "ورقة أو تقرير أو دليل أو مجموعة بيانات",
+      "event": "محاضرة أو ورشة أو لقاء"
+    }
   },
   "projectPublic": {
     "aboutHeading": "About this project",

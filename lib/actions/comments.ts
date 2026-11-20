@@ -150,6 +150,7 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
 
   // 4b. Collaboration targets require membership permission to comment — the
   // workspace's visibility/role rules, not just "the thread exists".
+  let privateWorkspace = false;
   if (
     data.targetType === "collaborationThread" ||
     data.targetType === "collaborationFile" ||
@@ -162,6 +163,11 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
     } catch {
       return { ok: false, error: "You don't have permission to comment here.", code: "TARGET" };
     }
+    const collab = await prisma.collaboration.findUnique({
+      where: { id: collaborationId },
+      select: { visibility: true },
+    });
+    privateWorkspace = collab?.visibility === "MEMBERS";
   }
 
   // 5. one-level nesting
@@ -185,7 +191,10 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
   let status: CommentStatus;
   if (verdict.tier === "block") {
     status = "REMOVED_BY_MOD";
-  } else if (isAnon || verdict.tier === "review") {
+  } else if (isAnon || (verdict.tier === "review" && !privateWorkspace)) {
+    // A members-only workspace is a team's own room: its messages aren't
+    // public, so the "hold for review" tier would only stall a conversation
+    // among signed-in members. Block-tier terms still never show.
     status = "PENDING";
   } else {
     status = "VISIBLE";

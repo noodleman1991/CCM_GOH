@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { redirect } from "@/i18n/navigation";
 import { getCollaborationAccessFor } from "@/lib/collaboration/access-server";
 import { auth } from "@clerk/nextjs/server";
 import { getTranslations, getLocale } from "next-intl/server";
-import { getCollaboration, getMembershipRole, getPlan, getDocs, getOutputs, refreshOutputStatuses, getActivity } from "@/lib/collaboration/service";
+import { getCollaboration, getPlan, getDocs, getOutputs, refreshOutputStatuses, getActivity } from "@/lib/collaboration/service";
 import { getActor, isStaff } from "@/lib/authz";
 import { r2Configured } from "@/lib/r2";
 import { WorkspaceShell } from "@/components/collaboration/workspace-shell";
@@ -47,12 +48,11 @@ export default async function CollaborationDetailPage({
   // exposes only public-safe fields, so this does not leak private content.
   // (Members/staff still fall through to the full workspace shell.)
 
-  const collab = await getCollaboration(id);
+  const [collab, { userId }, actor] = await Promise.all([getCollaboration(id), auth(), getActor()]);
   if (!collab) notFound();
 
-  const { userId } = await auth();
-  const actor = await getActor();
-  const myRole = userId ? await getMembershipRole(id, userId) : null;
+  // Membership comes from the members already loaded with the workspace.
+  const myRole = userId ? (collab.members.find((m) => m.userId === userId)?.role ?? null) : null;
   // Workspaces closed to this viewer (Settings → Collaboration) — but anyone
   // already in this workspace can always open it (spec C7).
   if (!myRole && !(await getCollaborationAccessFor(actor)).workspaces.see) redirect({ href: "/", locale });
@@ -79,7 +79,18 @@ export default async function CollaborationDetailPage({
     );
   }
 
-  const plan = await getPlan(id);
+  // Everything the shell needs, in one parallel round. The output-status
+  // refresh (a live content read + notification fan-out) runs after the
+  // response — the page renders from the cached-read outputs below.
+  const [plan, docsRows, outputs, activity] = await Promise.all([
+    getPlan(id),
+    getDocs(id),
+    getOutputs(id),
+    getActivity(id),
+  ]);
+  after(() => refreshOutputStatuses(id));
+  const attention = await getWorkspaceAttention(id, actor?.id ?? null, outputs);
+
   const planStages =
     plan?.stages.map((s) => ({
       id: s.id,
@@ -87,21 +98,12 @@ export default async function CollaborationDetailPage({
       tasks: s.tasks.map((t) => ({ id: t.id, title: t.title, description: t.description, status: t.status, assigneeId: t.assignee?.id ?? null })),
     })) ?? [];
 
-  const docsRows = await getDocs(id);
   const docs = docsRows.map((d) => ({
     id: d.id,
     title: d.title,
     content: d.content,
     updatedAt: d.updatedAt.toISOString(),
   }));
-
-  // Refresh cached output statuses from Sanity, then load outputs + activity.
-  await refreshOutputStatuses(id);
-  const [outputs, activity, attention] = await Promise.all([
-    getOutputs(id),
-    getActivity(id),
-    getWorkspaceAttention(id, actor?.id ?? null),
-  ]);
 
   return (
     <>

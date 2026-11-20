@@ -61,11 +61,14 @@ export function WorkspacePlan({
   initialStages,
   canEdit,
   members = [],
+  focusTaskId = null,
 }: {
   collaborationId: string;
   initialStages: Stage[];
   canEdit: boolean;
   members?: Member[];
+  /** ?task=… — scroll to and highlight the linked task. */
+  focusTaskId?: string | null;
 }) {
   const t = useTranslations("plan");
   const [stages, setStages] = useState<Stage[]>(initialStages);
@@ -312,6 +315,7 @@ export function WorkspacePlan({
                       <SortableTask
                         key={task.id}
                         task={task}
+                        focused={task.id === focusTaskId}
                         canEdit={canEdit}
                         members={members}
                         onCycle={() => onCycle(stage.id, task)}
@@ -353,6 +357,7 @@ export function WorkspacePlan({
 
 function SortableTask({
   task,
+  focused = false,
   canEdit,
   members,
   onCycle,
@@ -363,6 +368,7 @@ function SortableTask({
   labels,
 }: {
   task: Task;
+  focused?: boolean;
   canEdit: boolean;
   members: Member[];
   onCycle: () => void;
@@ -379,10 +385,18 @@ function SortableTask({
   const Icon = STATUS_ICON[task.status];
   return (
     <li
-      ref={setNodeRef}
+      ref={(el) => {
+        setNodeRef(el);
+        if (el && focused && !el.dataset.scrolled) {
+          el.dataset.scrolled = "1";
+          el.scrollIntoView({ block: "center" });
+        }
+      }}
+      id={`task-${task.id}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         "group flex items-center gap-2 rounded-md bg-background px-2 py-1.5 text-sm",
+        focused && "ring-2 ring-ccm-water/60",
         isDragging && "opacity-60 shadow"
       )}
     >

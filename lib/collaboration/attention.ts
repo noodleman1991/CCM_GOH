@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma, safeQuery } from "@/lib/prisma";
-import { getOutputs } from "@/lib/collaboration/service";
+import type { EnrichedOutput } from "@/lib/collaboration/outputs";
+import { workspaceHref } from "@/lib/collaboration/links";
 
 /**
  * "What needs me?" — the workspace attention model (experience-plan X4).
@@ -16,15 +17,19 @@ export type AttentionItem = {
   detail: string | null;
   /** Where "open" should land, relative to the workspace (tab param). */
   tab: "plan" | "outputs" | "threads" | "overview";
+  /** Full deep link (tab + the task/thread it's about). */
+  href: string;
 };
 
 export async function getWorkspaceAttention(
   collaborationId: string,
-  userId: string | null
+  userId: string | null,
+  /** The page already loaded these — passed in rather than re-read. */
+  outputs: EnrichedOutput[]
 ): Promise<AttentionItem[]> {
   if (!userId) return [];
 
-  const [tasksR, outputs, threadIdsR] = await Promise.all([
+  const [tasksR, threadIdsR] = await Promise.all([
     safeQuery(() =>
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: "DONE" }, stage: { plan: { collaborationId } } },
@@ -33,7 +38,6 @@ export async function getWorkspaceAttention(
         select: { id: true, title: true, status: true },
       })
     ),
-    getOutputs(collaborationId),
     safeQuery(() =>
       prisma.collaborationThread.findMany({
         where: { collaborationId },
@@ -55,7 +59,7 @@ export async function getWorkspaceAttention(
       },
       orderBy: { createdAt: "desc" },
       take: 5,
-      select: { id: true, type: true, snippet: true },
+      select: { id: true, type: true, snippet: true, entityType: true, entityId: true },
     })
   );
 
@@ -63,22 +67,39 @@ export async function getWorkspaceAttention(
 
   for (const output of outputs) {
     if (output.status === "revision") {
-      items.push({ kind: "output", id: output.id, title: output.title, detail: "revision", tab: "outputs" });
+      items.push({
+        kind: "output",
+        id: output.id,
+        title: output.title,
+        detail: "revision",
+        tab: "outputs",
+        href: workspaceHref(collaborationId, "outputs"),
+      });
     }
   }
   if (tasksR.success) {
     for (const task of tasksR.data) {
-      items.push({ kind: "task", id: task.id, title: task.title, detail: task.status, tab: "plan" });
+      items.push({
+        kind: "task",
+        id: task.id,
+        title: task.title,
+        detail: task.status,
+        tab: "plan",
+        href: workspaceHref(collaborationId, "plan", { task: task.id }),
+      });
     }
   }
   if (unreadR.success) {
     for (const n of unreadR.data) {
+      const isThread = n.entityType === "collaborationThread" && n.entityId;
+      const tab = isThread ? "threads" : n.type === "TASK_ASSIGNED" || n.type === "MENTION" ? "plan" : n.type === "OUTPUT_STATUS" ? "outputs" : "overview";
       items.push({
         kind: "notification",
         id: n.id,
         title: n.snippet ?? "",
         detail: n.type,
-        tab: n.type === "THREAD_REPLY" ? "threads" : "overview",
+        tab,
+        href: workspaceHref(collaborationId, tab, isThread ? { thread: n.entityId! } : {}),
       });
     }
   }

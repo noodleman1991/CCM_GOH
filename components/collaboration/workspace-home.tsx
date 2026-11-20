@@ -1,17 +1,26 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookText, CheckCircle2, FileText, MessagesSquare, Package, UserPlus, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useNotificationVerb } from "@/components/notifications/notification-feed";
 import { parseStructuredSnippet } from "@/lib/notifications/structured";
-import { Card } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
-import { OUTPUT_TYPES } from "@/lib/collaboration/outputs";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { Link } from "@/i18n/navigation";
+import { markNotificationRead } from "@/lib/actions/notifications";
+import type { WorkspaceFocus, WorkspaceTab } from "@/lib/collaboration/links";
+import type { ActivityItem } from "@/lib/collaboration/service";
+import { OutputCard, type WorkspaceOutput } from "./output-card";
 
-type Output = { id: string; sanityType: string; title: string; status: string };
 type Stage = { id: string; title: string; tasks: { status: string }[] };
-type Activity = { kind: string; summary: string; at: string };
-type Attention = { kind: "task" | "output" | "notification"; id: string; title: string; detail: string | null; tab: string };
+type Attention = {
+  kind: "task" | "output" | "notification";
+  id: string;
+  title: string;
+  detail: string | null;
+  tab: string;
+  href: string;
+};
 
 const ATTENTION_DOT: Record<Attention["kind"], string> = {
   output: "bg-ccm-amber",
@@ -19,33 +28,49 @@ const ATTENTION_DOT: Record<Attention["kind"], string> = {
   notification: "bg-ccm-sea",
 };
 
-const STATUS_BADGE: Record<string, { key: string; cls: string }> = {
-  draft: { key: "statusDraft", cls: "bg-muted text-muted-foreground" },
-  pending: { key: "statusPending", cls: "bg-[#fde9c8] text-[#92610a]" },
-  revision: { key: "statusRevision", cls: "bg-[#fde9c8] text-[#92610a]" },
-  approved: { key: "statusApproved", cls: "bg-[#d7f0dc] text-[#1d7a36]" },
+const ACTIVITY_ICON: Record<ActivityItem["kind"], LucideIcon> = {
+  doc: BookText,
+  output: Package,
+  taskDone: CheckCircle2,
+  thread: MessagesSquare,
+  file: FileText,
+  member: UserPlus,
 };
 
+/** Split a workspace href back into tab + focus for in-place navigation. */
+function parseHref(href: string): { tab: WorkspaceTab; focus: WorkspaceFocus } {
+  const sp = new URL(href, "http://x").searchParams;
+  const focus: WorkspaceFocus = {};
+  for (const k of ["doc", "thread", "task", "file"] as const) {
+    const v = sp.get(k);
+    if (v) focus[k] = v;
+  }
+  return { tab: (sp.get("tab") as WorkspaceTab) ?? "overview", focus };
+}
+
 export default function WorkspaceHome({
+  collaborationId,
   outputs,
   planStages,
   activity,
   memberCount,
   attention = [],
   canEdit = true,
-  onGoToTab,
+  hrefFor,
+  onNavigate,
 }: {
-  outputs: Output[];
+  collaborationId: string;
+  outputs: WorkspaceOutput[];
   planStages: Stage[];
-  activity: Activity[];
+  activity: ActivityItem[];
   memberCount: number;
   attention?: Attention[];
   /** Read-only viewers (VIEWER role, public visitors) get no add affordance. */
   canEdit?: boolean;
-  onGoToTab: (tab: string) => void;
+  hrefFor: (tab: WorkspaceTab, focus?: WorkspaceFocus) => string;
+  onNavigate: (tab: WorkspaceTab, focus?: WorkspaceFocus) => void;
 }) {
   const t = useTranslations("outputs");
-  const tType = useTranslations("typedCards");
   const tCollab = useTranslations("collaboration");
   const tNotif = useTranslations("notifications");
   const verb = useNotificationVerb();
@@ -56,7 +81,7 @@ export default function WorkspaceHome({
   const attentionDetail = (item: Attention): string | null => {
     if (item.kind === "task") return item.detail ? tCollab(`taskStatus.${item.detail}`) : null;
     if (item.kind === "notification") return item.detail ? verb(item.detail) : null;
-    return item.detail;
+    return item.detail ? t(`status${item.detail[0].toUpperCase()}${item.detail.slice(1)}`) : null;
   };
   const attentionTitle = (item: Attention): string => {
     if (item.kind !== "notification") return item.title;
@@ -68,10 +93,30 @@ export default function WorkspaceHome({
       return item.title;
     }
   };
+  const activityText = (a: ActivityItem): string => {
+    const untitled = !a.title.trim() || a.title.trim().toLowerCase() === "untitled";
+    const title = untitled ? tCollab(`activity.untitledKind.${a.kind}`) : a.title;
+    if (a.kind === "output") return tCollab(`activity.outputStatus.${a.status ?? "draft"}`, { title });
+    return tCollab(`activity.${a.kind}`, { title });
+  };
+
   const allTasks = planStages.flatMap((s) => s.tasks);
   const done = allTasks.filter((x) => x.status === "DONE").length;
   const total = allTasks.length;
   const pct = total ? Math.round((done / total) * 100) : 0;
+
+  const linkProps = (href: string, onBefore?: () => void) => {
+    const { tab, focus } = parseHref(href);
+    return {
+      href: hrefFor(tab, focus),
+      onClick: (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        onBefore?.();
+        onNavigate(tab, focus);
+      },
+    };
+  };
 
   return (
     <div className="space-y-8">
@@ -82,9 +127,11 @@ export default function WorkspaceHome({
           <SectionHeader title={tCollab("attention.title")} subtitle={tCollab("attention.subtitle")} />
           <div className="mt-3 space-y-2">
             {attention.map((a) => (
-              <button
+              <Link
                 key={`${a.kind}-${a.id}`}
-                onClick={() => onGoToTab(a.tab)}
+                {...linkProps(a.href, () => {
+                  if (a.kind === "notification") void markNotificationRead(a.id);
+                })}
                 className="flex w-full items-start gap-2.5 rounded-xl border border-border p-3 text-start text-sm transition-colors hover:border-ccm-sea/40 hover:bg-ccm-sky/5"
               >
                 <span aria-hidden className={`mt-1.5 size-2 flex-none rounded-full ${ATTENTION_DOT[a.kind]}`} />
@@ -97,7 +144,7 @@ export default function WorkspaceHome({
                   )}
                 </span>
                 <span className="flex-none text-xs font-bold text-ccm-sea">{tCollab("attention.open")}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -106,51 +153,52 @@ export default function WorkspaceHome({
       <section>
         <SectionHeader title={t("title")} subtitle={t("subtitle")} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {outputs.map((o) => {
-            const def = OUTPUT_TYPES.find((d) => d.type === o.sanityType);
-            const badge = STATUS_BADGE[o.status] ?? STATUS_BADGE.draft;
-            return (
-              <Card key={o.id} className="space-y-2 p-4">
-                <span className="inline-block rounded-full bg-ccm-sky/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ccm-sea">
-                  {def ? tType(`type.${def.type}`) : o.sanityType}
-                </span>
-                <p className="font-medium text-ccm-midnight">{o.title}</p>
-                <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}>
-                  {t(badge.key)}
-                </span>
-              </Card>
-            );
-          })}
+          {outputs.map((o) => (
+            <OutputCard key={o.id} output={o} collaborationId={collaborationId} canEdit={canEdit} />
+          ))}
           {canEdit && (
-            <button
-              onClick={() => onGoToTab("outputs")}
-              className="flex items-center justify-center rounded-lg border border-dashed border-ccm-sea/40 p-4 text-sm font-semibold text-ccm-sea"
+            <Link
+              {...linkProps(hrefFor("outputs"))}
+              className="flex min-h-28 items-center justify-center rounded-lg border border-dashed border-ccm-sea/40 p-4 text-sm font-semibold text-ccm-sea transition-colors hover:bg-ccm-sky/5"
             >
               + {t("addOutput")}
-            </button>
+            </Link>
           )}
         </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <section>
-          <SectionHeader title={`${tCollab("nav.plan")} · ${done}/${total}`} />
-          <div className="mt-2 h-2 overflow-hidden rounded bg-muted">
-            <div className="h-full bg-ccm-sea" style={{ width: `${pct}%` }} />
+          <SectionHeader title={tCollab("planProgress", { done, total })} />
+          <div
+            className="mt-2 h-2 overflow-hidden rounded bg-muted"
+            role="progressbar"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={tCollab("planProgress", { done, total })}
+          >
+            <div className="h-full bg-ccm-sea transition-[width] duration-500" style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-3 space-y-1 text-sm">
             {planStages.length === 0 ? (
-              <p className="text-muted-foreground">—</p>
+              <Link {...linkProps(hrefFor("plan"))} className="text-ccm-sea hover:underline">
+                {tCollab("startPlan")}
+              </Link>
             ) : (
               planStages.map((s) => {
                 const d = s.tasks.filter((x) => x.status === "DONE").length;
                 return (
-                  <div key={s.id} className="flex justify-between gap-3 border-b py-1 text-muted-foreground">
+                  <Link
+                    key={s.id}
+                    {...linkProps(hrefFor("plan"))}
+                    className="flex justify-between gap-3 border-b py-1.5 text-muted-foreground hover:text-foreground"
+                  >
                     <span className="min-w-0 flex-1 truncate" title={s.title}>{s.title}</span>
                     <span className="shrink-0 tabular-nums">
                       {d}/{s.tasks.length}
                     </span>
-                  </div>
+                  </Link>
                 );
               })
             )}
@@ -158,22 +206,38 @@ export default function WorkspaceHome({
         </section>
 
         <section>
-          <SectionHeader title={tCollab("nav.overview")} />
-          <div className="mt-2 space-y-1 text-sm text-muted-foreground">
+          <SectionHeader title={tCollab("recentActivity")} />
+          <div className="mt-2 text-sm">
             {activity.length === 0 ? (
-              <p>—</p>
+              <p className="text-muted-foreground">{tCollab("activity.none")}</p>
             ) : (
-              activity.map((a, i) => (
-                <div key={i} className="border-b py-1">
-                  {a.summary}
-                </div>
-              ))
+              <ul className="space-y-0.5">
+                {activity.map((a, i) => {
+                  const Icon = ACTIVITY_ICON[a.kind];
+                  return (
+                    <li key={`${a.kind}-${i}`}>
+                      <Link
+                        {...linkProps(hrefFor(a.tab, a.focus))}
+                        className="flex items-start gap-2 rounded-md px-1 py-1.5 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                      >
+                        <Icon className="mt-0.5 size-4 shrink-0 text-ccm-sea" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <bdi>{activityText(a)}</bdi>
+                        </span>
+                        <span className="shrink-0 text-xs">
+                          <RelativeTime date={a.at} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
-          <button onClick={() => onGoToTab("members")} className="mt-4 text-sm text-ccm-sea">
-            {memberCount} {tCollab("nav.members")}
+          <Link {...linkProps(hrefFor("members"))} className="mt-4 inline-flex items-center text-sm text-ccm-sea">
+            {tCollab("membersCount", { count: memberCount })}
             <ArrowRight className="ms-1 inline size-4 rtl:-scale-x-100" aria-hidden="true" />
-          </button>
+          </Link>
         </section>
       </div>
     </div>

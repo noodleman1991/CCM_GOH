@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { prisma, safeQuery } from "@/lib/prisma";
 import { getActor, isStaff } from "@/lib/authz";
 import { canInCollab, type CollabAction } from "./authz";
@@ -69,7 +70,7 @@ export async function listVisibleCollaborations(userId: string | null) {
         visibility: true,
         status: true,
         updatedAt: true,
-        _count: { select: { members: true, threads: true, files: true } },
+        _count: { select: { members: true, threads: { where: { archivedAt: null } }, files: true } },
       },
       take: 50,
     })
@@ -107,21 +108,33 @@ export async function listThreads(collaborationId: string) {
   return r.success ? r.data : [];
 }
 
-/** Full workspace detail (caller must have already authorized read). */
-export async function getCollaboration(id: string) {
+/** Full workspace detail (caller must have already authorized read).
+ *  Request-memoized: generateMetadata and the page share one read. */
+export const getCollaboration = cache(async (id: string) => {
   const r = await safeQuery(() =>
     prisma.collaboration.findUnique({
       where: { id },
       include: {
         members: {
+          orderBy: { joinedAt: "asc" },
           include: { user: { select: { id: true, username: true, firstName: true, lastName: true, image: true } } },
         },
-        _count: { select: { threads: true, files: true, media: true, members: true, docs: true, outputs: true } },
+        _count: {
+          select: {
+            // Archived threads leave the list, so they leave the count too.
+            threads: { where: { archivedAt: null } },
+            files: true,
+            media: true,
+            members: true,
+            docs: true,
+            outputs: true,
+          },
+        },
       },
     })
   );
   return r.success ? r.data : null;
-}
+});
 
 /** Workspace documents (ordered) — title + Portable Text content. */
 export async function getDocs(collaborationId: string) {
@@ -190,7 +203,7 @@ export async function refreshOutputStatuses(collaborationId: string): Promise<vo
   const r = await safeQuery(() =>
     prisma.workspaceOutput.findMany({
       where: { collaborationId },
-      select: { id: true, sanityId: true, status: true },
+      select: { id: true, sanityId: true, status: true, title: true },
     })
   );
   if (!r.success || r.data.length === 0) return;
@@ -205,13 +218,22 @@ export async function refreshOutputStatuses(collaborationId: string): Promise<vo
         const d = byId.get(row.sanityId.replace(/^drafts\./, ""));
         if (!d) return Promise.resolve();
         const nextStatus = mapSanityStatus(d.status);
-        if (nextStatus !== row.status) {
-          changed.push({ title: d.title || "Untitled", status: nextStatus, sanityId: row.sanityId });
-        }
-        return prisma.workspaceOutput.update({
-          where: { id: row.id },
-          data: { title: d.title || "Untitled", status: nextStatus },
-        });
+        const nextTitle = d.title || row.title;
+        // Only write what moved — this runs on every workspace view.
+        if (nextStatus === row.status && nextTitle === row.title) return Promise.resolve();
+        // Compare-and-set on the status we read: when several views refresh at
+        // once, exactly one wins the flip and notifies (concurrent refreshes
+        // used to each send the same "output status" notification).
+        return prisma.workspaceOutput
+          .updateMany({
+            where: { id: row.id, status: row.status },
+            data: { title: nextTitle, status: nextStatus },
+          })
+          .then((r) => {
+            if (r.count === 1 && nextStatus !== row.status) {
+              changed.push({ title: nextTitle, status: nextStatus, sanityId: row.sanityId });
+            }
+          });
       })
     );
     // X3: a pipeline move (submitted → approved/revision…) notifies the whole
@@ -264,32 +286,96 @@ export async function refreshOutputStatuses(collaborationId: string): Promise<vo
   }
 }
 
-/** A small recent-activity list for the Home tab (v1: derived from docs +
- *  outputs updatedAt). */
-export async function getActivity(collaborationId: string) {
-  const [docsR, outputsR] = await Promise.all([
+export type ActivityItem = {
+  kind: "doc" | "output" | "taskDone" | "thread" | "file" | "member";
+  /** The thing's own title (doc / output / task / thread / file / member name). */
+  title: string;
+  /** Output status for kind=output; null otherwise. */
+  status: string | null;
+  at: string;
+  /** Where "open" lands, as workspace tab + focus. */
+  tab: "docs" | "outputs" | "plan" | "threads" | "files" | "members";
+  focus?: { doc?: string; thread?: string; task?: string; file?: string };
+};
+
+/** Recent activity for the Home tab, across everything a team does in the
+ *  workspace. Structured (kind + title) so the client words it per locale. */
+export async function getActivity(collaborationId: string): Promise<ActivityItem[]> {
+  const take = 5;
+  const [docsR, outputsR, tasksR, threadsR, filesR, membersR] = await Promise.all([
     safeQuery(() =>
       prisma.collaborationDoc.findMany({
         where: { collaborationId },
         orderBy: { updatedAt: "desc" },
-        take: 5,
-        select: { title: true, updatedAt: true },
+        take,
+        select: { id: true, title: true, updatedAt: true },
       })
     ),
     safeQuery(() =>
       prisma.workspaceOutput.findMany({
         where: { collaborationId },
         orderBy: { updatedAt: "desc" },
-        take: 5,
+        take,
         select: { title: true, status: true, updatedAt: true },
       })
     ),
+    safeQuery(() =>
+      prisma.task.findMany({
+        where: { status: "DONE", stage: { plan: { collaborationId } } },
+        orderBy: { updatedAt: "desc" },
+        take,
+        select: { id: true, title: true, updatedAt: true },
+      })
+    ),
+    safeQuery(() =>
+      prisma.collaborationThread.findMany({
+        where: { collaborationId, archivedAt: null },
+        orderBy: { createdAt: "desc" },
+        take,
+        select: { id: true, title: true, createdAt: true },
+      })
+    ),
+    safeQuery(() =>
+      prisma.collaborationFile.findMany({
+        where: { collaborationId },
+        orderBy: { createdAt: "desc" },
+        take,
+        select: { id: true, fileName: true, createdAt: true },
+      })
+    ),
+    safeQuery(() =>
+      prisma.collaborationMember.findMany({
+        where: { collaborationId },
+        orderBy: { joinedAt: "desc" },
+        take,
+        select: { joinedAt: true, user: { select: { firstName: true, lastName: true, username: true } } },
+      })
+    ),
   ]);
-  const docs = docsR.success ? docsR.data : [];
-  const outputs = outputsR.success ? outputsR.data : [];
-  const items = [
-    ...docs.map((d) => ({ kind: "doc", at: d.updatedAt.toISOString(), summary: `Doc "${d.title}" updated` })),
-    ...outputs.map((o) => ({ kind: "output", at: o.updatedAt.toISOString(), summary: `Output "${o.title}" is ${o.status}` })),
+  const rows = <T,>(r: { success: true; data: T[] } | { success: false }) => (r.success ? r.data : []);
+  const items: ActivityItem[] = [
+    ...rows(docsR).map((d) => ({
+      kind: "doc" as const, title: d.title, status: null, at: d.updatedAt.toISOString(), tab: "docs" as const, focus: { doc: d.id },
+    })),
+    ...rows(outputsR).map((o) => ({
+      kind: "output" as const, title: o.title, status: o.status, at: o.updatedAt.toISOString(), tab: "outputs" as const,
+    })),
+    ...rows(tasksR).map((x) => ({
+      kind: "taskDone" as const, title: x.title, status: null, at: x.updatedAt.toISOString(), tab: "plan" as const, focus: { task: x.id },
+    })),
+    ...rows(threadsR).map((x) => ({
+      kind: "thread" as const, title: x.title, status: null, at: x.createdAt.toISOString(), tab: "threads" as const, focus: { thread: x.id },
+    })),
+    ...rows(filesR).map((x) => ({
+      kind: "file" as const, title: x.fileName, status: null, at: x.createdAt.toISOString(), tab: "files" as const, focus: { file: x.id },
+    })),
+    ...rows(membersR).map((m) => ({
+      kind: "member" as const,
+      title: [m.user.firstName, m.user.lastName].filter(Boolean).join(" ") || m.user.username || "",
+      status: null,
+      at: m.joinedAt.toISOString(),
+      tab: "members" as const,
+    })),
   ];
-  return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 6);
+  return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 8);
 }

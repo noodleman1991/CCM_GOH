@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { WorkspaceEmptyState } from "./workspace-empty-state";
 import type { CollaborationRole } from "@/generated/prisma";
 import { RelativeTime } from "@/components/ui/relative-time";
+import { ConfirmDialog } from "./confirm-dialog";
 
 type FileRow = {
   id: string;
@@ -35,10 +36,13 @@ function humanSize(n: number): string {
 export function WorkspaceFiles({
   collaborationId,
   myRole,
+  focusFileId = null,
   onOpenPdf,
 }: {
   collaborationId: string;
   myRole: CollaborationRole | null;
+  /** ?file=… — a notification about this file: highlight it, open a PDF. */
+  focusFileId?: string | null;
   onOpenPdf: (file: FileRow) => void;
 }) {
   const t = useTranslations("collaboration");
@@ -51,6 +55,18 @@ export function WorkspaceFiles({
 
   const canUpload = myRole === "EDITOR" || myRole === "OWNER";
   const files = data?.files ?? [];
+  const [deleting, setDeleting] = useState<FileRow | null>(null);
+
+  // Land on the linked file once the list arrives (open it if it's a PDF).
+  const openedFocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusFileId || openedFocus.current === focusFileId) return;
+    const f = files.find((x) => x.id === focusFileId);
+    if (!f) return;
+    openedFocus.current = focusFileId;
+    document.getElementById(`file-${f.id}`)?.scrollIntoView({ block: "center" });
+    if (f.isPdf && f.url) onOpenPdf(f);
+  }, [focusFileId, files, onOpenPdf]);
 
   const handleFile = async (file: File) => {
     setUploading(true);
@@ -146,7 +162,11 @@ export function WorkspaceFiles({
       ) : (
         <ul className="divide-y rounded-lg border">
           {files.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 p-3">
+            <li
+              key={f.id}
+              id={`file-${f.id}`}
+              className={cn("flex items-center gap-3 p-3", focusFileId === f.id && "bg-ccm-sky/10")}
+            >
               {f.isPdf ? (
                 <FileType className="size-5 flex-shrink-0 text-ccm-sea" aria-hidden="true" />
               ) : (
@@ -174,7 +194,7 @@ export function WorkspaceFiles({
                 <span className="text-xs text-muted-foreground">{t("fileUnavailable")}</span>
               )}
               {canUpload && (
-                <button onClick={() => remove(f.id)} className="text-muted-foreground hover:text-destructive" aria-label={t("delete")}>
+                <button onClick={() => setDeleting(f)} className="text-muted-foreground hover:text-destructive" aria-label={t("delete")}>
                   <Trash2 className="size-4" />
                 </button>
               )}
@@ -182,6 +202,16 @@ export function WorkspaceFiles({
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={t("deleteFileTitle", { name: deleting?.fileName ?? "" })}
+        body={t("deleteFileBody")}
+        confirmLabel={t("delete")}
+        onConfirm={async () => {
+          if (deleting) await remove(deleting.id);
+        }}
+      />
     </div>
   );
 }

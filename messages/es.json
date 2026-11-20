@@ -2539,7 +2539,57 @@
     "errors": {
       "tooLong": "Debe tener menos de {max} caracteres.",
       "empty": "Este campo no puede estar vacío."
-    }
+    },
+    "archivedBadge": "Archivado",
+    "membersCount": "{count, plural, one {# miembro} other {# miembros}}",
+    "workspaceActions": "Acciones del espacio",
+    "makePublicBody": "Cualquiera podrá explorar este espacio en modo lectura: su plan, documentos, hilos y archivos. Solo los miembros pueden cambiar algo.",
+    "makePrivateBody": "Solo los miembros podrán abrirlo. Los demás verán el título y una forma de pedir unirse.",
+    "leaveTitle": "¿Salir de «{title}»?",
+    "leaveBody": "Perderás el acceso a sus documentos, hilos y archivos. Una persona propietaria puede volver a invitarte.",
+    "archiveTitle": "¿Archivar «{title}»?",
+    "archiveBody": "Sale de la lista de espacios y de los perfiles de sus miembros. Todo su contenido se conserva.",
+    "roleHint": {
+      "OWNER": "Gestiona miembros y ajustes",
+      "EDITOR": "Puede cambiarlo todo",
+      "COMMENTER": "Puede conversar y anotar",
+      "VIEWER": "Puede leer"
+    },
+    "roleFor": "Rol de {name}",
+    "removeTitle": "¿Quitar a {name} de este espacio?",
+    "removeBody": "Pierde el acceso al instante. Lo que escribió y subió se queda.",
+    "planProgress": "Plan · {done}/{total} hechas",
+    "startPlan": "Empezar un plan →",
+    "recentActivity": "Actividad reciente",
+    "activity": {
+      "doc": "Se editó «{title}»",
+      "taskDone": "Hecho: {title}",
+      "thread": "Nuevo hilo: {title}",
+      "file": "Se subió {title}",
+      "member": "{title} se unió",
+      "none": "Nada todavía. La actividad aparecerá aquí a medida que el equipo trabaje.",
+      "outputStatus": {
+        "draft": "Se empezó «{title}»",
+        "pending": "«{title}» pasó a revisión",
+        "revision": "«{title}» necesita cambios",
+        "approved": "Se publicó «{title}»"
+      },
+      "untitledKind": {
+        "doc": "Un documento sin título",
+        "output": "Un resultado sin título",
+        "taskDone": "Una tarea",
+        "thread": "Un hilo",
+        "file": "Un archivo",
+        "member": "Alguien"
+      }
+    },
+    "loading": "Cargando…",
+    "threadGone": "Este hilo se archivó o ya no existe.",
+    "renameThread": "Renombrar hilo",
+    "archiveThreadTitle": "¿Archivar «{title}»?",
+    "archiveThreadBody": "Sale de la lista. Sus mensajes se conservan.",
+    "deleteFileTitle": "¿Eliminar {name}?",
+    "deleteFileBody": "El archivo y sus notas se eliminan para todos. No se puede deshacer."
   },
   "messages": {
     "title": "Mensajes",
@@ -2604,7 +2654,15 @@
     "deleteDoc": "Eliminar documento",
     "backToDocs": "Volver a documentos",
     "untitled": "Sin título",
-    "startWriting": "Empieza a escribir…"
+    "startWriting": "Empieza a escribir…",
+    "deleted": "Se eliminó «{title}»",
+    "deleteTitle": "¿Eliminar «{title}»?",
+    "deleteBody": "Se elimina para todo el espacio. No se puede deshacer.",
+    "docGone": "Este documento se eliminó o ya no existe.",
+    "edited": "Editado",
+    "saved": "Guardado",
+    "saving": "Guardando…",
+    "saveFailed": "No se pudo guardar: reintentar"
   },
   "home": {
     "peopleTitle": "Personas en tu región",
@@ -2646,7 +2704,19 @@
     "removeConfirm": "¿Quitar este resultado del espacio? El borrador no se elimina.",
     "pendingHint": "Se enlazará aquí cuando se publique",
     "continueEditing": "Seguir editando →",
-    "removeArmed": "Confirmar eliminación"
+    "removeArmed": "Confirmar eliminación",
+    "untitledOf": "{type}: aún sin título",
+    "giveItATitle": "Ponle un título",
+    "readIt": "Leer",
+    "cancelAdd": "Cancelar",
+    "removeTitle": "¿Quitar este resultado del espacio?",
+    "removeBody": "Solo se quita el enlace. La pieza en sí, borrador o publicada, se queda.",
+    "typeHint": {
+      "caseStudy": "Un proyecto o iniciativa, contado con lo que logró",
+      "livedExperience": "Un relato en primera persona sobre clima y salud mental",
+      "researchOutput": "Un artículo, informe, guía o conjunto de datos",
+      "event": "Una charla, taller o encuentro"
+    }
   },
   "projectPublic": {
     "aboutHeading": "About this project",

@@ -2539,7 +2539,57 @@
     "errors": {
       "tooLong": "Keep this under {max} characters.",
       "empty": "This can't be empty."
-    }
+    },
+    "archivedBadge": "Archived",
+    "membersCount": "{count, plural, one {# member} other {# members}}",
+    "workspaceActions": "Workspace actions",
+    "makePublicBody": "Anyone will be able to explore this workspace read-only — its plan, docs, threads and files. Only members can change anything.",
+    "makePrivateBody": "Only members will be able to open it. Everyone else sees the title and a way to ask to join.",
+    "leaveTitle": "Leave “{title}”?",
+    "leaveBody": "You'll lose access to its docs, threads and files. An owner can invite you back.",
+    "archiveTitle": "Archive “{title}”?",
+    "archiveBody": "It leaves the workspaces list and members' profiles. Everything in it is kept.",
+    "roleHint": {
+      "OWNER": "Manages members and settings",
+      "EDITOR": "Can change everything",
+      "COMMENTER": "Can discuss and annotate",
+      "VIEWER": "Can read"
+    },
+    "roleFor": "Role for {name}",
+    "removeTitle": "Remove {name} from this workspace?",
+    "removeBody": "They lose access straight away. What they wrote and uploaded stays.",
+    "planProgress": "Plan · {done}/{total} done",
+    "startPlan": "Start a plan →",
+    "recentActivity": "Recent activity",
+    "activity": {
+      "doc": "“{title}” was edited",
+      "taskDone": "Done: {title}",
+      "thread": "New thread: {title}",
+      "file": "{title} was uploaded",
+      "member": "{title} joined",
+      "none": "Nothing yet. Activity shows up here as the team works.",
+      "outputStatus": {
+        "draft": "“{title}” was started",
+        "pending": "“{title}” went to review",
+        "revision": "“{title}” needs changes",
+        "approved": "“{title}” was published"
+      },
+      "untitledKind": {
+        "doc": "An untitled doc",
+        "output": "An untitled output",
+        "taskDone": "A task",
+        "thread": "A thread",
+        "file": "A file",
+        "member": "Someone"
+      }
+    },
+    "loading": "Loading…",
+    "threadGone": "This thread was archived or no longer exists.",
+    "renameThread": "Rename thread",
+    "archiveThreadTitle": "Archive “{title}”?",
+    "archiveThreadBody": "It leaves the list. Its messages are kept.",
+    "deleteFileTitle": "Delete {name}?",
+    "deleteFileBody": "The file and its notes are removed for everyone. This can't be undone."
   },
   "messages": {
     "title": "Messages",
@@ -2604,7 +2654,15 @@
     "deleteDoc": "Delete document",
     "backToDocs": "Back to documents",
     "untitled": "Untitled",
-    "startWriting": "Start writing…"
+    "startWriting": "Start writing…",
+    "deleted": "Deleted “{title}”",
+    "deleteTitle": "Delete “{title}”?",
+    "deleteBody": "It's removed for everyone in the workspace. This can't be undone.",
+    "docGone": "This document was deleted or no longer exists.",
+    "edited": "Edited",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save — retry"
   },
   "home": {
     "peopleTitle": "People in your region",
@@ -2646,7 +2704,19 @@
     "removeConfirm": "Remove this output from the workspace? The draft itself is not deleted.",
     "pendingHint": "Will link here once published",
     "continueEditing": "Continue editing →",
-    "removeArmed": "Confirm remove"
+    "removeArmed": "Confirm remove",
+    "untitledOf": "{type} — no title yet",
+    "giveItATitle": "Give it a title",
+    "readIt": "Read it",
+    "cancelAdd": "Cancel",
+    "removeTitle": "Remove this output from the workspace?",
+    "removeBody": "Only the link is removed. The piece itself — draft or published — stays.",
+    "typeHint": {
+      "caseStudy": "A project or initiative, told with what it achieved",
+      "livedExperience": "A first-person account of climate and mental health",
+      "researchOutput": "A paper, report, toolkit or dataset",
+      "event": "A talk, workshop or gathering"
+    }
   },
   "projectPublic": {
     "aboutHeading": "About this project",

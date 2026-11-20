@@ -27,6 +27,8 @@ export type Notif = {
   snippet: string | null;
   readAt: string | null;
   createdAt: string;
+  /** Server-resolved destination (workspace tab/doc/thread, event, …). */
+  href?: string | null;
 };
 
 /** An actionable, still-open request notification (Accept/Decline shown). */
@@ -183,10 +185,11 @@ export function NotificationFeed({
                 {n.snippet && <p className="truncate text-xs text-muted-foreground"><bdi>{renderSnippet(n.snippet)}</bdi></p>}
               </>
             )}
-            {/* Where an outcome or a new event lives (opening-collaboration spec C6). */}
-            {(n.entityType === "contribution" || (n.entityType === "event" && n.entityId)) && (
+            {/* Where it happened: an outcome, a new event, or the exact workspace
+                tab / doc / thread (resolved server-side, lib/notifications/links). */}
+            {n.href && (
               <Link
-                href={n.entityType === "contribution" ? "/dashboard/submissions" : `/events/${n.entityId}`}
+                href={n.href}
                 className="mt-0.5 inline-flex min-h-11 items-center text-xs font-bold text-ccm-sea hover:underline"
               >
                 {t("view")}

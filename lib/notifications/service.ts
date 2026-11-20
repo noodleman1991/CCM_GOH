@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma, safeQuery } from "@/lib/prisma";
 import { maybeSendNotificationEmail } from "./email";
+import { resolveNotificationHrefs } from "./links";
 import type { NotificationType } from "@/generated/prisma";
 
 export type NotificationDTO = {
@@ -14,6 +15,8 @@ export type NotificationDTO = {
   snippet: string | null;
   readAt: string | null;
   createdAt: string;
+  /** Where opening it takes you (workspace tab/doc/thread, event, …), or null. */
+  href: string | null;
 };
 
 /** Create a notification — skips self-notifications (actor === recipient). */
@@ -66,7 +69,8 @@ export async function listNotifications(userId: string, limit = 20): Promise<Not
     })
   );
   if (!r.success) return [];
-  return r.data.map((n) => ({
+  const hrefs = await resolveNotificationHrefs(r.data);
+  return r.data.map((n, i) => ({
     id: n.id,
     type: n.type,
     actorId: n.actorId,
@@ -79,6 +83,7 @@ export async function listNotifications(userId: string, limit = 20): Promise<Not
     snippet: n.snippet,
     readAt: n.readAt?.toISOString() ?? null,
     createdAt: n.createdAt.toISOString(),
+    href: hrefs[i] ?? null,
   }));
 }
 
@@ -86,6 +91,16 @@ export async function markAllRead(userId: string): Promise<void> {
   await safeQuery(() =>
     prisma.notification.updateMany({
       where: { recipientId: userId, readAt: null },
+      data: { readAt: new Date() },
+    })
+  );
+}
+
+/** Mark one of the user's own notifications read (no-op for anyone else's). */
+export async function markOneRead(userId: string, notificationId: string): Promise<void> {
+  await safeQuery(() =>
+    prisma.notification.updateMany({
+      where: { id: notificationId, recipientId: userId, readAt: null },
       data: { readAt: new Date() },
     })
   );
