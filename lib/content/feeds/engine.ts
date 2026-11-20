@@ -52,6 +52,7 @@ export function normalizeFeedSettings(raw: unknown): FeedSettings {
       audienceTagIds: strs(f.audienceTagIds),
       tagIds: strs(f.tagIds),
       organizationIds: strs(f.organizationIds),
+      projectIds: strs(f.projectIds),
       featuredOnly: f.featuredOnly === true,
       upcomingOnly: f.upcomingOnly === true,
     },

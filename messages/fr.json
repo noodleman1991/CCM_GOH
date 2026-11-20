@@ -3478,5 +3478,29 @@
     "you": "Vous",
     "noMessages": "Pas encore de messages",
     "new": "Nouveau"
+  },
+  "projects": {
+    "title": "Projets",
+    "intro": "Recherche et action menées ensemble par les membres du hub : ce que chaque projet visait, comment, et ce qu'il a trouvé.",
+    "empty": "Pas encore de projets. Revenez bientôt.",
+    "kicker": "Projet",
+    "overview": "Présentation",
+    "menu": "Les pages de ce projet",
+    "years": {
+      "range": "{start}–{end}",
+      "since": "Depuis {start}",
+      "until": "Jusqu'en {end}"
+    },
+    "lead": "Porté par",
+    "partners": "Avec",
+    "website": "Site du projet",
+    "stage": {
+      "planning": "En préparation",
+      "active": "En cours",
+      "completed": "Terminé",
+      "on-hold": "En pause",
+      "cancelled": "Annulé"
+    },
+    "viewProject": "Voir le projet"
   }
 }

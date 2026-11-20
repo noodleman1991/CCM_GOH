@@ -201,6 +201,10 @@ function filterWhere(kind: FeedKind, filters: FeedFilters, ctx: FeedContext): Wh
         : { [config.community]: { in: [ctx.communityId] } },
     );
   }
+  // Every kind carries "Part of project" (payload/fields/projects.ts). An editor's
+  // choice wins; on a project's page, that project is the default.
+  const projectIds = filters.projectIds?.length ? filters.projectIds : ctx.projectId ? [ctx.projectId] : [];
+  if (projectIds.length > 0) parts.push({ projects: { in: projectIds } });
   if (filters.tagIds.length > 0) {
     if (!config.tags) return null;
     parts.push({ [config.tags]: { in: filters.tagIds } });

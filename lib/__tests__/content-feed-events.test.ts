@@ -7,7 +7,7 @@ vi.mock("@/lib/content/internal/payload-source", () => ({ query: (d: unknown) =>
 import { fetchFeedCards } from "@/lib/content/internal/payload/feeds";
 import type { FeedFilters } from "@/lib/content/feeds/types";
 
-const NO_FILTERS: FeedFilters = { regions: [], communityIds: [], audienceTagIds: [], tagIds: [], organizationIds: [], featuredOnly: false, upcomingOnly: false };
+const NO_FILTERS: FeedFilters = { regions: [], communityIds: [], audienceTagIds: [], tagIds: [], organizationIds: [], projectIds: [], featuredOnly: false, upcomingOnly: false };
 const event = (over: Record<string, unknown> = {}) => ({ id: "e1", slug: "reef", title: { en: "Reef" }, startAt: "2026-11-02T10:00:00Z", origin: "ccm", url: null, ...over });
 
 beforeEach(() => {

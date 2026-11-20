@@ -89,4 +89,10 @@ describe("ContentFeed", () => {
     await ContentFeed({ settings: { kinds: ["newsPosts"] }, locale: "ar", communityId: "c-1", communityRegion: "oce" });
     expect(resolve).toHaveBeenCalledWith({ kinds: ["newsPosts"] }, { locale: "ar", communityId: "c-1", communityRegion: "oce" });
   });
+
+  it("passes the project whose page it is on (2026-11-20)", async () => {
+    resolve.mockResolvedValue({ items: [], skipped: [] });
+    await ContentFeed({ settings: { kinds: ["events"] }, locale: "en", projectId: "p-1" });
+    expect(resolve).toHaveBeenCalledWith({ kinds: ["events"] }, { locale: "en", communityId: null, communityRegion: null, projectId: "p-1" });
+  });
 });

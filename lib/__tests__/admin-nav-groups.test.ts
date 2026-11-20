@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import config from "@payload-config";
 
 describe("admin menu groups", () => {
-  it("uses the four plain groups (plus Media)", async () => {
+  it("uses the plain groups (plus Media; Projects added 2026-11-20)", async () => {
     const c = await config;
     const groups = new Set([...c.collections, ...(c.globals ?? [])].map((x) => x.admin?.group).filter((g): g is string => typeof g === "string"));
-    expect([...groups].sort()).toEqual(["Hub content", "Media", "People & organisations", "Settings", "Site pages"]);
+    expect([...groups].sort()).toEqual(["Hub content", "Media", "People & organisations", "Projects", "Settings", "Site pages"]);
   });
 });
 
@@ -19,7 +19,9 @@ describe("admin menu order", () => {
     };
     const visible = c.collections.filter((x) => !hidden(x));
     const groups = [...new Set(visible.map((x) => x.admin?.group).filter((g): g is string => typeof g === "string"))];
-    expect(groups).toEqual(["Site pages", "Hub content", "People & organisations", "Media", "Settings"]);
+    expect(groups).toEqual(["Site pages", "Projects", "Hub content", "People & organisations", "Media", "Settings"]);
+    const projects = visible.filter((x) => x.admin?.group === "Projects").map((x) => x.slug);
+    expect(projects).toEqual(["projects", "projectPages"]);
     const hub = visible.filter((x) => x.admin?.group === "Hub content").map((x) => x.slug);
     expect(hub).toEqual(["newsPosts", "externalSources", "events", "caseStudies", "livedExperiences", "testimonials", "researchOutputs", "agendas"]);
     const site = visible.filter((x) => x.admin?.group === "Site pages").map((x) => x.slug);

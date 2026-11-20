@@ -169,4 +169,18 @@ describe("resolveContentFeed", () => {
     expect(r).toEqual({ items: [], skipped: [] });
     expect(query).not.toHaveBeenCalled();
   });
+
+  it("on a project's page, lists that project's items by default", async () => {
+    query.mockResolvedValue({ docs: [] });
+    await resolveContentFeed({ kinds: ["caseStudies", "events"] }, { locale: "en", projectId: "p1" });
+    expect(whereOf("caseStudies")).toContain('{"projects":{"in":["p1"]}}');
+    expect(whereOf("events")).toContain('{"projects":{"in":["p1"]}}');
+  });
+
+  it("an editor's project filter wins over the page's project", async () => {
+    query.mockResolvedValue({ docs: [] });
+    await resolveContentFeed({ kinds: ["newsPosts"], filters: { projectIds: ["p2"] } }, { locale: "en", projectId: "p1" });
+    expect(whereOf("newsPosts")).toContain('{"projects":{"in":["p2"]}}');
+    expect(whereOf("newsPosts")).not.toContain('"p1"');
+  });
 });

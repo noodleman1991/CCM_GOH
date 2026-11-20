@@ -25,6 +25,8 @@ import * as migration_20261004_072445_collaboration_settings from './20261004_07
 import * as migration_20261005_081920_onboarding_about_you from './20261005_081920_onboarding_about_you';
 import * as migration_20261120_053129_content_feed_spotlight from './20261120_053129_content_feed_spotlight';
 import * as migration_20261120_055659_sections_data_and_communities from './20261120_055659_sections_data_and_communities';
+import * as migration_20261120_074641_projects_as_pages from './20261120_074641_projects_as_pages';
+import * as migration_20261120_075448_feed_project_filter from './20261120_075448_feed_project_filter';
 
 export const migrations = [
   {
@@ -160,6 +162,16 @@ export const migrations = [
   {
     up: migration_20261120_055659_sections_data_and_communities.up,
     down: migration_20261120_055659_sections_data_and_communities.down,
-    name: '20261120_055659_sections_data_and_communities'
+    name: '20261120_055659_sections_data_and_communities',
+  },
+  {
+    up: migration_20261120_074641_projects_as_pages.up,
+    down: migration_20261120_074641_projects_as_pages.down,
+    name: '20261120_074641_projects_as_pages',
+  },
+  {
+    up: migration_20261120_075448_feed_project_filter.up,
+    down: migration_20261120_075448_feed_project_filter.down,
+    name: '20261120_075448_feed_project_filter'
   },
 ];

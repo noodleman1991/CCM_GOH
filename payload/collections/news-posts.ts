@@ -6,6 +6,7 @@ import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { searchSyncAfterChange, searchSyncAfterDelete } from "@/payload/hooks/search-sync";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { projectsField } from "@/payload/fields/projects";
 
 /**
  * Mirrors sanity/schemas/documents/news-post.ts. Verified against
@@ -133,6 +134,7 @@ export const NewsPosts: CollectionConfig = {
       ],
     },
     relationshipField("tags", "tags", { hasMany: true }),
+    projectsField(),
     {
       name: "sources",
       type: "array",

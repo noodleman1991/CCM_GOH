@@ -19,6 +19,7 @@ export default async function ContentFeed({
   locale,
   communityId = null,
   communityRegion = null,
+  projectId = null,
 }: {
   _type?: "content-feed";
   _key?: string;
@@ -26,10 +27,12 @@ export default async function ContentFeed({
   locale: string;
   communityId?: string | null;
   communityRegion?: string | null;
+  /** The project whose page this is: its items by default (2026-11-20). */
+  projectId?: string | null;
 }) {
   const pageLocale = LOCALES.includes(locale as FeedContext["locale"]) ? (locale as FeedContext["locale"]) : "en";
   const [{ items }, t] = await Promise.all([
-    resolveContentFeed(settings, { locale: pageLocale, communityId, communityRegion }),
+    resolveContentFeed(settings, { locale: pageLocale, communityId, communityRegion, ...(projectId ? { projectId } : {}) }),
     getTranslations({ locale: pageLocale, namespace: "feed" }),
   ]);
   if (items.length === 0) return null;

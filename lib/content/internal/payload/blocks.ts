@@ -1050,6 +1050,8 @@ export function contentFeedSettings(row: Row): Row {
       audienceTagIds: idList(filters.audiences),
       tagIds: idList(filters.tags),
       organizationIds: idList(filters.organizations),
+      // Only when chosen (an absent list reads as "none"), so older settings stay identical.
+      ...(idList(filters.projects).length > 0 ? { projectIds: idList(filters.projects) } : {}),
       featuredOnly: filters.featuredOnly === true,
       upcomingOnly: filters.upcomingOnly === true,
     },

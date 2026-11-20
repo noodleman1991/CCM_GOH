@@ -29,6 +29,8 @@ export interface FeedFilters {
   audienceTagIds: string[];
   tagIds: string[];
   organizationIds: string[];
+  /** Projects the items are "Part of" (2026-11-20). */
+  projectIds: string[];
   featuredOnly: boolean;
   upcomingOnly: boolean;
 }
@@ -53,6 +55,8 @@ export interface FeedContext {
   /** That community's region code: items in its region count even when they
    *  aren't linked to the community record (2026-09-30 count-gap fix). */
   communityRegion?: string | null;
+  /** The project whose page this feed sits on, used when no project filter is set (2026-11-20). */
+  projectId?: string | null;
   now?: Date;
 }
 

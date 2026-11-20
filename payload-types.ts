@@ -72,6 +72,8 @@ export interface Config {
     specialCommunities: SpecialCommunity;
     regionalCommunityPages: RegionalCommunityPage;
     docsChapters: DocsChapter;
+    projects: Project;
+    projectPages: ProjectPage;
     newsPosts: NewsPost;
     externalSources: ExternalSource;
     events: Event;
@@ -82,7 +84,6 @@ export interface Config {
     agendas: Agenda;
     organizations: Organization;
     authors: Author;
-    projects: Project;
     media: Media;
     files: File;
     tags: Tag;
@@ -96,13 +97,19 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    projects: {
+      pages: 'projectPages';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     regionalCommunities: RegionalCommunitiesSelect<false> | RegionalCommunitiesSelect<true>;
     specialCommunities: SpecialCommunitiesSelect<false> | SpecialCommunitiesSelect<true>;
     regionalCommunityPages: RegionalCommunityPagesSelect<false> | RegionalCommunityPagesSelect<true>;
     docsChapters: DocsChaptersSelect<false> | DocsChaptersSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    projectPages: ProjectPagesSelect<false> | ProjectPagesSelect<true>;
     newsPosts: NewsPostsSelect<false> | NewsPostsSelect<true>;
     externalSources: ExternalSourcesSelect<false> | ExternalSourcesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
@@ -113,7 +120,6 @@ export interface Config {
     agendas: AgendasSelect<false> | AgendasSelect<true>;
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
-    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     files: FilesSelect<false> | FilesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -396,26 +402,6 @@ export interface Hero1Block {
     bottom?: boolean | null;
   };
   imagePosition?: ('right' | 'left') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'hero1';
@@ -554,26 +540,6 @@ export interface SectionHeaderBlock {
   };
   sectionWidth?: ('default' | 'narrow') | null;
   stackAlign?: ('left' | 'center') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'sectionHeader';
@@ -595,26 +561,6 @@ export interface SplitRowBlock {
    * Remove gap between columns
    */
   noGap?: boolean | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'splitRow';
@@ -777,26 +723,6 @@ export interface GridRowBlock {
    * How many cards to show before the Show More button. Leave empty to always show all.
    */
   initialDisplayCount?: number | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'gridRow';
@@ -922,6 +848,10 @@ export interface Agenda {
   organizations?: (string | Organization)[] | null;
   regionalCommunities?: (string | RegionalCommunity)[] | null;
   tags?: (string | Tag)[] | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   totalDownloadCount?: number | null;
   featured?: boolean | null;
   accessLevel?: ('public' | 'registered' | 'members') | null;
@@ -1432,26 +1362,6 @@ export interface Hero2Block {
     top?: boolean | null;
     bottom?: boolean | null;
   };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'hero2';
@@ -1487,26 +1397,6 @@ export interface TextSectionBlock {
     top?: boolean | null;
     bottom?: boolean | null;
   };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'textSection';
@@ -1539,26 +1429,6 @@ export interface PicturesBlock {
   padding?: {
     top?: boolean | null;
     bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1607,26 +1477,6 @@ export interface Carousel1Block {
     top?: boolean | null;
     bottom?: boolean | null;
   };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'carousel1';
@@ -1665,26 +1515,6 @@ export interface TimelineRowBlock {
     top?: boolean | null;
     bottom?: boolean | null;
   };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'timelineRow';
@@ -1721,26 +1551,6 @@ export interface FaqsBlock {
   padding?: {
     top?: boolean | null;
     bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1805,6 +1615,10 @@ export interface ContentFeedBlock {
     tags?: (string | Tag)[] | null;
     organizations?: (string | Organization)[] | null;
     /**
+     * Only what is part of these projects. On a project's own page, that project is used when this is empty.
+     */
+    projects?: (string | Project)[] | null;
+    /**
      * Events have no featured flag, so they won't appear when this is on.
      */
     featuredOnly?: boolean | null;
@@ -1829,26 +1643,6 @@ export interface ContentFeedBlock {
    * Empty: a standard line asking people to share their event.
    */
   emptyText?: string | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'contentFeed';
@@ -1893,6 +1687,10 @@ export interface CaseStudy {
     caption?: string | null;
   };
   tags?: (string | Tag)[] | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   /**
    * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
    */
@@ -2051,6 +1849,747 @@ export interface Tag {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Each project has its own page, made of sections, and can have pages of its own.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: string;
+  name: string;
+  /**
+   * The project's address: /projects/<this>. Leave empty and it is made from the name when you save.
+   */
+  slug: string;
+  /**
+   * Off: every language shows the same sections, with the words translated. On: each language gets its own list.
+   */
+  layoutPerLanguage?: boolean | null;
+  sections?:
+    | (
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  sectionsByLanguage?:
+    | (
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  pages?: {
+    docs?: (string | ProjectPage)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Two or three sentences about the project, shown on its card and at the top of its page.
+   */
+  description?: string | null;
+  /**
+   * Short form or acronym of the project name.
+   */
+  acronym?: string | null;
+  type?: ('research' | 'implementation' | 'pilot' | 'community' | 'policy' | 'technology' | 'other') | null;
+  /**
+   * Where the project is in its life.
+   */
+  stage?: ('planning' | 'active' | 'completed' | 'on-hold' | 'cancelled') | null;
+  /**
+   * Shown on the project's card and behind its name at the top of its page.
+   */
+  coverImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Where the project works.
+   */
+  regions?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam')[] | null;
+  /**
+   * The hub communities this project belongs to. It is then listed on their pages.
+   */
+  communities?: (string | RegionalCommunity)[] | null;
+  leadOrganization?: (string | null) | Organization;
+  partnerOrganizations?: (string | Organization)[] | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  website?: string | null;
+  logo?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Primary location or headquarters of the project.
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  location?: [number, number] | null;
+  /**
+   * Areas where the project is active.
+   */
+  coverageArea?:
+    | {
+        /**
+         * @minItems 2
+         * @maxItems 2
+         */
+        location?: [number, number] | null;
+        name?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * 3–4 focused tags work best (6 max).
+   */
+  tags?: (string | Tag)[] | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  ogImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  noindex?: boolean | null;
+  /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KeyFiguresBlock".
+ */
+export interface KeyFiguresBlock {
+  heading?: string | null;
+  items?:
+    | {
+        /**
+         * e.g. 72%, 1,204, $3m, Over 300
+         */
+        value: string;
+        label: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  source?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'keyFigures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ChartSectionBlock".
+ */
+export interface ChartSectionBlock {
+  /**
+   * Shown above the chart.
+   */
+  heading?: string | null;
+  chartType: 'bar' | 'groupedBar' | 'stackedBar' | 'line' | 'area' | 'pie' | 'donut';
+  /**
+   * Paste from a spreadsheet: names in the first column, one column of numbers per series, column names in the first row. Or type pairs like: Gazi 72, Vanga 64.
+   */
+  data: string;
+  /**
+   * Type the column name of the series that tells the story. It turns amber; the rest stay blue.
+   */
+  highlight?: string | null;
+  /**
+   * e.g. %, households, °C — shown under the title.
+   */
+  unit?: string | null;
+  /**
+   * One or two sentences for people using screen readers, e.g. 'Most households in Gazi lost income after the 2023 floods.'
+   */
+  alt: string;
+  annotations?:
+    | {
+        atLabel: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  threshold?: {
+    value?: number | null;
+    label?: string | null;
+  };
+  caption?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'chart';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DataTableBlock".
+ */
+export interface DataTableBlock {
+  heading?: string | null;
+  /**
+   * Paste from a spreadsheet: select the cells in Excel or Google Sheets, copy, and paste here. The first row is the header.
+   */
+  data: string;
+  highlight?: string | null;
+  /**
+   * Keeps it in view when the table scrolls sideways on a phone.
+   */
+  firstColumnLabels?: boolean | null;
+  caption?: string | null;
+  source?: string | null;
+  sourceUrl?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dataTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventsCalendarBlock".
+ */
+export interface EventsCalendarBlock {
+  title?: string | null;
+  description?: string | null;
+  /**
+   * Events appear here automatically once approved.
+   */
+  upcomingLimit?: number | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventsCalendar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PeopleWidgetBlock".
+ */
+export interface PeopleWidgetBlock {
+  title?: string | null;
+  description?: string | null;
+  limit?: number | null;
+  /**
+   * Visitors can still switch regions.
+   */
+  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'peopleWidget';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RegionMapBlock".
+ */
+export interface RegionMapBlock {
+  title?: string | null;
+  description?: string | null;
+  /**
+   * One newest story per region under the map. Turn off when a Community carousel on the same page already shows it.
+   */
+  showRegionStories?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'regionMap';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommunityCarouselBlock".
+ */
+export interface CommunityCarouselBlock {
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Leave empty to show every community, in alphabetical order. Taglines are edited on each community.
+   */
+  communities?: (string | RegionalCommunity)[] | null;
+  show?: {
+    members?: boolean | null;
+    stories?: boolean | null;
+    events?: boolean | null;
+    faces?: boolean | null;
+    latest?: boolean | null;
+  };
+  /**
+   * It always stops when a visitor hovers, tabs into it or uses the arrows, and never moves for visitors who ask for less motion.
+   */
+  autoplay?: boolean | null;
+  speed?: ('calm' | 'normal') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'communityCarousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AtlasEmbedBlock".
+ */
+export interface AtlasEmbedBlock {
+  region: 'ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam';
+  showBreakdown?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'atlasEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Cta1Block".
+ */
+export interface Cta1Block {
+  tagLine?: string | null;
+  title?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        /**
+         * Button text.
+         */
+        title?: string | null;
+        /**
+         * Full URL (https://…) or an internal path starting with /
+         */
+        href?: string | null;
+        target?: boolean | null;
+        buttonVariant?: {
+          variant?:
+            | (
+                | 'default'
+                | 'secondary'
+                | 'outline'
+                | 'ghost'
+                | 'link'
+                | 'invert'
+                | 'light-invert'
+                | 'destructive'
+                | 'primary'
+              )
+            | null;
+          size?: ('default' | 'lg' | 'wide' | 'sm' | 'thick') | null;
+          stroke?: ('none' | 'light' | 'midnight') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  background?: {
+    type?: ('none' | 'ccm-palette' | 'color' | 'gradient' | 'svg' | 'image') | null;
+    ccmColor?: ('ccm-sky' | 'ccm-water' | 'ccm-sea' | 'ccm-midnight') | null;
+    /**
+     * Hex color code (e.g. #205596)
+     */
+    color?: string | null;
+    gradient?: {
+      direction?: ('to-r' | 'to-l' | 'to-b' | 'to-t' | 'to-br' | 'to-bl' | 'to-tr' | 'to-tl') | null;
+      startColor?: string | null;
+      endColor?: string | null;
+    };
+    svgPattern?: (string | null) | Media;
+    image?: {
+      asset?: (string | null) | Media;
+      alt?: string | null;
+    };
+    lightText?: boolean | null;
+    blobAccent?: boolean | null;
+  };
+  sectionWidth?: ('default' | 'narrow') | null;
+  stackAlign?: ('left' | 'center') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta1';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubmitStoryBannerBlock".
+ */
+export interface SubmitStoryBannerBlock {
+  title?: string | null;
+  subtitle?: string | null;
+  ctaLabel?: string | null;
+  illustration?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'submitStoryBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormNewsletterBlock".
+ */
+export interface FormNewsletterBlock {
+  consentText?: string | null;
+  buttonText?: string | null;
+  successMessage?: string | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formNewsletter';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoCloud1Block".
+ */
+export interface LogoCloud1Block {
+  title?: string | null;
+  description?: string | null;
+  /**
+   * Grid: a calm wall of named logos, with Funded by and Hosted by on top. One line: a single row visitors move with arrows or a swipe. Marquee: the old auto-scrolling strip.
+   */
+  layout?: ('grid' | 'carousel' | 'marquee') | null;
+  /**
+   * Each logo links to the organisation's page on the hub. Drag to reorder.
+   */
+  organizations?: (string | Organization)[] | null;
+  /**
+   * Shown larger, above the partners, labelled “Funded by”. Grid layout only.
+   */
+  fundedBy?: (string | Organization)[] | null;
+  /**
+   * Shown larger, above the partners, labelled “Hosted by”. Grid layout only.
+   */
+  hostedBy?: (string | Organization)[] | null;
+  /**
+   * Logos with no organisation on the hub. Prefer Partner organisations.
+   */
+  images?:
+    | {
+        asset?: (string | null) | Media;
+        alt?: string | null;
+        /**
+         * Shown under the logo in grid layout.
+         */
+        label?: string | null;
+        /**
+         * If set on logos, the grid groups them under type headings.
+         */
+        orgType?:
+          | (
+              | 'ngo'
+              | 'research'
+              | 'university'
+              | 'government'
+              | 'international'
+              | 'company'
+              | 'community'
+              | 'foundation'
+              | 'other'
+            )
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  /**
+   * Only applies to the marquee layout.
+   */
+  motionSpeed?: ('default' | 'slow') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'logoCloud1';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Carousel2Block".
+ */
+export interface Carousel2Block {
+  title?: string | null;
+  description?: string | null;
+  testimonial?: (string | Testimonial)[] | null;
+  /**
+   * Add padding to the section.
+   */
+  padding?: {
+    top?: boolean | null;
+    bottom?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'carousel2';
+}
+/**
+ * Short quotes — a sentence or two with the person's name and role — shown in quote carousels. Full member stories go in Lived experiences.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: string;
+  /**
+   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
+   */
+  sanityUpdatedAt?: string | null;
+  name: string;
+  /**
+   * Role/title, in each language.
+   */
+  jobTitle?: string | null;
+  /**
+   * Deprecated — use the localized Job Title field above.
+   */
+  title?: string | null;
+  image?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  /**
+   * The quote itself, in each language.
+   */
+  quote?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Deprecated — use the localized Testimonial field above.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Rating from 1 to 5 stars.
+   */
+  rating?: number | null;
+  relatedCommunity?: (string | null) | RegionalCommunity;
+  organization?: (string | null) | Organization;
+  featured?: boolean | null;
+  /**
+   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
+   */
+  orderRank?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Pages inside a project. Easiest to add from the project itself: its “Pages in this project” tab.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projectPages".
+ */
+export interface ProjectPage {
+  _projectPages_pages_order?: string | null;
+  id: string;
+  /**
+   * The project this page belongs to.
+   */
+  project: string | Project;
+  title: string;
+  /**
+   * This page's address inside the project: /projects/<project>/<this>. Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  /**
+   * A shorter name for the project's menu. Leave empty to use the title.
+   */
+  menuLabel?: string | null;
+  showInMenu?: boolean | null;
+  /**
+   * Off: every language shows the same sections, with the words translated. On: each language gets its own list.
+   */
+  layoutPerLanguage?: boolean | null;
+  sections?:
+    | (
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  sectionsByLanguage?:
+    | (
+        | Hero1Block
+        | Hero2Block
+        | SectionHeaderBlock
+        | SplitRowBlock
+        | TextSectionBlock
+        | PicturesBlock
+        | Carousel1Block
+        | TimelineRowBlock
+        | FaqsBlock
+        | ContentFeedBlock
+        | KeyFiguresBlock
+        | ChartSectionBlock
+        | DataTableBlock
+        | EventsCalendarBlock
+        | PeopleWidgetBlock
+        | GridRowBlock
+        | RegionMapBlock
+        | CommunityCarouselBlock
+        | AtlasEmbedBlock
+        | Cta1Block
+        | SubmitStoryBannerBlock
+        | FormNewsletterBlock
+        | LogoCloud1Block
+        | Carousel2Block
+      )[]
+    | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  ogImage?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  noindex?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "newsPosts".
  */
@@ -2120,6 +2659,10 @@ export interface NewsPost {
     region?: string | null;
   };
   tags?: (string | Tag)[] | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   sources?:
     | {
         title: string;
@@ -2226,6 +2769,10 @@ export interface Event {
   linkedProject?: string | null;
   relatedCommunity?: (string | null) | RegionalCommunity;
   tags?: (string | Tag)[] | null;
+  /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
   /**
    * Only 'Approved' events are public. Member/project submissions start as 'Pending Review'. Sanity's `status`.
    */
@@ -2337,6 +2884,10 @@ export interface LivedExperience {
   organizations?: (string | Organization)[] | null;
   tags?: (string | Tag)[] | null;
   /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
+  /**
    * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
    */
   suggestedTags?: string[] | null;
@@ -2444,6 +2995,10 @@ export interface ResearchOutput {
   organizations?: (string | Organization)[] | null;
   tags?: (string | Tag)[] | null;
   /**
+   * Pick the project(s) this belongs to. It then appears in that project's lists.
+   */
+  projects?: (string | Project)[] | null;
+  /**
    * Suggested by the submitter. Create the tag in Tags, attach it, then clear this list.
    */
   suggestedTags?: string[] | null;
@@ -2477,757 +3032,6 @@ export interface ResearchOutput {
   orderRank?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "KeyFiguresBlock".
- */
-export interface KeyFiguresBlock {
-  heading?: string | null;
-  items?:
-    | {
-        /**
-         * e.g. 72%, 1,204, $3m, Over 300
-         */
-        value: string;
-        label: string;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  source?: string | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'keyFigures';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ChartSectionBlock".
- */
-export interface ChartSectionBlock {
-  /**
-   * Shown above the chart.
-   */
-  heading?: string | null;
-  chartType: 'bar' | 'groupedBar' | 'stackedBar' | 'line' | 'area' | 'pie' | 'donut';
-  /**
-   * Paste from a spreadsheet: names in the first column, one column of numbers per series, column names in the first row. Or type pairs like: Gazi 72, Vanga 64.
-   */
-  data: string;
-  /**
-   * Type the column name of the series that tells the story. It turns amber; the rest stay blue.
-   */
-  highlight?: string | null;
-  /**
-   * e.g. %, households, °C — shown under the title.
-   */
-  unit?: string | null;
-  /**
-   * One or two sentences for people using screen readers, e.g. 'Most households in Gazi lost income after the 2023 floods.'
-   */
-  alt: string;
-  annotations?:
-    | {
-        atLabel: string;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  threshold?: {
-    value?: number | null;
-    label?: string | null;
-  };
-  caption?: string | null;
-  source?: string | null;
-  sourceUrl?: string | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'chart';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "DataTableBlock".
- */
-export interface DataTableBlock {
-  heading?: string | null;
-  /**
-   * Paste from a spreadsheet: select the cells in Excel or Google Sheets, copy, and paste here. The first row is the header.
-   */
-  data: string;
-  highlight?: string | null;
-  /**
-   * Keeps it in view when the table scrolls sideways on a phone.
-   */
-  firstColumnLabels?: boolean | null;
-  caption?: string | null;
-  source?: string | null;
-  sourceUrl?: string | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'dataTable';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EventsCalendarBlock".
- */
-export interface EventsCalendarBlock {
-  title?: string | null;
-  description?: string | null;
-  /**
-   * Events appear here automatically once approved.
-   */
-  upcomingLimit?: number | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'eventsCalendar';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PeopleWidgetBlock".
- */
-export interface PeopleWidgetBlock {
-  title?: string | null;
-  description?: string | null;
-  limit?: number | null;
-  /**
-   * Visitors can still switch regions.
-   */
-  region?: ('ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'peopleWidget';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "RegionMapBlock".
- */
-export interface RegionMapBlock {
-  title?: string | null;
-  description?: string | null;
-  /**
-   * One newest story per region under the map. Turn off when a Community carousel on the same page already shows it.
-   */
-  showRegionStories?: boolean | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'regionMap';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CommunityCarouselBlock".
- */
-export interface CommunityCarouselBlock {
-  heading?: string | null;
-  intro?: string | null;
-  /**
-   * Leave empty to show every community, in alphabetical order. Taglines are edited on each community.
-   */
-  communities?: (string | RegionalCommunity)[] | null;
-  show?: {
-    members?: boolean | null;
-    stories?: boolean | null;
-    events?: boolean | null;
-    faces?: boolean | null;
-    latest?: boolean | null;
-  };
-  /**
-   * It always stops when a visitor hovers, tabs into it or uses the arrows, and never moves for visitors who ask for less motion.
-   */
-  autoplay?: boolean | null;
-  speed?: ('calm' | 'normal') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'communityCarousel';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "AtlasEmbedBlock".
- */
-export interface AtlasEmbedBlock {
-  region: 'ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam';
-  showBreakdown?: boolean | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'atlasEmbed';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "Cta1Block".
- */
-export interface Cta1Block {
-  tagLine?: string | null;
-  title?: string | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?:
-    | {
-        /**
-         * Button text.
-         */
-        title?: string | null;
-        /**
-         * Full URL (https://…) or an internal path starting with /
-         */
-        href?: string | null;
-        target?: boolean | null;
-        buttonVariant?: {
-          variant?:
-            | (
-                | 'default'
-                | 'secondary'
-                | 'outline'
-                | 'ghost'
-                | 'link'
-                | 'invert'
-                | 'light-invert'
-                | 'destructive'
-                | 'primary'
-              )
-            | null;
-          size?: ('default' | 'lg' | 'wide' | 'sm' | 'thick') | null;
-          stroke?: ('none' | 'light' | 'midnight') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  background?: {
-    type?: ('none' | 'ccm-palette' | 'color' | 'gradient' | 'svg' | 'image') | null;
-    ccmColor?: ('ccm-sky' | 'ccm-water' | 'ccm-sea' | 'ccm-midnight') | null;
-    /**
-     * Hex color code (e.g. #205596)
-     */
-    color?: string | null;
-    gradient?: {
-      direction?: ('to-r' | 'to-l' | 'to-b' | 'to-t' | 'to-br' | 'to-bl' | 'to-tr' | 'to-tl') | null;
-      startColor?: string | null;
-      endColor?: string | null;
-    };
-    svgPattern?: (string | null) | Media;
-    image?: {
-      asset?: (string | null) | Media;
-      alt?: string | null;
-    };
-    lightText?: boolean | null;
-    blobAccent?: boolean | null;
-  };
-  sectionWidth?: ('default' | 'narrow') | null;
-  stackAlign?: ('left' | 'center') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta1';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SubmitStoryBannerBlock".
- */
-export interface SubmitStoryBannerBlock {
-  title?: string | null;
-  subtitle?: string | null;
-  ctaLabel?: string | null;
-  illustration?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'submitStoryBanner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormNewsletterBlock".
- */
-export interface FormNewsletterBlock {
-  consentText?: string | null;
-  buttonText?: string | null;
-  successMessage?: string | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formNewsletter';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LogoCloud1Block".
- */
-export interface LogoCloud1Block {
-  title?: string | null;
-  description?: string | null;
-  /**
-   * Grid: a calm wall of named logos, with Funded by and Hosted by on top. One line: a single row visitors move with arrows or a swipe. Marquee: the old auto-scrolling strip.
-   */
-  layout?: ('grid' | 'carousel' | 'marquee') | null;
-  /**
-   * Each logo links to the organisation's page on the hub. Drag to reorder.
-   */
-  organizations?: (string | Organization)[] | null;
-  /**
-   * Shown larger, above the partners, labelled “Funded by”. Grid layout only.
-   */
-  fundedBy?: (string | Organization)[] | null;
-  /**
-   * Shown larger, above the partners, labelled “Hosted by”. Grid layout only.
-   */
-  hostedBy?: (string | Organization)[] | null;
-  /**
-   * Logos with no organisation on the hub. Prefer Partner organisations.
-   */
-  images?:
-    | {
-        asset?: (string | null) | Media;
-        alt?: string | null;
-        /**
-         * Shown under the logo in grid layout.
-         */
-        label?: string | null;
-        /**
-         * If set on logos, the grid groups them under type headings.
-         */
-        orgType?:
-          | (
-              | 'ngo'
-              | 'research'
-              | 'university'
-              | 'government'
-              | 'international'
-              | 'company'
-              | 'community'
-              | 'foundation'
-              | 'other'
-            )
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  /**
-   * Only applies to the marquee layout.
-   */
-  motionSpeed?: ('default' | 'slow') | null;
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'logoCloud1';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "Carousel2Block".
- */
-export interface Carousel2Block {
-  title?: string | null;
-  description?: string | null;
-  testimonial?: (string | Testimonial)[] | null;
-  /**
-   * Add padding to the section.
-   */
-  padding?: {
-    top?: boolean | null;
-    bottom?: boolean | null;
-  };
-  chapter?: {
-    /**
-     * Starts a chapter in the menu at the top of the page; the sections below join it until the next chapter.
-     */
-    kind?:
-      | (
-          | 'none'
-          | 'overview'
-          | 'agendas'
-          | 'caseStudies'
-          | 'news'
-          | 'events'
-          | 'voices'
-          | 'members'
-          | 'partners'
-          | 'custom'
-        )
-      | null;
-    label?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'carousel2';
-}
-/**
- * Short quotes — a sentence or two with the person's name and role — shown in quote carousels. Full member stories go in Lived experiences.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: string;
-  /**
-   * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
-   */
-  sanityUpdatedAt?: string | null;
-  name: string;
-  /**
-   * Role/title, in each language.
-   */
-  jobTitle?: string | null;
-  /**
-   * Deprecated — use the localized Job Title field above.
-   */
-  title?: string | null;
-  image?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
-  /**
-   * The quote itself, in each language.
-   */
-  quote?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Deprecated — use the localized Testimonial field above.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Rating from 1 to 5 stars.
-   */
-  rating?: number | null;
-  relatedCommunity?: (string | null) | RegionalCommunity;
-  organization?: (string | null) | Organization;
-  featured?: boolean | null;
-  /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
-   */
-  orderRank?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3887,69 +3691,6 @@ export interface ExternalSource {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects".
- */
-export interface Project {
-  id: string;
-  name: string;
-  /**
-   * Leave empty and it is made from the name when you save.
-   */
-  slug: string;
-  /**
-   * Short form or acronym of the project name.
-   */
-  acronym?: string | null;
-  description?: string | null;
-  type?: ('research' | 'implementation' | 'pilot' | 'community' | 'policy' | 'technology' | 'other') | null;
-  /**
-   * Project lifecycle, NOT a moderation gate. See the note at the top of this file.
-   */
-  status?: ('planning' | 'active' | 'completed' | 'on-hold' | 'cancelled') | null;
-  leadOrganization?: (string | null) | Organization;
-  partnerOrganizations?: (string | Organization)[] | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  website?: string | null;
-  logo?: {
-    asset?: (string | null) | Media;
-    alt?: string | null;
-  };
-  /**
-   * Primary location or headquarters of the project.
-   *
-   * @minItems 2
-   * @maxItems 2
-   */
-  location?: [number, number] | null;
-  /**
-   * Areas where the project is active.
-   */
-  coverageArea?:
-    | {
-        /**
-         * @minItems 2
-         * @maxItems 2
-         */
-        location?: [number, number] | null;
-        name?: string | null;
-        description?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * 3–4 focused tags work best (6 max). Hard limit here; a soft warning in Sanity.
-   */
-  tags?: (string | Tag)[] | null;
-  /**
-   * Sanity's LexoRank orderRank string, preserved for editorial ordering.
-   */
-  orderRank?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "workTypes".
  */
 export interface WorkType {
@@ -4256,6 +3997,14 @@ export interface PayloadLockedDocument {
         value: string | DocsChapter;
       } | null)
     | ({
+        relationTo: 'projects';
+        value: string | Project;
+      } | null)
+    | ({
+        relationTo: 'projectPages';
+        value: string | ProjectPage;
+      } | null)
+    | ({
         relationTo: 'newsPosts';
         value: string | NewsPost;
       } | null)
@@ -4294,10 +4043,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'authors';
         value: string | Author;
-      } | null)
-    | ({
-        relationTo: 'projects';
-        value: string | Project;
       } | null)
     | ({
         relationTo: 'media';
@@ -4534,12 +4279,6 @@ export interface Hero1BlockSelect<T extends boolean = true> {
         bottom?: T;
       };
   imagePosition?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4559,12 +4298,6 @@ export interface SectionHeaderBlockSelect<T extends boolean = true> {
       };
   sectionWidth?: T;
   stackAlign?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4586,12 +4319,6 @@ export interface SplitRowBlockSelect<T extends boolean = true> {
         bottom?: T;
       };
   noGap?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4696,12 +4423,6 @@ export interface GridRowBlockSelect<T extends boolean = true> {
   gridColumns?: T;
   cardVariant?: T;
   initialDisplayCount?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4775,12 +4496,6 @@ export interface Carousel2BlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4838,12 +4553,6 @@ export interface Cta1BlockSelect<T extends boolean = true> {
       };
   sectionWidth?: T;
   stackAlign?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4874,12 +4583,6 @@ export interface LogoCloud1BlockSelect<T extends boolean = true> {
         bottom?: T;
       };
   motionSpeed?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4935,12 +4638,6 @@ export interface Hero2BlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -4989,12 +4686,6 @@ export interface Carousel1BlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5017,12 +4708,6 @@ export interface TimelineRowBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5043,12 +4728,6 @@ export interface FaqsBlockSelect<T extends boolean = true> {
     | {
         top?: T;
         bottom?: T;
-      };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
       };
   id?: T;
   blockName?: T;
@@ -5071,6 +4750,7 @@ export interface ContentFeedBlockSelect<T extends boolean = true> {
         audiences?: T;
         tags?: T;
         organizations?: T;
+        projects?: T;
         featuredOnly?: T;
         upcomingOnly?: T;
       };
@@ -5086,12 +4766,6 @@ export interface ContentFeedBlockSelect<T extends boolean = true> {
       };
   emptyTitle?: T;
   emptyText?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5109,12 +4783,6 @@ export interface EventsCalendarBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5127,12 +4795,6 @@ export interface PeopleWidgetBlockSelect<T extends boolean = true> {
   description?: T;
   limit?: T;
   region?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5144,12 +4806,6 @@ export interface RegionMapBlockSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   showRegionStories?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5160,12 +4816,6 @@ export interface RegionMapBlockSelect<T extends boolean = true> {
 export interface AtlasEmbedBlockSelect<T extends boolean = true> {
   region?: T;
   showBreakdown?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5189,12 +4839,6 @@ export interface SubmitStoryBannerBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5212,12 +4856,6 @@ export interface FormNewsletterBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5233,12 +4871,6 @@ export interface TextSectionBlockSelect<T extends boolean = true> {
     | {
         top?: T;
         bottom?: T;
-      };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
       };
   id?: T;
   blockName?: T;
@@ -5265,12 +4897,6 @@ export interface PicturesBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5294,12 +4920,6 @@ export interface KeyFiguresBlockSelect<T extends boolean = true> {
     | {
         top?: T;
         bottom?: T;
-      };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
       };
   id?: T;
   blockName?: T;
@@ -5337,12 +4957,6 @@ export interface ChartSectionBlockSelect<T extends boolean = true> {
         top?: T;
         bottom?: T;
       };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5363,12 +4977,6 @@ export interface DataTableBlockSelect<T extends boolean = true> {
     | {
         top?: T;
         bottom?: T;
-      };
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
       };
   id?: T;
   blockName?: T;
@@ -5392,12 +5000,6 @@ export interface CommunityCarouselBlockSelect<T extends boolean = true> {
       };
   autoplay?: T;
   speed?: T;
-  chapter?:
-    | T
-    | {
-        kind?: T;
-        label?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5920,6 +5522,201 @@ export interface DocsChaptersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  id?: T;
+  name?: T;
+  slug?: T;
+  layoutPerLanguage?: T;
+  sections?:
+    | T
+    | {
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  sectionsByLanguage?:
+    | T
+    | {
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  pages?: T;
+  description?: T;
+  acronym?: T;
+  type?: T;
+  stage?: T;
+  coverImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  regions?: T;
+  communities?: T;
+  leadOrganization?: T;
+  partnerOrganizations?: T;
+  startDate?: T;
+  endDate?: T;
+  website?: T;
+  logo?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  location?: T;
+  coverageArea?:
+    | T
+    | {
+        location?: T;
+        name?: T;
+        description?: T;
+        id?: T;
+      };
+  tags?: T;
+  meta_title?: T;
+  meta_description?: T;
+  ogImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  noindex?: T;
+  orderRank?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projectPages_select".
+ */
+export interface ProjectPagesSelect<T extends boolean = true> {
+  _projectPages_pages_order?: T;
+  id?: T;
+  project?: T;
+  title?: T;
+  slug?: T;
+  menuLabel?: T;
+  showInMenu?: T;
+  layoutPerLanguage?: T;
+  sections?:
+    | T
+    | {
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  sectionsByLanguage?:
+    | T
+    | {
+        hero1?: T | Hero1BlockSelect<T>;
+        hero2?: T | Hero2BlockSelect<T>;
+        sectionHeader?: T | SectionHeaderBlockSelect<T>;
+        splitRow?: T | SplitRowBlockSelect<T>;
+        textSection?: T | TextSectionBlockSelect<T>;
+        pictures?: T | PicturesBlockSelect<T>;
+        carousel1?: T | Carousel1BlockSelect<T>;
+        timelineRow?: T | TimelineRowBlockSelect<T>;
+        faqs?: T | FaqsBlockSelect<T>;
+        contentFeed?: T | ContentFeedBlockSelect<T>;
+        keyFigures?: T | KeyFiguresBlockSelect<T>;
+        chart?: T | ChartSectionBlockSelect<T>;
+        dataTable?: T | DataTableBlockSelect<T>;
+        eventsCalendar?: T | EventsCalendarBlockSelect<T>;
+        peopleWidget?: T | PeopleWidgetBlockSelect<T>;
+        gridRow?: T | GridRowBlockSelect<T>;
+        regionMap?: T | RegionMapBlockSelect<T>;
+        communityCarousel?: T | CommunityCarouselBlockSelect<T>;
+        atlasEmbed?: T | AtlasEmbedBlockSelect<T>;
+        cta1?: T | Cta1BlockSelect<T>;
+        submitStoryBanner?: T | SubmitStoryBannerBlockSelect<T>;
+        formNewsletter?: T | FormNewsletterBlockSelect<T>;
+        logoCloud1?: T | LogoCloud1BlockSelect<T>;
+        carousel2?: T | Carousel2BlockSelect<T>;
+      };
+  meta_title?: T;
+  meta_description?: T;
+  ogImage?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  noindex?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "newsPosts_select".
  */
 export interface NewsPostsSelect<T extends boolean = true> {
@@ -5960,6 +5757,7 @@ export interface NewsPostsSelect<T extends boolean = true> {
         region?: T;
       };
   tags?: T;
+  projects?: T;
   sources?:
     | T
     | {
@@ -6057,6 +5855,7 @@ export interface EventsSelect<T extends boolean = true> {
   linkedProject?: T;
   relatedCommunity?: T;
   tags?: T;
+  projects?: T;
   moderationStatus?: T;
   submittedBy?: T;
   reviewNotes?: T;
@@ -6083,6 +5882,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         caption?: T;
       };
   tags?: T;
+  projects?: T;
   suggestedTags?: T;
   topic?: T;
   layout?: T;
@@ -6188,6 +5988,7 @@ export interface LivedExperiencesSelect<T extends boolean = true> {
       };
   organizations?: T;
   tags?: T;
+  projects?: T;
   suggestedTags?: T;
   featured?: T;
   moderationStatus?: T;
@@ -6271,6 +6072,7 @@ export interface ResearchOutputsSelect<T extends boolean = true> {
   relatedCommunities?: T;
   organizations?: T;
   tags?: T;
+  projects?: T;
   suggestedTags?: T;
   moderationStatus?: T;
   submittedBy?: T;
@@ -6324,6 +6126,7 @@ export interface AgendasSelect<T extends boolean = true> {
   organizations?: T;
   regionalCommunities?: T;
   tags?: T;
+  projects?: T;
   totalDownloadCount?: T;
   featured?: T;
   accessLevel?: T;
@@ -6420,43 +6223,6 @@ export interface AuthorsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects_select".
- */
-export interface ProjectsSelect<T extends boolean = true> {
-  id?: T;
-  name?: T;
-  slug?: T;
-  acronym?: T;
-  description?: T;
-  type?: T;
-  status?: T;
-  leadOrganization?: T;
-  partnerOrganizations?: T;
-  startDate?: T;
-  endDate?: T;
-  website?: T;
-  logo?:
-    | T
-    | {
-        asset?: T;
-        alt?: T;
-      };
-  location?: T;
-  coverageArea?:
-    | T
-    | {
-        location?: T;
-        name?: T;
-        description?: T;
-        id?: T;
-      };
-  tags?: T;
-  orderRank?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

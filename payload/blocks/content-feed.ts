@@ -125,6 +125,14 @@ export const contentFeed: Block = {
           filterOptions: { showOnSite: { not_equals: false } },
         },
         {
+          name: "projects",
+          label: "Project",
+          type: "relationship",
+          relationTo: "projects",
+          hasMany: true,
+          admin: { description: "Only what is part of these projects. On a project's own page, that project is used when this is empty." },
+        },
+        {
           name: "featuredOnly",
           label: "Featured only",
           type: "checkbox",

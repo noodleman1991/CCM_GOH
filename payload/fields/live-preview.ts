@@ -36,3 +36,15 @@ export function livePreviewAt(path: (data: Record<string, unknown>, locale: stri
   };
 }
 
+
+/**
+ * Live preview through `/api/preview?<query>`, for documents whose address
+ * the form can't build on its own — a project page knows only its project's
+ * id, so the preview route looks the project up (2026-11-20).
+ */
+export function livePreviewVia(query: (data: Record<string, unknown>, locale: string) => string): LivePreviewConfig {
+  return {
+    url: ({ data, locale, req }) => `${siteOrigin(req)}/api/preview?${query((data ?? {}) as Record<string, unknown>, locale?.code ?? "en")}`,
+    breakpoints: livePreview.breakpoints,
+  };
+}

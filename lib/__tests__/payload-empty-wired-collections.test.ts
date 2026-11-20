@@ -1,7 +1,7 @@
 import { externalNeedsWebsite } from "@/payload/fields/event-rules";
 import { describe, expect, it } from "vitest";
 import type { CollectionConfig, Field } from "payload";
-import { isAnyone, isEditor, isEditorField, moderationApprovedOnly } from "@/payload/access";
+import { isAnyone, isEditor, isEditorField, moderationApprovedOnly, publishedOnly } from "@/payload/access";
 import { Events } from "@/payload/collections/events";
 import { Projects } from "@/payload/collections/projects";
 import { urlValidate } from "@/payload/fields/validation";
@@ -14,8 +14,17 @@ type WithValidate = { name?: string; validate?: (v: unknown, o: never) => string
  * check against, these tests pin the schema itself.
  */
 
-const named = (c: CollectionConfig, name: string): Field | undefined =>
-  c.fields.find((f): f is Field & { name: string } => "name" in f && f.name === name);
+/** A field by name, looking inside tabs, rows and collapsibles too (projects' form is tabbed since 2026-11-20). */
+const findIn = (fields: Field[], name: string): Field | undefined => {
+  for (const f of fields) {
+    if ("name" in f && f.name === name) return f;
+    const inner = f.type === "tabs" ? f.tabs.flatMap((t) => t.fields) : "fields" in f && !("name" in f) ? (f.fields as Field[]) : null;
+    const found = inner ? findIn(inner, name) : undefined;
+    if (found) return found;
+  }
+  return undefined;
+};
+const named = (c: CollectionConfig, name: string): Field | undefined => findIn(c.fields, name);
 
 describe("the empty-but-wired collections", () => {
   it.each([
@@ -114,8 +123,8 @@ describe("the empty-but-wired collections", () => {
   });
 
   describe("projects", () => {
-    it("keeps status as a lifecycle field, distinct from events' moderationStatus", () => {
-      const field = named(Projects, "status") as { options: { value: string }[] };
+    it("keeps the lifecycle as its own field, distinct from events' moderationStatus (named stage since 2026-11-20)", () => {
+      const field = named(Projects, "stage") as { options: { value: string }[] };
       expect(field).toBeDefined();
       expect(field.options.map((o) => o.value)).toEqual([
         "planning",
@@ -127,7 +136,7 @@ describe("the empty-but-wired collections", () => {
       expect(named(Projects, "moderationStatus")).toBeUndefined();
     });
 
-    it("does not enable drafts, which is what makes any status-named field safe", () => {
+    it("has drafts only because the lifecycle field is not named status (renamed to stage, 2026-11-20)", () => {
       // A Payload field named `status` collides with Payload's own `_status`
       // at the Postgres enum-type level once drafts are on. This pairing is
       // safe only while versions stays off; if this test ever fails, rename
@@ -141,12 +150,17 @@ describe("the empty-but-wired collections", () => {
       // `_id == $id || _id == "drafts." + $id`, a genuinely drafts-visible
       // event read, so `versions: { drafts: true }` on events is a legitimate
       // Phase 3 option and nothing here should stand in its way.
-      expect(Projects.versions).toBeUndefined();
-      expect(named(Projects, "status")).toBeDefined();
+      //
+      // 2026-11-20: projects became pages with drafts, so — as this test asked —
+      // the lifecycle field was renamed to `stage` first (migration
+      // 20261120_074641_projects_as_pages copies status into stage).
+      expect(Projects.versions).toMatchObject({ drafts: expect.anything() });
+      expect(named(Projects, "status")).toBeUndefined();
+      expect(named(Projects, "stage")).toBeDefined();
     });
 
-    it("reads publicly, having no moderation field to gate on", () => {
-      expect(Projects.access?.read).toBe(isAnyone);
+    it("shows visitors published projects only, now that projects have drafts", () => {
+      expect(Projects.access?.read).toBe(publishedOnly);
     });
 
     it("maps Sanity's explicit four-language description object onto a localized field", () => {

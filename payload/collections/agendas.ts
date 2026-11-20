@@ -6,6 +6,7 @@ import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { searchSyncAfterChange, searchSyncAfterDelete } from "@/payload/hooks/search-sync";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { projectsField } from "@/payload/fields/projects";
 
 /**
  * Mirrors sanity/schemas/documents/agenda.ts. Verified against production_2
@@ -101,6 +102,7 @@ export const Agendas: CollectionConfig = {
     relationshipField("organizations", "organizations", { hasMany: true, label: "Publishing Organizations" }),
     relationshipField("regionalCommunities", "regionalCommunities", { hasMany: true, label: "Regional Communities" }),
     relationshipField("tags", "tags", { hasMany: true }),
+    projectsField(),
     { name: "totalDownloadCount", type: "number", defaultValue: 0, admin: { readOnly: true } },
     { name: "featured", type: "checkbox", index: true, defaultValue: false, label: "Featured Agenda" },
     {

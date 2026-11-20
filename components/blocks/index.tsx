@@ -27,7 +27,7 @@ interface BlocksProps {
     /** Staff only: the whole page in the admin, as one floating pill. */
     pageEdit?: { href: string; label: string };
     /** The page's community, so its sections (feeds, header, members) know it. */
-    context?: { communityId?: string; communitySlug?: string; communityRegion?: string | null };
+    context?: { communityId?: string; communitySlug?: string; communityRegion?: string | null; projectId?: string };
 }
 
 
@@ -70,6 +70,7 @@ export default function Blocks({ blocks, locale, userId, editHref, editLabel, pa
                             communityId={context?.communityId}
                             communitySlug={context?.communitySlug}
                             communityRegion={context?.communityRegion}
+                            projectId={context?.projectId}
                             locale={locale}
                             isRTL={rtl}
                             userId={userId} // Pass userId for download tracking

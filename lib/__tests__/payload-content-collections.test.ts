@@ -158,10 +158,13 @@ describe("payload content collections", () => {
     ).toBe(true);
   });
 
-  it("does not port 'projects'/'project' relationship fields — the target document type has zero live documents in production_2", () => {
-    for (const c of [CaseStudies, LivedExperiences, NewsPosts, ExternalSources]) {
-      expect(findField(c.fields, "projects")).toBeUndefined();
+  it("links hub content to its projects (2026-11-20) — but not external sources or testimonials", () => {
+    // The Sanity 'projects' fields weren't ported (no live projects then). Projects
+    // became pages on 2026-11-20 with a fresh "Part of project" field instead.
+    for (const c of [CaseStudies, LivedExperiences, NewsPosts]) {
+      expect(findField(c.fields, "projects")).toMatchObject({ type: "relationship", relationTo: "projects", hasMany: true });
     }
+    expect(findField(ExternalSources.fields, "projects")).toBeUndefined();
     expect(findField(Testimonials.fields, "project")).toBeUndefined();
   });
 

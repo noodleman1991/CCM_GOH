@@ -14,7 +14,9 @@ describe("publish state", () => {
     for (const item of [...c.collections, ...(c.globals ?? [])]) {
       const drafts = typeof item.versions === "object" && item.versions && "drafts" in item.versions && item.versions.drafts;
       if (!drafts) continue;
-      expect([item.slug, "name" in item.fields[0] ? item.fields[0].name : null]).toEqual([item.slug, "publishState"]);
+      // Payload's own hidden fields (e.g. the order field an orderable join adds) don't count: editors never see them.
+      const first = item.fields.find((f) => !(f.admin && "hidden" in f.admin && f.admin.hidden));
+      expect([item.slug, first && "name" in first ? first.name : null]).toEqual([item.slug, "publishState"]);
     }
   });
   it("renames the draft buttons", async () => {

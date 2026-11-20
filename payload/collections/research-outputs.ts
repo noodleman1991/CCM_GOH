@@ -6,6 +6,7 @@ import { localizedRichText, localizedText, localizedTextarea } from "@/payload/f
 import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { projectsField } from "@/payload/fields/projects";
 
 /**
  * Mirrors sanity/schemas/documents/research-output.ts. Verified against
@@ -171,6 +172,7 @@ export const ResearchOutputs: CollectionConfig = {
     relationshipField("relatedCommunities", "regionalCommunities", { hasMany: true, label: "Regional Communities" }),
     relationshipField("organizations", "organizations", { hasMany: true }),
     relationshipField("tags", "tags", { hasMany: true }),
+    projectsField(),
     {
       // Free-text tags the submitter proposed and no existing tag matched
       // (lib/tags/fuzzy.ts). Editors only: create the tag in Tags, attach it

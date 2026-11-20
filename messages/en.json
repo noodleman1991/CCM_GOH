@@ -3478,5 +3478,29 @@
     "you": "You",
     "noMessages": "No messages yet",
     "new": "New"
+  },
+  "projects": {
+    "title": "Projects",
+    "intro": "Research and action the hub's members run together — what each set out to do, how, and what they found.",
+    "empty": "No projects yet. Check back soon.",
+    "kicker": "Project",
+    "overview": "Overview",
+    "menu": "This project's pages",
+    "years": {
+      "range": "{start}–{end}",
+      "since": "Since {start}",
+      "until": "Until {end}"
+    },
+    "lead": "Led by",
+    "partners": "With",
+    "website": "Project website",
+    "stage": {
+      "planning": "Planning",
+      "active": "Active",
+      "completed": "Completed",
+      "on-hold": "On hold",
+      "cancelled": "Cancelled"
+    },
+    "viewProject": "See the project"
   }
 }

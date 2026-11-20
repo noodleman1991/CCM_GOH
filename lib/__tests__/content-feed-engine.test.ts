@@ -147,3 +147,12 @@ describe("viewAllLink", () => {
     ).toBeNull();
   });
 });
+
+describe("normalizeFeedSettings — projects (2026-11-20)", () => {
+  it("keeps a project filter", () => {
+    expect(normalizeFeedSettings({ filters: { projectIds: ["p1"] } }).filters.projectIds).toEqual(["p1"]);
+  });
+  it("has none by default", () => {
+    expect(normalizeFeedSettings({}).filters.projectIds).toEqual([]);
+  });
+});

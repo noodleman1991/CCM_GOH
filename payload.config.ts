@@ -26,6 +26,7 @@ import { Pages } from "./payload/collections/pages";
 import { RegionalCommunityPages } from "./payload/collections/regional-community-pages";
 import { Events } from "./payload/collections/events";
 import { Projects } from "./payload/collections/projects";
+import { ProjectPages } from "./payload/collections/project-pages";
 import { globals } from "./payload/globals";
 import { withPublishState } from "./payload/fields/publish-state";
 import { hideFromLeads } from "./payload/access/leads";
@@ -137,6 +138,9 @@ export default buildConfig({
     RegionalCommunities,
     RegionalCommunityPages,
     DocsChapters,
+    // Projects: each project's page, then the pages inside projects (2026-11-20)
+    Projects,
+    ProjectPages,
     // Hub content
     NewsPosts,
     ExternalSources,
@@ -149,7 +153,6 @@ export default buildConfig({
     // People & organisations
     Organizations,
     Authors,
-    Projects,
     // Media
     Media,
     Files,

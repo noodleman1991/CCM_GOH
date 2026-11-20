@@ -12,6 +12,7 @@ import {
 import { externalNeedsWebsite } from "@/payload/fields/event-rules";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { projectsField } from "@/payload/fields/projects";
 
 /**
  * Mirrors sanity/schemas/documents/event.ts.
@@ -185,6 +186,7 @@ export const Events: CollectionConfig = {
     },
     relationshipField("relatedCommunity", "regionalCommunities", { label: "Regional community" }),
     relationshipField("tags", "tags", { hasMany: true }),
+    projectsField(),
     {
       // Studio's approve / request-revision / reject document actions, as
       // buttons inside the document. A `ui` field has no database column, so
