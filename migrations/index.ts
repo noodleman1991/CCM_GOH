@@ -28,6 +28,7 @@ import * as migration_20261120_055659_sections_data_and_communities from './2026
 import * as migration_20261120_074641_projects_as_pages from './20261120_074641_projects_as_pages';
 import * as migration_20261120_075448_feed_project_filter from './20261120_075448_feed_project_filter';
 import * as migration_20261120_202729_page_parent from './20261120_202729_page_parent';
+import * as migration_20261120_210655_reader_documents from './20261120_210655_reader_documents';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261120_202729_page_parent.up,
     down: migration_20261120_202729_page_parent.down,
-    name: '20261120_202729_page_parent'
+    name: '20261120_202729_page_parent',
+  },
+  {
+    up: migration_20261120_210655_reader_documents.up,
+    down: migration_20261120_210655_reader_documents.down,
+    name: '20261120_210655_reader_documents'
   },
 ];

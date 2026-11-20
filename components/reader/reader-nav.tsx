@@ -7,16 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { GLOBAL_AGENDA, readerHref } from "@/lib/reader/resolve-path";
 
 type Chapter = { slug: string; title: string; order: number };
 
-function ChapterList({ chapters, currentSlug }: { chapters: Chapter[]; currentSlug: string }) {
+function ChapterList({ chapters, currentSlug, doc }: { chapters: Chapter[]; currentSlug: string; doc: string }) {
   return (
     <nav className="space-y-0.5">
       {chapters.map((c) => (
         <Link
           key={c.slug}
-          href={`/reader/${c.slug}`}
+          href={readerHref(doc, c.slug)}
           className={cn(
             "block rounded-md px-3 py-2 text-sm transition-colors",
             c.slug === currentSlug
@@ -32,7 +33,8 @@ function ChapterList({ chapters, currentSlug }: { chapters: Chapter[]; currentSl
   );
 }
 
-export function ReaderNav({ chapters, currentSlug }: { chapters: Chapter[]; currentSlug: string }) {
+/** `doc` is the document's address; the Global Agenda's chapters sit at /reader/<chapter>. */
+export function ReaderNav({ chapters, currentSlug, doc = GLOBAL_AGENDA }: { chapters: Chapter[]; currentSlug: string; doc?: string }) {
   const t = useTranslations("reader");
 
   return (
@@ -48,7 +50,7 @@ export function ReaderNav({ chapters, currentSlug }: { chapters: Chapter[]; curr
           </DrawerTrigger>
           <DrawerContent>
             <div className="max-h-[70dvh] overflow-y-auto p-4">
-              <ChapterList chapters={chapters} currentSlug={currentSlug} />
+              <ChapterList chapters={chapters} currentSlug={currentSlug} doc={doc} />
             </div>
           </DrawerContent>
         </Drawer>
@@ -62,7 +64,7 @@ export function ReaderNav({ chapters, currentSlug }: { chapters: Chapter[]; curr
             {t("chapters")}
           </p>
           <ScrollArea className="h-[calc(100dvh-8rem)] pe-2">
-            <ChapterList chapters={chapters} currentSlug={currentSlug} />
+            <ChapterList chapters={chapters} currentSlug={currentSlug} doc={doc} />
           </ScrollArea>
         </div>
       </aside>

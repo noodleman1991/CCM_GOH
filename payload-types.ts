@@ -71,9 +71,10 @@ export interface Config {
     regionalCommunities: RegionalCommunity;
     specialCommunities: SpecialCommunity;
     regionalCommunityPages: RegionalCommunityPage;
-    docsChapters: DocsChapter;
     projects: Project;
     projectPages: ProjectPage;
+    readerDocuments: ReaderDocument;
+    docsChapters: DocsChapter;
     newsPosts: NewsPost;
     externalSources: ExternalSource;
     events: Event;
@@ -101,15 +102,19 @@ export interface Config {
     projects: {
       pages: 'projectPages';
     };
+    readerDocuments: {
+      chapters: 'docsChapters';
+    };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     regionalCommunities: RegionalCommunitiesSelect<false> | RegionalCommunitiesSelect<true>;
     specialCommunities: SpecialCommunitiesSelect<false> | SpecialCommunitiesSelect<true>;
     regionalCommunityPages: RegionalCommunityPagesSelect<false> | RegionalCommunityPagesSelect<true>;
-    docsChapters: DocsChaptersSelect<false> | DocsChaptersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     projectPages: ProjectPagesSelect<false> | ProjectPagesSelect<true>;
+    readerDocuments: ReaderDocumentsSelect<false> | ReaderDocumentsSelect<true>;
+    docsChapters: DocsChaptersSelect<false> | DocsChaptersSelect<true>;
     newsPosts: NewsPostsSelect<false> | NewsPostsSelect<true>;
     externalSources: ExternalSourcesSelect<false> | ExternalSourcesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
@@ -3601,6 +3606,49 @@ export interface GridCaseStudyBlock {
   blockType: 'gridCaseStudy';
 }
 /**
+ * A long document people read chapter by chapter, with a menu of chapters and footnotes. Add its chapters from the Chapters tab.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "readerDocuments".
+ */
+export interface ReaderDocument {
+  id: string;
+  title: string;
+  /**
+   * The document's address: /reader/<this>. Leave empty and it is made from the title when you save.
+   */
+  slug: string;
+  /**
+   * The project this document comes from, if any.
+   */
+  project?: (string | null) | Project;
+  /**
+   * The report (research output) this is the online version of. That report's page then offers “Read in the reader”.
+   */
+  researchOutput?: (string | null) | ResearchOutput;
+  /**
+   * One or two sentences: shown under the title and wherever the document is listed.
+   */
+  summary?: string | null;
+  /**
+   * Shown where the document is listed or featured.
+   */
+  cover?: {
+    asset?: (string | null) | Media;
+    alt?: string | null;
+  };
+  chapters?: {
+    docs?: (string | DocsChapter)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * One chapter of a document in the reader. Chapters with no document belong to the Global Research and Action Agenda.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "docsChapters".
  */
@@ -3611,20 +3659,21 @@ export interface DocsChapter {
    */
   sanityUpdatedAt?: string | null;
   /**
-   * Which long-form document this chapter belongs to (e.g. 'global-agenda').
+   * The document this chapter is part of. Leave empty for the Global Research and Action Agenda.
    */
+  document?: (string | null) | ReaderDocument;
   collection: string;
   title: string;
   /**
-   * Leave empty and it is made from the title when you save.
+   * The chapter's address in the reader. Leave empty and it is made from the title when you save.
    */
   slug: string;
   /**
-   * Position in the chapter list (Cover = 1).
+   * The chapter's place in the document: 1 comes first.
    */
   order: number;
   /**
-   * The chapter content — headings, figures, links, callouts.
+   * The chapter itself: headings become its “On this page” menu; footnotes are numbered for you.
    */
   body?: {
     root: {
@@ -3643,6 +3692,7 @@ export interface DocsChapter {
   } | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3997,16 +4047,20 @@ export interface PayloadLockedDocument {
         value: string | RegionalCommunityPage;
       } | null)
     | ({
-        relationTo: 'docsChapters';
-        value: string | DocsChapter;
-      } | null)
-    | ({
         relationTo: 'projects';
         value: string | Project;
       } | null)
     | ({
         relationTo: 'projectPages';
         value: string | ProjectPage;
+      } | null)
+    | ({
+        relationTo: 'readerDocuments';
+        value: string | ReaderDocument;
+      } | null)
+    | ({
+        relationTo: 'docsChapters';
+        value: string | DocsChapter;
       } | null)
     | ({
         relationTo: 'newsPosts';
@@ -5512,21 +5566,6 @@ export interface GridCaseStudyBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "docsChapters_select".
- */
-export interface DocsChaptersSelect<T extends boolean = true> {
-  id?: T;
-  sanityUpdatedAt?: T;
-  collection?: T;
-  title?: T;
-  slug?: T;
-  order?: T;
-  body?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
@@ -5716,6 +5755,45 @@ export interface ProjectPagesSelect<T extends boolean = true> {
         alt?: T;
       };
   noindex?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "readerDocuments_select".
+ */
+export interface ReaderDocumentsSelect<T extends boolean = true> {
+  id?: T;
+  title?: T;
+  slug?: T;
+  project?: T;
+  researchOutput?: T;
+  summary?: T;
+  cover?:
+    | T
+    | {
+        asset?: T;
+        alt?: T;
+      };
+  chapters?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docsChapters_select".
+ */
+export interface DocsChaptersSelect<T extends boolean = true> {
+  id?: T;
+  sanityUpdatedAt?: T;
+  document?: T;
+  collection?: T;
+  title?: T;
+  slug?: T;
+  order?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

@@ -340,14 +340,23 @@ interface DocsChapterRow {
  * no localized fields at all — `title` is a bare string on all 12 documents —
  * so there is no locale to resolve here and none is requested.
  */
+/**
+ * A document's chapters (2026-11-20): by the address they were saved under
+ * (the hidden `collection`, "global-agenda" for the Agenda) or by their
+ * document's current address — so renaming a document doesn't lose them.
+ */
+function chaptersOf(document: string): Where {
+  return { or: [{ collection: { equals: document } }, { "document.slug": { equals: document } }] };
+}
+
 export async function getDocsChapters(collection: string): Promise<DocsChapter[]> {
-  const result = await query<Paginated<DocsChapterRow>>({
+  const result = await queryPreviewable<Paginated<DocsChapterRow>>({
     type: "find",
     collection: "docsChapters",
     depth: 0,
     pagination: false,
     sort: "order",
-    where: { collection: { equals: collection } },
+    where: chaptersOf(collection),
     select: { slug: true, title: true, order: true },
   });
   return (result?.docs ?? []).map((row) => ({
@@ -370,13 +379,13 @@ export async function getDocsChapters(collection: string): Promise<DocsChapter[]
  * the same `null` here, which is what `notFound()` upstream is written for.
  */
 export async function getDocsChapter(collection: string, slug: string): Promise<DocsChapterDetail | null> {
-  const result = await query<Paginated<DocsChapterRow>>({
+  const result = await queryPreviewable<Paginated<DocsChapterRow>>({
     type: "find",
     collection: "docsChapters",
     depth: 2,
     limit: 1,
     pagination: false,
-    where: { and: [{ collection: { equals: collection } }, { slug: { equals: slug } }] },
+    where: { and: [chaptersOf(collection), { slug: { equals: slug } }] },
   });
   const row = result?.docs?.[0];
   if (!row) return null;

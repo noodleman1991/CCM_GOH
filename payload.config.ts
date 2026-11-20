@@ -27,6 +27,7 @@ import { RegionalCommunityPages } from "./payload/collections/regional-community
 import { Events } from "./payload/collections/events";
 import { Projects } from "./payload/collections/projects";
 import { ProjectPages } from "./payload/collections/project-pages";
+import { ReaderDocuments } from "./payload/collections/reader-documents";
 import { globals } from "./payload/globals";
 import { withPublishState } from "./payload/fields/publish-state";
 import { hideFromLeads } from "./payload/access/leads";
@@ -137,10 +138,12 @@ export default buildConfig({
     Pages,
     RegionalCommunities,
     RegionalCommunityPages,
-    DocsChapters,
     // Projects: each project's page, then the pages inside projects (2026-11-20)
     Projects,
     ProjectPages,
+    // Reports & reader: long documents and their chapters (2026-11-20)
+    ReaderDocuments,
+    DocsChapters,
     // Hub content
     NewsPosts,
     ExternalSources,
