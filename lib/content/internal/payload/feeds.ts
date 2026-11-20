@@ -26,6 +26,7 @@ import type { TypedCardItem, TypedCardType } from "@/lib/cards/type-style";
 import type { FeedCard, FeedContext, FeedFilters, FeedKind, FeedPick } from "@/lib/content/feeds/types";
 import { localized, type LocalizedRaw } from "@/lib/content/internal/localized";
 import { blurDataURL, imageUrl } from "@/lib/content/internal/payload-image-source";
+import { youtubeThumbnail } from "@/lib/youtube";
 import { query } from "@/lib/content/internal/payload-source";
 import { isRegionCode } from "@/lib/maps/region-codes";
 import { MODERATION, type ModerationRule } from "@/lib/content/internal/payload/system";
@@ -44,7 +45,7 @@ interface KindConfig {
   tags: string | null;
   /** The Where path to the organisations it's linked to, or `null` when it has none. */
   organizations: string | null;
-  image: "image" | "coverImage" | null;
+  image: "image" | "coverImage" | "thumbnail" | null;
   excerpt: "excerpt" | "description";
   place: "locationDisplayText" | "place.text" | null;
 }
@@ -91,8 +92,9 @@ const KINDS: Record<FeedKind, KindConfig> = {
     community: "region",
     tags: "tags",
     organizations: "organizations",
-    // Its `thumbnail` is video-only; cards use the tinted placeholder, as the homepage does.
-    image: null,
+    // Its `thumbnail` upload when there is one; otherwise toCard falls back to
+    // the video's own YouTube still, so story cards don't all look alike.
+    image: "thumbnail",
     excerpt: "description",
     place: "place.text",
   },
@@ -260,7 +262,7 @@ function toCard(kind: FeedKind, row: Row, locale: FeedContext["locale"]): FeedCa
     href: website ?? (kind === "agendas" ? agendaDocument(row) : null) ?? config.href(slug),
     ...(website ? { external: true } : {}),
     excerpt: inLocale(row[config.excerpt], locale),
-    image: image ? imageUrl(image, { width: 800 }) || null : null,
+    image: (image ? imageUrl(image, { width: 800 }) || null : null) ?? (kind === "livedExperiences" ? youtubeThumbnail(text(row.videoUrl), text(row.videoLink)) : null),
     imageLqip: image ? (blurDataURL(image) ?? null) : null,
     place: config.place ? text(pathValue(row, config.place)) : null,
     date: when,
