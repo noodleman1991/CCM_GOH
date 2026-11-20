@@ -86,10 +86,14 @@ describe("payload content collections", () => {
     expect(Testimonials.versions).toMatchObject({ drafts: true });
   });
 
-  it("does not enable versions.drafts on the six collections with zero real Sanity drafts", () => {
-    for (const c of [ResearchOutputs, Agendas, DocsChapters, ProfilePrompts, ExternalSources, CaseStudyDrafts]) {
+  it("does not enable versions.drafts on the five collections with zero real Sanity drafts", () => {
+    for (const c of [ResearchOutputs, Agendas, ProfilePrompts, ExternalSources, CaseStudyDrafts]) {
       expect(c.versions).toBeFalsy();
     }
+  });
+
+  it("gives reader chapters drafts (2026-11-20: a chapter can be prepared before it goes live)", () => {
+    expect(DocsChapters.versions).toMatchObject({ drafts: expect.anything() });
   });
 
   it("keeps a moderation 'moderationStatus' field distinct from Payload's built-in _status on the three collections that have one in Sanity (caseStudy, livedExperience, researchOutput) — newsPost has none in the schema", () => {
@@ -206,8 +210,8 @@ describe("payload content collections", () => {
   // gates it (moderationApprovedOnly); externalSources gates on its own
   // `approved` boolean (approvedOnly); newsPosts/testimonials have _status
   // but no moderationStatus, so publishedOnly is correct as-is;
-  // agendas/docsChapters/profilePrompts have neither, so isAnyone is
-  // correct; caseStudyDrafts is private per-user autosave data, read by its
+  // agendas/profilePrompts have neither, so isAnyone is correct;
+  // docsChapters got drafts on 2026-11-20, so it is publishedOnly; caseStudyDrafts is private per-user autosave data, read by its
   // owner or an editor and nobody else.
   it("pins each collection's read access to the correct function — the one axis with a security consequence", () => {
     const expected: Array<[CollectionConfig, unknown]> = [
@@ -216,7 +220,7 @@ describe("payload content collections", () => {
       [ResearchOutputs, moderationApprovedOnly],
       [Agendas, isAnyone],
       [NewsPosts, publishedOnly],
-      [DocsChapters, isAnyone],
+      [DocsChapters, publishedOnly],
       [Testimonials, publishedOnly],
       [ProfilePrompts, isAnyone],
       [ExternalSources, approvedOnly],

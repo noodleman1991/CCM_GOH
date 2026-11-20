@@ -571,20 +571,21 @@ describe("getSitemapEntries, answered by Payload", () => {
   });
 });
 
-describe("getDocsChapters, answered by Payload", () => {
+describe("getDocsChapters, answered by Payload (preview-aware since chapters got drafts, 2026-11-20)", () => {
   it("passes the collection through as a where clause and orders by `order`", async () => {
     onPayload();
-    mockPayloadQuery.mockResolvedValue({ docs: [{ id: "c1", slug: "intro", title: "Intro", order: 1 }] });
+    mockPayloadQueryPreviewable.mockResolvedValue({ docs: [{ id: "c1", slug: "intro", title: "Intro", order: 1 }] });
     const result = await getDocsChapters("global-agenda");
     expect(result).toEqual([{ slug: "intro", title: "Intro", order: 1 }]);
-    expect(whereOf(mockPayloadQuery)).toEqual({ collection: { equals: "global-agenda" } });
-    expect((mockPayloadQuery.mock.calls[0]?.[0] as { sort?: string }).sort).toBe("order");
+    // By the address they were saved under or their document's current one (2026-11-20).
+    expect(whereOf(mockPayloadQueryPreviewable)).toEqual({ or: [{ collection: { equals: "global-agenda" } }, { "document.slug": { equals: "global-agenda" } }] });
+    expect((mockPayloadQueryPreviewable.mock.calls[0]?.[0] as { sort?: string }).sort).toBe("order");
     expect(mockQuery).not.toHaveBeenCalled();
   });
 
   it("propagates a failure — the original client.fetch call had no try/catch", async () => {
     onPayload();
-    mockPayloadQuery.mockRejectedValue(new Error("upstream 500"));
+    mockPayloadQueryPreviewable.mockRejectedValue(new Error("upstream 500"));
     await expect(getDocsChapters("global-agenda")).rejects.toThrow("upstream 500");
   });
 });
@@ -592,23 +593,23 @@ describe("getDocsChapters, answered by Payload", () => {
 describe("getDocsChapter, answered by Payload", () => {
   it("passes collection + slug through as a where clause", async () => {
     onPayload();
-    mockPayloadQuery.mockResolvedValue({ docs: [{ id: "c1", title: "Intro", order: 1, body: null }] });
+    mockPayloadQueryPreviewable.mockResolvedValue({ docs: [{ id: "c1", title: "Intro", order: 1, body: null }] });
     const result = await getDocsChapter("global-agenda", "intro");
     expect(result).toEqual({ title: "Intro", order: 1, body: [] });
-    expect(whereOf(mockPayloadQuery)).toEqual({
-      and: [{ collection: { equals: "global-agenda" } }, { slug: { equals: "intro" } }],
+    expect(whereOf(mockPayloadQueryPreviewable)).toEqual({
+      and: [{ or: [{ collection: { equals: "global-agenda" } }, { "document.slug": { equals: "global-agenda" } }] }, { slug: { equals: "intro" } }],
     });
   });
 
   it("returns null when there's no matching chapter", async () => {
     onPayload();
-    mockPayloadQuery.mockResolvedValue({ docs: [] });
+    mockPayloadQueryPreviewable.mockResolvedValue({ docs: [] });
     await expect(getDocsChapter("global-agenda", "missing")).resolves.toBeNull();
   });
 
   it("converts the Lexical body to Portable Text and rebuilds Sanity's asset projection on embedded images", async () => {
     onPayload();
-    mockPayloadQuery.mockResolvedValue({
+    mockPayloadQueryPreviewable.mockResolvedValue({
       docs: [
         {
           id: "c1",
