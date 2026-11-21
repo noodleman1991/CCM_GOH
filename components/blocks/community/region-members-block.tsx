@@ -30,7 +30,9 @@ export async function RegionMembersBlock({
 
   return (
     <SectionContainer>
-      <div className="mx-auto max-w-6xl px-4 @content-sm/page:px-6 @content-lg/page:px-8">
+      {/* SectionContainer already sets the width and side gutters — a second
+          set here indented this section from the headings around it. */}
+      <div>
         <div className="mb-6 @content-md/page:mb-8 text-center">
           <h2 className={cn("font-bold font-heading text-ccm-midnight text-balance", heading("md"))}>
             {title?.trim() || t("communityMembers")}

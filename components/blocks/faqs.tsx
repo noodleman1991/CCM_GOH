@@ -32,7 +32,9 @@ export default function FAQs({ padding, faqs, locale = "en" }: FAQProps) {
 
   return (
     <SectionContainer padding={padding}>
-      <div className="max-w-6xl mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8">
+      {/* SectionContainer already sets the width and side gutters — a second
+          set here indented this section from the headings around it. */}
+      <div>
         {faqs && faqs?.length > 0 && (
           <Accordion className="space-y-4" type="multiple">
           {faqs.map((faq) => {

@@ -13,7 +13,9 @@ export default function TimelineRow({
 
   return (
     <SectionContainer padding={padding}>
-      <div className="max-w-6xl mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8">
+      {/* SectionContainer already sets the width and side gutters — a second
+          set here indented this section from the headings around it. */}
+      <div>
         {timelines && timelines?.length > 0 && (
           <div className="max-w-[48rem] mx-auto">
           {timelines?.map((timeline, index) => (
