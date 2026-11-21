@@ -11,11 +11,17 @@
  *
  * The document lives at the address "global-agenda", which the reader shows at
  * /reader itself; its chapters keep their addresses. Safe to run twice.
+ *
+ * It publishes nothing an editor hasn't (2026-11-21): a chapter with
+ * unpublished changes keeps them unpublished and a chapter never published
+ * stays a draft (saveKeepingDrafts); a document already there with
+ * unpublished changes is left as it is. The dry run lists each case.
  */
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import fr from "../../messages/fr.json";
 import ar from "../../messages/ar.json";
+import { draftStateOf, saveKeepingDrafts, type DraftState } from "../../payload/lib/save-keeping-drafts";
 
 type Row = Record<string, unknown>;
 const ADDRESS = "global-agenda";
@@ -35,6 +41,7 @@ async function main() {
     ...(production ? { allowProduction: true } : {}),
   });
   const payload = await getPayloadInstance();
+  const drafts = payload as unknown as Parameters<typeof saveKeepingDrafts>[0];
   const context = IMPORT_WRITE_CONTEXT;
   const say = (line: string) => console.log(`${execute ? "" : "[dry run] "}${line}`);
 
@@ -44,22 +51,33 @@ async function main() {
     await payload.find({ collection: "docsChapters", where: { collection: { equals: ADDRESS } }, depth: 0, draft: true, overrideAccess: true, pagination: false, sort: "order" })
   ).docs as unknown as Row[];
 
+  const states = async (rows: Row[]) => {
+    const counts: Record<DraftState, number> = { published: 0, pending: 0, unpublished: 0 };
+    for (const c of rows) counts[await draftStateOf(drafts, "docsChapters", c.id)] += 1;
+    return `${counts.published} published, ${counts.pending} with unpublished changes (kept unpublished), ${counts.unpublished} never published (kept as drafts)`;
+  };
+
   if (revert) {
     const linked = existing ? chapters.filter((c) => String(c.document ?? "") === String(existing.id)) : [];
-    say(`Unlink ${linked.length} chapters and delete the document${existing ? "" : " (none found)"}.`);
+    say(`Unlink ${linked.length} chapters (${await states(linked)}) and delete the document${existing ? "" : " (none found)"}.`);
     if (!execute) return process.exit(0);
-    for (const c of linked) {
-      await payload.update({ collection: "docsChapters", id: String(c.id), data: { document: null, _status: "published" } as never, overrideAccess: true, context });
-    }
+    for (const c of linked) await saveKeepingDrafts(drafts, { collection: "docsChapters", id: String(c.id), data: { document: null }, context });
     if (existing) await payload.delete({ collection: "readerDocuments", id: String(existing.id), overrideAccess: true, context });
     console.log("Done.");
     return process.exit(0);
   }
 
   const report = (await payload.find({ collection: "researchOutputs", where: { slug: { equals: REPORT } }, depth: 0, overrideAccess: true, limit: 1 })).docs[0] as unknown as Row | undefined;
-  say(`${existing ? "Keep" : "Create"} the document "${TITLES.en}" at /reader${report ? `, the online version of the report "${REPORT}"` : " (report not found: not linked)"}.`);
+  // A document already there is only updated when it is published with nothing pending.
+  const documentState = existing ? await draftStateOf(drafts, "readerDocuments", existing.id) : null;
+  const leaveDocument = documentState !== null && documentState !== "published";
+  say(
+    leaveDocument
+      ? `Leave the document "${TITLES.en}" as it is: it has ${documentState === "pending" ? "unpublished changes" : "never been published"}. Publish or discard that in the admin, then run this again to fill in its titles and report.`
+      : `${existing ? "Keep" : "Create"} the document "${TITLES.en}" at /reader${report ? `, the online version of the report "${REPORT}"` : " (report not found: not linked)"}.`,
+  );
   const unlinked = chapters.filter((c) => !c.document);
-  say(`Link ${unlinked.length} of ${chapters.length} Global Agenda chapters to it.`);
+  say(`Link ${unlinked.length} of ${chapters.length} Global Agenda chapters to it: ${await states(unlinked)}.`);
   if (!execute) return process.exit(0);
 
   let id = existing ? String(existing.id) : null;
@@ -72,15 +90,15 @@ async function main() {
       data: { title: TITLES.en, slug: ADDRESS, ...(report ? { researchOutput: report.id } : {}), _status: "published" } as never,
     });
     id = String(created.id);
-  } else if (report && !existing?.researchOutput) {
+  } else if (!leaveDocument && report && !existing?.researchOutput) {
     await payload.update({ collection: "readerDocuments", id, locale: "en", data: { researchOutput: report.id, _status: "published" } as never, overrideAccess: true, context });
   }
-  for (const locale of ["es", "fr", "ar"] as const) {
-    await payload.update({ collection: "readerDocuments", id, locale, data: { title: TITLES[locale], _status: "published" } as never, overrideAccess: true, context });
+  if (!leaveDocument) {
+    for (const locale of ["es", "fr", "ar"] as const) {
+      await payload.update({ collection: "readerDocuments", id, locale, data: { title: TITLES[locale], _status: "published" } as never, overrideAccess: true, context });
+    }
   }
-  for (const c of unlinked) {
-    await payload.update({ collection: "docsChapters", id: String(c.id), data: { document: id, _status: "published" } as never, overrideAccess: true, context });
-  }
+  for (const c of unlinked) await saveKeepingDrafts(drafts, { collection: "docsChapters", id: String(c.id), data: { document: id }, context });
   const after = (await payload.find({ collection: "docsChapters", where: { document: { equals: id } }, depth: 0, overrideAccess: true, pagination: false })).docs as unknown as Row[];
   const kept = after.every((c) => c.collection === ADDRESS);
   console.log(`Linked: the document has ${after.length} chapters; their addresses ${kept ? "are unchanged" : "CHANGED — check"}.`);

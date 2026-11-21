@@ -115,7 +115,10 @@ describe("cascadeAddress", () => {
     const req = {
       context: {},
       payload: {
-        findByID: vi.fn(async ({ id, draft }: { id: string; draft?: boolean }) => (draft ? (latest[id] ?? { _status: "published" }) : null)),
+        // The newest version (draft: true) and the live page as each child row says.
+        findByID: vi.fn(async ({ id, draft }: { id: string; draft?: boolean }) =>
+          draft ? (latest[id] ?? { _status: "published" }) : (Object.values(children).flat().find((c) => c.id === id) ?? null),
+        ),
         find: vi.fn(async ({ where }: { where: { parent: { equals: string } } }) => ({ docs: children[where.parent.equals] ?? [] })),
         update,
         db: { updateOne },

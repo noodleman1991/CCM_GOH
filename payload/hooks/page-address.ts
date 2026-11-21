@@ -1,4 +1,5 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, Validate } from "payload";
+import { saveKeepingDrafts } from "@/payload/lib/save-keeping-drafts";
 
 /**
  * Sub-pages (2026-11-20). A page with a parent lives under the parent's
@@ -97,10 +98,8 @@ const MAX_CASCADE_DEPTH = 10;
  * an editor presses Publish the newest version already has the new address.
  * Each sub-page is checked against where it should be instead.
  *
- * A sub-page with unpublished changes keeps them unpublished: its live page
- * moves alone (the address and nothing else), and its draft follows as a
- * draft. Saving it as usual would have published the draft — or taken the
- * live page offline.
+ * A sub-page with unpublished changes keeps them unpublished, and one never
+ * published stays unpublished (saveKeepingDrafts).
  *
  * A saved draft moves nothing: the live addresses change when the change
  * goes live.
@@ -133,15 +132,7 @@ async function moveSubPages(payload: PayloadLike, parentId: string, parentSlug: 
     if (typeof child.slug !== "string") continue;
     const address = joinAddress(parentSlug, leafOf(child.slug));
     if (address === child.slug) continue;
-    const latest = (await payload
-      .findByID({ collection: "pages", id: child.id, draft: true, depth: 0, overrideAccess: true, disableErrors: true, req })
-      .catch(() => null)) as { _status?: unknown } | null;
-    if (latest?._status === "draft") {
-      if (child._status === "published") await payload.db.updateOne({ collection: "pages", id: child.id, data: { slug: address }, req });
-      await payload.update({ collection: "pages", id: child.id, draft: true, data: { slug: address }, depth: 0, overrideAccess: true, req, context: saving });
-    } else {
-      await payload.update({ collection: "pages", id: child.id, data: { slug: address }, depth: 0, overrideAccess: true, req, context: saving });
-    }
+    await saveKeepingDrafts(payload, { collection: "pages", id: child.id, data: { slug: address }, req, context: saving });
     await moveSubPages(payload, String(child.id), address, req, context, depth + 1);
   }
 }
