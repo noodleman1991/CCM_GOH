@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Return type is `unknown` (not Promise) because some tests use mockReturnValue
 // with a plain object — the action `await`s it either way.
@@ -402,7 +402,13 @@ describe("nextContactRequestState (pure)", () => {
 describe("requestContact state machine (mocked Prisma)", () => {
   beforeEach(() => {
     db.user.findUnique.mockResolvedValue({ id: "u2", openToCollaboration: true });
+    // The action reads the real clock; the rows below are dated from NOW. Without
+    // this, "declined 2 days ago" became 68 days ago by 2026-11-21 and the
+    // cooldown test failed (only Date is faked, so promises still settle).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
   });
+  afterEach(() => vi.useRealTimers());
 
   it("is rate limited per requesting user (20 / hour), keyed on the Clerk user id", async () => {
     db.contactRequest.findUnique.mockResolvedValueOnce(null);
