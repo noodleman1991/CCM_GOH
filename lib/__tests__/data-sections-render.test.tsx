@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/i18n/navigation", () => ({ Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 // The enlarge dialog needs the app's message provider; these tests are about layout.
 vi.mock("@/components/ui/zoomable-image", () => ({
   ZoomableImage: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
@@ -11,6 +12,7 @@ import DataTable from "@/components/blocks/data/data-table";
 import KeyFigures from "@/components/blocks/data/key-figures";
 import ChartFigure from "@/components/blocks/data/chart-figure";
 import PictureLayout from "@/components/blocks/picture-layout";
+import TextSection from "@/components/blocks/text-section";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
@@ -107,5 +109,23 @@ describe("Picture layout", () => {
     const out = html(<PictureLayout layout="grid" items={[{ ...items[0], credit: "A. Person" }]} locale="en" />);
     expect(out).toContain("Caption a");
     expect(out).toContain("A. Person");
+  });
+});
+
+describe("sections line up with the page's other sections", () => {
+  // The section frame already pads the sides; padding again inside it pushed
+  // the text ~30px in from the headings above and below (reported 2026-11-21).
+  const sidePadding = (out: string) => out.match(/@content-lg\/page:px-8/g)?.length ?? 0;
+  const body = [{ _type: "block", _key: "b1", style: "normal", markDefs: [], children: [{ _type: "span", _key: "s1", text: "Working alongside", marks: [] }] }];
+  const pic = { asset: { _id: "a", url: "https://cdn.example.org/a.jpg", metadata: { dimensions: { width: 1200, height: 800 } } }, alt: "A" };
+
+  it.each([
+    ["text", () => <TextSection body={body as never} locale="en" />],
+    ["wide text", () => <TextSection body={body as never} width="wide" locale="en" />],
+    ["pictures", () => <PictureLayout layout="grid" items={[{ _key: "a", image: pic, caption: null, credit: null }] as never} />],
+    ["data table", () => <DataTable data={"Region\tShare\nSSA\t72%"} locale="en" />],
+    ["chart", () => <ChartFigure svg="<svg></svg>" caption="Income lost" locale="en" />],
+  ])("the %s section pads its sides once", (_name, el) => {
+    expect(sidePadding(html(el()))).toBe(1);
   });
 });

@@ -55,7 +55,7 @@ export default function ChartFigure({ svg, alt, caption, source, sourceUrl, loca
   if (embedded) return <div className="my-10">{figure}</div>;
   return (
     <SectionContainer padding={padding}>
-      <div className="mx-auto max-w-4xl px-4 @content-sm/page:px-6 @content-lg/page:px-8">{figure}</div>
+      <div className="mx-auto max-w-4xl">{figure}</div>
     </SectionContainer>
   );
 }

@@ -121,7 +121,7 @@ export default function DataTable({
   if (embedded) return <div className="my-8">{figure}</div>;
   return (
     <SectionContainer padding={padding}>
-      <div className="mx-auto max-w-5xl px-4 @content-sm/page:px-6 @content-lg/page:px-8">{figure}</div>
+      <div className="mx-auto max-w-5xl">{figure}</div>
     </SectionContainer>
   );
 }

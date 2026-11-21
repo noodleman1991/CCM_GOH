@@ -41,7 +41,7 @@ export default function PictureLayout({ heading, layout = "grid", items, padding
 
   return (
     <SectionContainer padding={padding}>
-      <div className={cn("mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8", kind === "full" ? "max-w-5xl" : "max-w-6xl")}>
+      <div className={cn("mx-auto", kind === "full" ? "max-w-5xl" : "max-w-6xl")}>
         {heading && <h2 className={cn("mb-5 font-heading font-bold text-ccm-midnight text-balance", headingScale("md"))}>{heading}</h2>}
         <div className={cn("grid gap-3 @content-md/page:gap-5", GRID[kind])}>
           {pictures.map((picture, index) => {

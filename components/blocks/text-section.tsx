@@ -16,7 +16,7 @@ export default function TextSection({ body, width = "reading", padding, locale =
   if (!body || body.length === 0) return null;
   return (
     <SectionContainer padding={padding}>
-      <div className={cn("mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8", width === "wide" ? "max-w-5xl" : "max-w-prose")}>
+      <div className={cn("mx-auto", width === "wide" ? "max-w-5xl" : "max-w-prose")}>
         <div className="text-base leading-relaxed @content-md/page:text-lg">
           <PortableTextRenderer value={body} locale={locale} isRTL={isRTL(locale)} />
         </div>
