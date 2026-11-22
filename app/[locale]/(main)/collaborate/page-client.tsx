@@ -49,15 +49,14 @@ interface CollaboratePageClientProps {
     /** Only people open to collaborating (`?open=1`). */
     open?: boolean
   }
-  /** Rendered inside the Collaborate tabs shell — the parent owns the page
-   *  container and header, so skip both here. */
+  /** The parent page owns the container and header, so skip both here. */
   embedded?: boolean
 }
 
-/** The filters live on the People tab, so every filter change stays on it (it fell back to Projects). */
+/** Search and filters live on Collaborate → People. */
 function collaborateHref(params: URLSearchParams): string {
-  params.set('tab', 'people')
-  return `/collaborate?${params.toString()}`
+  const qs = params.toString()
+  return `/collaborate/people${qs ? `?${qs}` : ''}`
 }
 
 export function CollaboratePageClient({

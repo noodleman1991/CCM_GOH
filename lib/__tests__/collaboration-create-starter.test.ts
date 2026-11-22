@@ -46,17 +46,17 @@ describe("createCollaboration with an idea to start from", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("seeds the idea's plan in the creator's language", async () => {
-    const res = await createCollaboration({ title: "حلقة", visibility: "MEMBERS", starter: "emotionsCircle", locale: "ar" });
+    const res = await createCollaboration({ title: "قصة", visibility: "MEMBERS", starter: "livedExperience", locale: "ar" });
     expect(res).toEqual({ ok: true, id: "c1" });
     const seed = seedOf();
-    expect(seed?.stages).toEqual(["التحضير", "الدعوة", "اللقاء", "التأمل والمراجعة"]);
-    expect(seed?.tasks).toHaveLength(3);
-    expect(seed?.doc.title).toBe("ابدأ من هنا");
+    expect(seed?.stages).toEqual(["الاتفاق معًا", "التسجيل", "الكتابة", "موافقته الأخيرة"]);
+    expect(seed?.tasks).toHaveLength(4);
+    expect(seed?.doc.title).toBe("القصة");
   });
 
   it("falls back to English when no language is given", async () => {
-    await createCollaboration({ title: "Brief", visibility: "MEMBERS", starter: "policyBrief" });
-    expect(seedOf()?.stages[0]).toBe("Gather evidence");
+    await createCollaboration({ title: "Report", visibility: "MEMBERS", starter: "researchOutput" });
+    expect(seedOf()?.stages[0]).toBe("Scope it");
   });
 
   it("uses the general seed without an idea", async () => {

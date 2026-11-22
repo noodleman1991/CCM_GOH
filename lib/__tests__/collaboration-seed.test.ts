@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { STARTER_STAGES, STARTER_DOC_TITLE, starterDocContent, seedWorkspace } from "@/lib/collaboration/seed";
 import { isTiptapDoc } from "@/lib/collaboration/doc-content";
+import { OUTPUT_TYPES } from "@/lib/collaboration/outputs";
 import { STARTERS, STARTER_IDS, buildStarterSeed, isStarterId } from "@/lib/collaboration/starters";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
@@ -80,15 +81,29 @@ describe("workspace starters", () => {
     }
   });
 
-  it("a starter seed is a valid editor doc with its questions and care note", () => {
-    const seed = buildStarterSeed("emotionsCircle", translator("en"));
-    expect(seed.stages).toEqual(["Prepare", "Invite", "Meet", "Reflect"]);
-    expect(seed.tasks).toHaveLength(3);
+  it("a starter's doc follows its submission form: outline, care note, consent checklist", () => {
+    const seed = buildStarterSeed("livedExperience", translator("en"));
+    expect(seed.stages).toEqual(["Agree together", "Record", "Write it up", "Their final yes"]);
+    expect(seed.tasks).toHaveLength(4);
+    expect(seed.doc.title).toBe("Our story");
     expect(isTiptapDoc(seed.doc.content)).toBe(true);
     const json = JSON.stringify(seed.doc.content);
     expect(json).toContain('"infoBox"');
+    expect(json).toContain("nothing is submitted without their yes");
+    expect(json).toContain("The full story");
     expect(json).toContain('"taskList"');
-    expect(json).toContain("support, not therapy");
+    expect(json).toContain("They know they can ask for it to be taken down");
+  });
+
+  it("a starter without a care note or checklist leaves them out", () => {
+    const json = JSON.stringify(buildStarterSeed("researchOutput", translator("en")).doc.content);
+    expect(json).not.toContain('"infoBox"');
+    expect(json).not.toContain('"taskList"');
+    expect(json).toContain("Key findings");
+  });
+
+  it("starters are exactly the hub's output types", () => {
+    expect([...STARTER_IDS].sort()).toEqual(OUTPUT_TYPES.map((o) => o.type).sort());
   });
 
   it("seedWorkspace puts each first task in its stage, in order", async () => {
@@ -99,13 +114,13 @@ describe("workspace starters", () => {
       task: { create: vi.fn(async () => ({ id: "t" })) },
       collaborationDoc: { create: vi.fn(async () => ({ id: "d1" })) },
     };
-    const seed = buildStarterSeed("emotionsCircle", translator("ar"));
+    const seed = buildStarterSeed("event", translator("ar"));
     await seedWorkspace(tx as unknown as Parameters<typeof seedWorkspace>[0], "c1", "u1", seed);
 
     expect(tx.planStage.create).toHaveBeenCalledTimes(4);
     const tasks = tx.task.create.mock.calls.map((c) => (c as unknown as [{ data: { stageId: string; order: number; title: string } }])[0].data);
-    // Two tasks in the first stage (orders 0 and 1), one in the second.
-    expect(tasks.map((t) => [t.stageId, t.order])).toEqual([["st0", 0], ["st0", 1], ["st1", 0]]);
+    // Two tasks in the first stage (orders 0 and 1), then one each in stages 2 and 4.
+    expect(tasks.map((t) => [t.stageId, t.order])).toEqual([["st0", 0], ["st0", 1], ["st1", 0], ["st3", 0]]);
     expect(tasks[0].title).toBe(seed.tasks[0].title);
     expect(tx.collaborationDoc.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ title: seed.doc.title }) })
@@ -113,7 +128,8 @@ describe("workspace starters", () => {
   });
 
   it("isStarterId accepts only known starters", () => {
-    expect(isStarterId("policyBrief")).toBe(true);
+    expect(isStarterId("caseStudy")).toBe(true);
+    expect(isStarterId("policyBrief")).toBe(false);
     expect(isStarterId("nope")).toBe(false);
     expect(isStarterId(undefined)).toBe(false);
   });

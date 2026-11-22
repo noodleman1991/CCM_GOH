@@ -5,11 +5,9 @@ import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
+  FlaskConical,
   HeartHandshake,
-  Landmark,
-  Languages,
-  LifeBuoy,
-  Microscope,
   Plus,
   type LucideIcon,
 } from "lucide-react";
@@ -18,20 +16,19 @@ import { CreateCollaborationDialog } from "@/components/collaboration/create-col
 import { STARTER_IDS, starterStageKeys, type StarterId } from "@/lib/collaboration/starters";
 import { cn } from "@/lib/utils";
 
+// The same icons the hub uses for these content types (workspace Outputs).
 const LOOK: Record<StarterId, { icon: LucideIcon; tone: string }> = {
-  codesignStudy: { icon: Microscope, tone: "bg-ccm-sky/25 text-ccm-sea" },
-  emotionsCircle: { icon: HeartHandshake, tone: "bg-ccm-amber/20 text-ccm-midnight" },
-  policyBrief: { icon: Landmark, tone: "bg-ccm-water/15 text-ccm-sea" },
-  toolkit: { icon: BookOpen, tone: "bg-ccm-sky/25 text-ccm-sea" },
-  translateAdapt: { icon: Languages, tone: "bg-ccm-amber/20 text-ccm-midnight" },
-  climateEvent: { icon: LifeBuoy, tone: "bg-ccm-water/15 text-ccm-sea" },
+  caseStudy: { icon: BookOpen, tone: "bg-ccm-sky/25 text-ccm-sea" },
+  researchOutput: { icon: FlaskConical, tone: "bg-ccm-water/15 text-ccm-sea" },
+  livedExperience: { icon: HeartHandshake, tone: "bg-ccm-amber/20 text-ccm-midnight" },
+  event: { icon: CalendarDays, tone: "bg-ccm-sky/25 text-ccm-sea" },
 };
 
 /**
- * "Ideas to start from": the kinds of work this community does together.
- * Each opens the new-workspace form with that idea's plan shown, and the
- * workspace starts with those stages, first tasks and a doc of questions
- * (lib/collaboration/starters.ts). A blank workspace is one click away.
+ * "Make something together": a workspace starts from one of the things the
+ * hub publishes. Each opens the new-workspace form with its plan shown; the
+ * workspace begins with those stages, first tasks and a doc outlined like
+ * that submission form (lib/collaboration/starters.ts). Blank is one click.
  */
 export function StarterIdeas({ id }: { id: string }) {
   const t = useTranslations("collabSpace");
@@ -59,7 +56,7 @@ export function StarterIdeas({ id }: { id: string }) {
         </Button>
       </div>
 
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {STARTER_IDS.map((starter) => {
           const { icon: Icon, tone } = LOOK[starter];
           const stages = starterStageKeys(starter).map((key) => ts(key));

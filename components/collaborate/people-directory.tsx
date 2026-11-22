@@ -18,7 +18,52 @@ import { routing } from "@/i18n/routing";
 
 type Locale = (typeof routing.locales)[number];
 
-const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
+export const PEOPLE_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const GRID = PEOPLE_GRID;
+
+/** "In common" labels for a card: shared themes, fields, kinds of work and
+ *  regions, in the viewer's language, at most three. */
+export function useInCommon(
+  communities: Array<{ id: string; name: string; regionalName: string | null }>,
+  focusTopicLabels: Record<string, string>
+) {
+  const tNav = useTranslations("navigation");
+  const tWork = useTranslations("profile.work.types");
+  const tExpertise = useTranslations("profile.work.expertise");
+  const regionLabel = (id: string) => {
+    const c = communities.find((x) => x.id === id);
+    if (!c) return null;
+    return c.regionalName && REGION_KEY[c.regionalName] ? tNav(`regions.${REGION_KEY[c.regionalName]}`) : c.name;
+  };
+  return (p: DirectoryPerson): string[] =>
+    [
+      ...p.common.focusTopics.map((v) => focusTopicLabels[v]),
+      ...p.common.expertiseAreas.map((v) => tExpertise(keyFor(EXPERTISE_KEY, v))),
+      ...p.common.workTypes.map((v) => tWork(keyFor(WORK_TYPE_KEY, v))),
+      ...p.common.regionIds.map(regionLabel),
+    ]
+      .filter((x): x is string => Boolean(x))
+      .slice(0, 3);
+}
+
+/** The prompt shown when the viewer hasn't said what they work on yet. */
+export function AddFocusPrompt() {
+  const t = useTranslations("collaborate");
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4 sm:flex-row sm:items-center">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ccm-sky/20 text-ccm-sea">
+        <Compass className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-heading font-semibold text-ccm-midnight">{t("people.addFocusTitle")}</p>
+        <p className="text-sm text-muted-foreground">{t("people.addFocusBody")}</p>
+      </div>
+      <Button asChild variant="outline" className="min-h-[44px] shrink-0">
+        <Link href="/dashboard/profile/edit">{t("people.addFocusCta")}</Link>
+      </Button>
+    </div>
+  );
+}
 
 /**
  * Collaborate → People: the closest matches first ("People who share your
@@ -45,29 +90,12 @@ export function PeopleDirectoryView({
   onClear: () => void;
 }) {
   const t = useTranslations("collaborate");
-  const tNav = useTranslations("navigation");
-  const tWork = useTranslations("profile.work.types");
-  const tExpertise = useTranslations("profile.work.expertise");
   const locale = useLocale() as Locale;
   const access = useCollaboration();
   const [people, setPeople] = useState<DirectoryPerson[]>(directory.people);
   const [statuses, setStatuses] = useState(initialStatuses);
   const [pending, startLoading] = useTransition();
-
-  const regionLabel = (id: string) => {
-    const c = communities.find((x) => x.id === id);
-    if (!c) return null;
-    return c.regionalName && REGION_KEY[c.regionalName] ? tNav(`regions.${REGION_KEY[c.regionalName]}`) : c.name;
-  };
-  const inCommon = (p: DirectoryPerson): string[] =>
-    [
-      ...p.common.focusTopics.map((v) => focusTopicLabels[v]),
-      ...p.common.expertiseAreas.map((v) => tExpertise(keyFor(EXPERTISE_KEY, v))),
-      ...p.common.workTypes.map((v) => tWork(keyFor(WORK_TYPE_KEY, v))),
-      ...p.common.regionIds.map(regionLabel),
-    ]
-      .filter((x): x is string => Boolean(x))
-      .slice(0, 3);
+  const inCommon = useInCommon(communities, focusTopicLabels);
 
   const more = () =>
     startLoading(async () => {
@@ -118,20 +146,7 @@ export function PeopleDirectoryView({
         </section>
       )}
 
-      {!filtered && !viewerHasFocus && (
-        <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4 sm:flex-row sm:items-center">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ccm-sky/20 text-ccm-sea">
-            <Compass className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-heading font-semibold text-ccm-midnight">{t("people.addFocusTitle")}</p>
-            <p className="text-sm text-muted-foreground">{t("people.addFocusBody")}</p>
-          </div>
-          <Button asChild variant="outline" className="min-h-[44px] shrink-0">
-            <Link href="/dashboard/profile/edit">{t("people.addFocusCta")}</Link>
-          </Button>
-        </div>
-      )}
+      {!filtered && !viewerHasFocus && <AddFocusPrompt />}
 
       {!filtered && access.people && !viewerOpen && <OpenToCollaborateCard initiallyOpen={false} />}
 

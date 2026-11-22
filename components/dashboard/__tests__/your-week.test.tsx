@@ -26,6 +26,6 @@ describe("your week", () => {
   it("welcomes someone with nothing on yet, with three ways in", () => {
     show([]);
     expect(screen.getByText("Nothing on your plate yet")).toBeTruthy();
-    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/events", "/dashboard/submissions", "/collaborate?tab=people"]);
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/events", "/dashboard/submissions", "/collaborate/people"]);
   });
 });

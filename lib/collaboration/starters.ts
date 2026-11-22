@@ -1,9 +1,11 @@
 /**
- * Ideas to start a workspace from: the kinds of collaboration that happen at
- * the meeting point of climate action and mental health. Each starter seeds
- * a new workspace with a plan shaped for that work (stages + first tasks)
- * and a first doc with the questions worth answering together, in the
- * creator's language.
+ * What a workspace can start from: the things this hub publishes. People
+ * here collaborate to make a case study, a research output, a lived-
+ * experience story or an event, and each of those already has a submission
+ * form. A starter seeds the new workspace with a plan for making that thing
+ * (stages + first tasks) and a first doc whose outline follows that form's
+ * own sections, so what the group writes together can go straight into the
+ * submission from Outputs.
  *
  * Structure lives here; every word lives in messages/<locale>.json under
  * `collabStarters.<id>` so the seed is translated, not hardcoded. Pure: used
@@ -12,14 +14,8 @@
 
 import type { WorkspaceSeed } from "./seed";
 
-export const STARTER_IDS = [
-  "codesignStudy",
-  "emotionsCircle",
-  "policyBrief",
-  "toolkit",
-  "translateAdapt",
-  "climateEvent",
-] as const;
+/** Ids match the hub output types (lib/collaboration/outputs.ts). */
+export const STARTER_IDS = ["caseStudy", "researchOutput", "livedExperience", "event"] as const;
 export type StarterId = (typeof STARTER_IDS)[number];
 
 type StarterShape = {
@@ -27,19 +23,19 @@ type StarterShape = {
   stages: number;
   /** First tasks: [stage index, task key]. */
   tasks: [number, string][];
-  /** Doc prompt keys p1… */
-  prompts: number;
-  /** A care note at the top of the doc (wellbeing, consent, safety). */
+  /** Outline sections s1… (a heading and a one-line hint each). */
+  sections: number;
+  /** A care note at the top of the doc (consent, wellbeing). */
   note: boolean;
+  /** A checklist c1… after the outline (e.g. the storyteller's consent). */
+  checklist: number;
 };
 
 export const STARTERS: Record<StarterId, StarterShape> = {
-  codesignStudy: { stages: 4, tasks: [[0, "t1"], [1, "t2"], [3, "t3"]], prompts: 3, note: true },
-  emotionsCircle: { stages: 4, tasks: [[0, "t1"], [0, "t2"], [1, "t3"]], prompts: 3, note: true },
-  policyBrief: { stages: 4, tasks: [[0, "t1"], [2, "t2"], [3, "t3"]], prompts: 3, note: true },
-  toolkit: { stages: 4, tasks: [[0, "t1"], [2, "t2"], [3, "t3"]], prompts: 3, note: false },
-  translateAdapt: { stages: 4, tasks: [[0, "t1"], [2, "t2"], [3, "t3"]], prompts: 3, note: false },
-  climateEvent: { stages: 4, tasks: [[0, "t1"], [1, "t2"], [3, "t3"]], prompts: 3, note: true },
+  caseStudy: { stages: 4, tasks: [[0, "t1"], [1, "t2"], [2, "t3"], [3, "t4"]], sections: 6, note: true, checklist: 0 },
+  researchOutput: { stages: 4, tasks: [[0, "t1"], [1, "t2"], [2, "t3"], [3, "t4"]], sections: 5, note: false, checklist: 0 },
+  livedExperience: { stages: 4, tasks: [[0, "t1"], [1, "t2"], [2, "t3"], [3, "t4"]], sections: 4, note: true, checklist: 3 },
+  event: { stages: 4, tasks: [[0, "t1"], [0, "t2"], [1, "t3"], [3, "t4"]], sections: 5, note: true, checklist: 0 },
 };
 
 export function isStarterId(v: unknown): v is StarterId {
@@ -55,6 +51,10 @@ type Translate = (key: string) => string;
 
 const text = (t: string, marks?: { type: string }[]) => ({ type: "text", text: t, ...(marks ? { marks } : {}) });
 const para = (...parts: ReturnType<typeof text>[]) => ({ type: "paragraph", content: parts });
+const checklist = (items: string[]) => ({
+  type: "taskList",
+  content: items.map((p) => ({ type: "taskItem", attrs: { checked: false }, content: [para(text(p))] })),
+});
 
 /**
  * The seed for a starter, in the language `t` speaks. `t` is a translator
@@ -64,22 +64,25 @@ export function buildStarterSeed(id: StarterId, t: Translate): WorkspaceSeed {
   const shape = STARTERS[id];
   const stages = starterStageKeys(id).map((key) => t(key));
   const tasks = shape.tasks.map(([stage, key]) => ({ stage, title: t(`${id}.tasks.${key}`) }));
-  const prompts = Array.from({ length: shape.prompts }, (_, i) => t(`${id}.prompts.p${i + 1}`));
 
-  const content: unknown[] = [{ type: "heading", attrs: { level: 2 }, content: [text(t(`${id}.title`))] }];
+  // The doc's title is its name (shown above the text), so no heading repeats it.
+  const content: unknown[] = [];
   if (shape.note) {
     content.push({ type: "infoBox", attrs: { variant: "info" }, content: [para(text(t(`${id}.note`)))] });
   }
-  content.push(
-    { type: "heading", attrs: { level: 3 }, content: [text(t("doc.purposeHeading"))] },
-    para(text(t(`${id}.purpose`), [{ type: "italic" }])),
-    { type: "heading", attrs: { level: 3 }, content: [text(t("doc.questionsHeading"))] },
-    {
-      type: "taskList",
-      content: prompts.map((p) => ({ type: "taskItem", attrs: { checked: false }, content: [para(text(p))] })),
-    },
-    para(text(t("doc.tip")))
-  );
+  for (let i = 1; i <= shape.sections; i++) {
+    content.push(
+      { type: "heading", attrs: { level: 3 }, content: [text(t(`${id}.sections.s${i}.heading`))] },
+      para(text(t(`${id}.sections.s${i}.hint`), [{ type: "italic" }]))
+    );
+  }
+  if (shape.checklist > 0) {
+    content.push(
+      { type: "heading", attrs: { level: 3 }, content: [text(t(`${id}.checklistHeading`))] },
+      checklist(Array.from({ length: shape.checklist }, (_, i) => t(`${id}.checklist.c${i + 1}`)))
+    );
+  }
+  content.push(para(text(t(`${id}.whenReady`))), para(text(t("doc.tip"))));
 
-  return { stages, tasks, doc: { title: t("doc.title"), content: { type: "doc", content } } };
+  return { stages, tasks, doc: { title: t(`${id}.docTitle`), content: { type: "doc", content } } };
 }

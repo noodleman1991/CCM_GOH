@@ -10,7 +10,7 @@ export async function MyWorkspaces({ workspaces }: { workspaces: MyWorkspaceCard
   if (workspaces.length === 0) return null;
   const t = await getTranslations("collabSpace");
   return (
-    <section aria-labelledby="my-workspaces-title" className="mb-8 space-y-3">
+    <section aria-labelledby="my-workspaces-title" className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="my-workspaces-title" className="font-heading text-lg font-semibold text-ccm-midnight">
           {t("yourWorkspaces")}

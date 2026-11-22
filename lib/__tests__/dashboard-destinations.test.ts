@@ -8,7 +8,7 @@ const nav = [read("components/sidebar-quick-actions.tsx"), read("components/user
 const header = read("components/dashboard/greeting.tsx") + read("app/[locale]/(main)/dashboard/page-client.tsx");
 
 describe("everything the old Quick Actions offered is still reachable", () => {
-  it.each(["/collaborate?tab=people", "/dashboard/settings", "/dashboard\"", "/messages", "/collaborations"])("%s is in the sidebar or account menu", (href) => {
+  it.each(["/collaborate/people", "/dashboard/settings", "/dashboard\"", "/messages", "/collaborations"])("%s is in the sidebar or account menu", (href) => {
     expect(nav).toContain(href.replace('"', ""));
   });
   it("your profile is a click away from the header, and sharing work from Your week / contributions", () => {

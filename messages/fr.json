@@ -3015,9 +3015,6 @@
     "cta": "Envoyez votre histoire"
   },
   "collabSpace": {
-    "projectsTab": "Projets",
-    "peopleTab": "Personnes",
-    "eventsTab": "Événements",
     "publicChip": "Public",
     "memberCount": "{count, plural, one {# membre} other {# membres}}",
     "openWorkspace": "Ouvrir l'espace de travail",
@@ -3028,30 +3025,36 @@
     "connected": "En contact ✓",
     "heroTitle": "Agir ensemble pour le climat et la santé mentale",
     "heroLede": "Chercheurs, praticiens, organisateurs et personnes ayant une expérience vécue se trouvent ici et font avancer les choses ensemble.",
-    "pathPeopleTitle": "Trouver des collaborateurs",
-    "pathPeopleBody": "{count, plural, =0 {Parcourez les membres par thème, région et rôle.} one {# personne est ouverte à collaborer en ce moment.} other {# personnes sont ouvertes à collaborer en ce moment.}}",
-    "pathProjectsTitle": "Rejoindre un projet",
-    "pathProjectsBody": "{count, plural, =0 {Découvrez les projets qui accueillent de nouveaux membres.} one {# projet ouvert accueille de nouveaux membres.} other {# projets ouverts accueillent de nouveaux membres.}}",
-    "pathStartTitle": "Lancer quelque chose",
-    "pathStartBody": "Partez d'une idée pensée pour le travail climat et santé mentale, ou d'un espace vierge.",
     "yourWorkspaces": "Vos espaces de travail",
     "allWorkspaces": "Tous vos espaces",
     "active": "Actif",
-    "startersTitle": "Des idées pour commencer",
-    "startersLede": "Chacune ouvre un espace avec un plan, des premières tâches et les questions à résoudre ensemble. Modifiez tout ce que vous voulez une fois dedans.",
+    "startersTitle": "Faire quelque chose ensemble",
+    "startersLede": "Partez de ce que le hub publie. Chaque option vient avec un plan et un plan de rédaction qui suit son formulaire de soumission : ce que vous écrivez ensemble y passe directement.",
     "startWith": "Partir de celle-ci",
     "blankWorkspace": "Espace vierge",
     "starterPlanLabel": "Votre plan commence par",
-    "starterIncludes": "{count, plural, one {# première tâche} other {# premières tâches}} et un document avec les questions à résoudre ensemble.",
+    "starterIncludes": "{count, plural, one {# première tâche} other {# premières tâches}} et un document avec le plan à remplir ensemble.",
     "examplePlaceholder": "Par exemple : {example}",
     "projectsEmptyTitle": "Pas encore de projet ouvert",
-    "projectsEmptyBody": "Les projets publics apparaissent ici pour que chacun puisse les rejoindre. Lancez-en un à partir d'une idée ci-dessous et d'autres pourront vous trouver.",
+    "projectsEmptyBody": "Les projets qui ouvrent leurs portes apparaissent ici, et chacun peut demander à les rejoindre. Lancez-en un pour qu’on vous trouve.",
     "startProject": "Lancer un projet",
-    "startCardTitle": "Lancez le vôtre",
-    "startCardBody": "Choisissez une idée pensée pour ce travail, ou partez de zéro.",
     "eventsEmptyTitle": "Pas encore d'événement à venir",
     "eventsEmptyBody": "Vous organisez un webinaire, un atelier ou un cercle de soutien ? Proposez-le : il apparaîtra ici une fois approuvé.",
-    "openTasks": "{count, plural, =0 {Aucune tâche en cours} one {# tâche à faire} other {# tâches à faire}}"
+    "openTasks": "{count, plural, =0 {Aucune tâche en cours} one {# tâche à faire} other {# tâches à faire}}",
+    "peopleTitle": "Des personnes qui partagent vos centres d’intérêt",
+    "peopleTitleAll": "Des personnes avec qui travailler",
+    "peopleLede": "Selon les thèmes, domaines, type de travail et région de votre profil.",
+    "peopleLedeAll": "Des membres de tout le hub, en commençant par celles et ceux ouverts à collaborer.",
+    "seeAllPeople": "Voir les {count} personnes",
+    "searchPeople": "Chercher des personnes par nom, domaine ou lieu",
+    "projectsTitle": "Des projets à rejoindre",
+    "projectsLede": "Des espaces de travail qui ont ouvert leurs portes. Jetez un œil et demandez à les rejoindre.",
+    "eventsTitle": "Rencontrer des gens lors d’événements",
+    "eventsLede": "Webinaires, ateliers et rencontres à venir sur tout le hub.",
+    "allEvents": "Tous les événements",
+    "startWorkspace": "Créer un espace de travail",
+    "peoplePageTitle": "Personnes",
+    "backToCollaborate": "Collaborer"
   },
   "regionalCommunity": {
     "kicker": "Communauté régionale de pratique",
@@ -3644,146 +3647,180 @@
   },
   "collabStarters": {
     "doc": {
-      "title": "Commencer ici",
-      "purposeHeading": "À quoi ça sert",
-      "questionsHeading": "Questions à résoudre ensemble",
       "tip": "Astuce : tapez / pour ajouter des titres, des tableaux et plus, sélectionnez du texte pour le commenter et tapez @ pour inviter quelqu'un."
     },
-    "codesignStudy": {
-      "title": "Recherche co-construite",
-      "pitch": "Étudiez le climat et la santé mentale avec les personnes qui les vivent, pas seulement à leur sujet.",
-      "example": "Chaleur, sommeil et bien-être dans les villes côtières",
-      "purpose": "Ce que nous voulons comprendre, et pourquoi c'est important pour les personnes concernées.",
-      "note": "Parler de détresse climatique peut susciter des émotions fortes. Convenez de la façon de prendre soin des participants et de vous-mêmes, et gardez une liste de services de soutien à partager.",
+    "caseStudy": {
+      "title": "Une étude de cas",
+      "pitch": "Racontez ce qui s’est passé dans un lieu : qui a été touché, ce qui a été fait pour la santé mentale des gens et ce que d’autres peuvent en apprendre.",
+      "example": "Après les inondations : comment une ville a pris soin de ses jeunes",
+      "docTitle": "Notre étude de cas",
+      "note": "Si des personnes vous ont confié des expériences douloureuses, demandez-leur avant de les citer et retirez tout ce qui pourrait identifier quelqu’un qui n’a pas donné son accord.",
       "stages": {
-        "s1": "Formuler la question",
-        "s2": "Éthique et soin",
-        "s3": "Recueillir et analyser",
-        "s4": "Restituer"
+        "s1": "Rassembler les faits",
+        "s2": "Écrire ensemble",
+        "s3": "Vérifier avec les personnes concernées",
+        "s4": "Soumettre au hub"
       },
       "tasks": {
-        "t1": "Inviter des personnes ayant une expérience vécue à formuler les questions de recherche",
-        "t2": "Convenir de la gestion du consentement, de la confidentialité et du bien-être",
-        "t3": "Prévoir comment les résultats reviendront aux personnes qui ont participé"
+        "t1": "Rassembler notes, photos et sources sur ce qui s’est passé",
+        "t2": "Rédiger le résumé : ce qui s’est passé, où, et pourquoi c’est important",
+        "t3": "Demander aux personnes et organisations citées si la façon dont elles sont décrites leur convient",
+        "t4": "Soumettre l’étude de cas depuis Productions et choisir ses thèmes"
       },
-      "prompts": {
-        "p1": "Pour qui est cette recherche, et qui devrait la façonner ?",
-        "p2": "Qu'est-ce qui pourrait être éprouvant pour les participants, et comment les soutiendrons-nous ?",
-        "p3": "Comment les participants découvriront-ils ce que nous avons trouvé ?"
-      }
+      "sections": {
+        "s1": {
+          "heading": "Résumé",
+          "hint": "Une ou deux phrases : ce qui s’est passé, où, et pourquoi c’est important."
+        },
+        "s2": {
+          "heading": "Où et quand",
+          "hint": "Le lieu et la période couverte par l’étude de cas."
+        },
+        "s3": {
+          "heading": "Ce qui s’est passé",
+          "hint": "L’événement ou le changement climatique, et ses effets sur la santé mentale des gens."
+        },
+        "s4": {
+          "heading": "Ce qui a été fait",
+          "hint": "Le soutien, le projet ou la réponse, et qui l’a mené."
+        },
+        "s5": {
+          "heading": "Ce que d’autres peuvent en apprendre",
+          "hint": "Ce qui a marché, ce qui n’a pas marché, et ce que vous diriez à quelqu’un qui voudrait le tenter ailleurs."
+        },
+        "s6": {
+          "heading": "Qui l’écrit",
+          "hint": "Les auteurs et leurs organisations, et les images que vous aimeriez utiliser (avec autorisation)."
+        }
+      },
+      "whenReady": "Quand c’est prêt, ouvrez Productions et commencez l’étude de cas. Chaque section d’ici peut être collée directement dans le formulaire."
     },
-    "emotionsCircle": {
-      "title": "Cercle des émotions climatiques",
-      "pitch": "Réunissez des personnes pour parler d'éco-anxiété, de deuil et d'épuisement, et repartir un peu plus léger.",
-      "example": "Cercle mensuel pour jeunes militants du climat",
-      "purpose": "À qui s'adresse le cercle, à quelle fréquence il se réunit et ce que chacun peut en attendre.",
-      "note": "Un cercle entre pairs est un soutien, pas une thérapie. Prévoyez un plan et une liste de services professionnels et d'urgence pour qui a besoin de plus d'aide.",
+    "researchOutput": {
+      "title": "Une production de recherche",
+      "pitch": "Préparez un rapport, une boîte à outils, une note ou un guide, avec les fichiers à télécharger et une courte lecture sur la page.",
+      "example": "La santé mentale dans les plans canicule des villes : un guide pour les collectivités",
+      "docTitle": "Notre production de recherche",
+      "stages": {
+        "s1": "Cadrer",
+        "s2": "Rédiger",
+        "s3": "Faire relire",
+        "s4": "Publier"
+      },
+      "tasks": {
+        "t1": "Convenir à qui elle s’adresse et de ce qu’elle couvre",
+        "t2": "Rédiger les principaux résultats à retenir",
+        "t3": "Demander à quelqu’un d’extérieur au groupe de la relire",
+        "t4": "Préparer les fichiers et la soumettre depuis Productions"
+      },
+      "sections": {
+        "s1": {
+          "heading": "À qui elle s’adresse",
+          "hint": "Les lecteurs que vous avez en tête et ce qu’ils en feront."
+        },
+        "s2": {
+          "heading": "Ce qu’elle couvre",
+          "hint": "Quelques phrases sur ce que les lecteurs y trouveront. Ce sera son résumé sur le hub."
+        },
+        "s3": {
+          "heading": "Principaux résultats",
+          "hint": "Les trois à cinq points à retenir."
+        },
+        "s4": {
+          "heading": "Fichiers",
+          "hint": "Le rapport complet, un court résumé, des traductions ou des diapositives à télécharger."
+        },
+        "s5": {
+          "heading": "Région et thèmes",
+          "hint": "Où elle s’applique, et les thèmes climat et santé mentale qu’elle aborde."
+        }
+      },
+      "whenReady": "Quand c’est prêt, ouvrez Productions et commencez la production de recherche. Joignez-y les fichiers et collez le résumé depuis ici."
+    },
+    "livedExperience": {
+      "title": "Un récit d’expérience vécue",
+      "pitch": "Aidez quelqu’un à raconter son histoire de climat et de santé mentale avec ses propres mots, en vidéo, avec son accord à chaque étape.",
+      "example": "Reconstruire après le cyclone : l’histoire d’une famille",
+      "docTitle": "Notre récit",
+      "note": "Le récit appartient à la personne qui le raconte. Elle décide de ce qui est partagé, peut changer d’avis à tout moment, et rien n’est soumis sans son accord. Ayez des services de soutien à proposer si en parler est difficile.",
+      "stages": {
+        "s1": "Se mettre d’accord",
+        "s2": "Enregistrer",
+        "s3": "Écrire",
+        "s4": "Son accord final"
+      },
+      "tasks": {
+        "t1": "Parler de ce que la personne veut partager et de ce qui reste privé",
+        "t2": "Enregistrer la vidéo et la mettre sur YouTube ou Vimeo",
+        "t3": "Écrire la description et qui elle est, avec ses mots",
+        "t4": "Obtenir son accord final, puis soumettre depuis Productions"
+      },
+      "sections": {
+        "s1": {
+          "heading": "De quoi parle le récit",
+          "hint": "Une ou deux phrases, avec les mots de la personne."
+        },
+        "s2": {
+          "heading": "Le thème abordé",
+          "hint": "Par exemple l’éco-anxiété chez les jeunes, ou le deuil après la perte d’une terre."
+        },
+        "s3": {
+          "heading": "Qui elle est",
+          "hint": "Facultatif : une ligne sur la personne, seulement ce qu’elle accepte de partager."
+        },
+        "s4": {
+          "heading": "Le récit complet",
+          "hint": "Des paragraphes et quelques images, affichés sous la vidéo."
+        }
+      },
+      "checklistHeading": "Avant de soumettre",
+      "checklist": {
+        "c1": "La personne a vu la version finale",
+        "c2": "Elle sait qu’elle peut demander à le retirer",
+        "c3": "Tout ce qui pourrait identifier d’autres personnes a été retiré ou convenu"
+      },
+      "whenReady": "Une fois son accord donné, ouvrez Productions et commencez le récit d’expérience vécue. Collez le lien de la vidéo et les sections ci-dessus."
+    },
+    "event": {
+      "title": "Un événement",
+      "pitch": "Préparez ensemble un webinaire, un atelier ou une rencontre, et publiez-le sur le hub pour que les gens le trouvent et y participent.",
+      "example": "Deuil climatique et épuisement : une soirée pour les militants",
+      "docTitle": "Notre événement",
+      "note": "Parler de climat et de santé mentale peut être lourd. Convenez de qui prendra soin des participants pendant l’événement, et ayez des services de soutien à proposer.",
       "stages": {
         "s1": "Préparer",
         "s2": "Inviter",
-        "s3": "Se réunir",
-        "s4": "Faire le bilan"
+        "s3": "Animer",
+        "s4": "Faire le suivi"
       },
       "tasks": {
-        "t1": "Choisir une personne pour animer et convenir d'un plan de sécurité simple",
-        "t2": "Lister les services de soutien locaux à partager si quelqu'un a besoin de plus d'aide",
-        "t3": "Fixer un horaire, un lieu ou un lien d'appel réguliers"
+        "t1": "Convenir du sujet, du format et de la date",
+        "t2": "Choisir qui anime et qui prend soin des participants",
+        "t3": "Publier l’événement sur le hub depuis Productions et partager le lien",
+        "t4": "Partager des notes ou un enregistrement ensuite"
       },
-      "prompts": {
-        "p1": "Qu'est-ce qui rendra l'espace sûr et accueillant ?",
-        "p2": "Comment ouvrirons-nous et clôturerons-nous chaque séance ?",
-        "p3": "Que faisons-nous si quelqu'un a besoin de plus de soutien que le cercle ne peut en offrir ?"
-      }
-    },
-    "policyBrief": {
-      "title": "Note de politique publique",
-      "pitch": "Transformez données et expérience vécue en une demande courte et claire pour les décideurs.",
-      "example": "La santé mentale dans le plan canicule de notre ville",
-      "purpose": "La décision que nous voulons influencer, qui la prend et ce que nous demandons.",
-      "note": "Ne partagez les récits des personnes qu'avec leur accord, et retirez les détails qui pourraient les identifier.",
-      "stages": {
-        "s1": "Réunir les preuves",
-        "s2": "Rédiger",
-        "s3": "Relire",
-        "s4": "Remettre"
+      "sections": {
+        "s1": {
+          "heading": "De quoi il s’agit",
+          "hint": "Le sujet, et pourquoi maintenant."
+        },
+        "s2": {
+          "heading": "Pour qui",
+          "hint": "Qui vous espérez voir venir, et ce qu’ils en retireront."
+        },
+        "s3": {
+          "heading": "Quand et où",
+          "hint": "Date, heure et fuseau horaire ; en ligne ou sur place ; le lien ou le lieu."
+        },
+        "s4": {
+          "heading": "Intervenants et animation",
+          "hint": "Qui intervient, qui anime et qui prend soin des participants."
+        },
+        "s5": {
+          "heading": "Après",
+          "hint": "Des notes, un enregistrement ou les prochaines étapes à partager avec les participants."
+        }
       },
-      "tasks": {
-        "t1": "Rassembler les principaux résultats et des exemples concrets",
-        "t2": "Faire relire le brouillon par un praticien et par une personne ayant une expérience vécue",
-        "t3": "Décider qui doit la lire et comment elle lui parviendra"
-      },
-      "prompts": {
-        "p1": "Quel est le changement précis que nous demandons ?",
-        "p2": "Quelles données et quels récits défendent le mieux notre cause ?",
-        "p3": "Qui la remettra, et quand ?"
-      }
-    },
-    "toolkit": {
-      "title": "Boîte à outils ou formation",
-      "pitch": "Créez des ressources pratiques pour soignants, enseignants, responsables associatifs ou bénévoles.",
-      "example": "Guide de pratique sensible au climat pour les psychologues",
-      "purpose": "Qui l'utilisera, dans quelles situations, et ce que ces personnes devraient savoir faire ensuite.",
-      "stages": {
-        "s1": "Comprendre les besoins",
-        "s2": "Construire",
-        "s3": "Tester",
-        "s4": "Partager"
-      },
-      "tasks": {
-        "t1": "Parler à quelques futurs utilisateurs de leurs besoins",
-        "t2": "Tester une première version avec un petit groupe et recueillir des retours",
-        "t3": "Choisir les langues, les formats et une licence de partage"
-      },
-      "prompts": {
-        "p1": "Avec quoi les futurs utilisateurs ont-ils du mal aujourd'hui ?",
-        "p2": "Quelle est la plus petite version qui aiderait déjà ?",
-        "p3": "Comment saurons-nous que cela fonctionne ?"
-      }
-    },
-    "translateAdapt": {
-      "title": "Traduire et adapter",
-      "pitch": "Faites passer une ressource utile dans une autre langue et une autre culture, pour qu'elle colle à son contexte.",
-      "example": "Guide sur l'éco-anxiété en arabe",
-      "purpose": "Ce que nous adaptons, pour qui, et ce qui doit changer au-delà des mots.",
-      "stages": {
-        "s1": "Choisir",
-        "s2": "Traduire",
-        "s3": "Adapter",
-        "s4": "Relire et publier"
-      },
-      "tasks": {
-        "t1": "Vérifier la licence de l'original et demander l'accord de ses auteurs",
-        "t2": "Adapter les exemples, les images et les termes au contexte local",
-        "t3": "Faire relire par des locuteurs natifs de la communauté"
-      },
-      "prompts": {
-        "p1": "Quelles idées ne se transposent pas directement ?",
-        "p2": "Qui, dans la communauté, devrait relire ?",
-        "p3": "Où les gens le trouveront-ils ?"
-      }
-    },
-    "climateEvent": {
-      "title": "Après un événement climatique",
-      "pitch": "Organisez soutien et rétablissement après une inondation, un incendie, une sécheresse ou une canicule, avec les personnes touchées.",
-      "example": "Soutien après la crue de la rivière",
-      "purpose": "Ce qui s'est passé, qui est touché, et quel soutien nous pouvons offrir ensemble.",
-      "note": "Les personnes peuvent être en état de choc ou en deuil. Commencez par écouter, et veillez à ce que les besoins urgents parviennent aux services d'urgence.",
-      "stages": {
-        "s1": "Écouter",
-        "s2": "Planifier",
-        "s3": "Agir",
-        "s4": "Assurer le suivi"
-      },
-      "tasks": {
-        "t1": "Comprendre ce dont les gens ont besoin maintenant, et qui aide déjà",
-        "t2": "Recenser les services locaux de santé mentale et d'urgence vers lesquels orienter",
-        "t3": "Reprendre contact après quelques semaines et quelques mois"
-      },
-      "prompts": {
-        "p1": "Qui est le plus touché, et qui risque d'être oublié ?",
-        "p2": "Quelles organisations interviennent déjà ?",
-        "p3": "Comment prendrons-nous aussi soin des aidants et des bénévoles ?"
-      }
+      "whenReady": "Quand les détails sont fixés, ouvrez Productions et proposez l’événement. Une fois approuvé, il apparaît sur la page des événements du hub."
     }
   }
 }

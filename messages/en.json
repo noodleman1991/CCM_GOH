@@ -3015,9 +3015,6 @@
     "cta": "Submit your story"
   },
   "collabSpace": {
-    "projectsTab": "Projects",
-    "peopleTab": "People",
-    "eventsTab": "Events",
     "publicChip": "Public",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "openWorkspace": "Open workspace",
@@ -3028,30 +3025,36 @@
     "connected": "Connected ✓",
     "heroTitle": "Work together on climate and mental health",
     "heroLede": "Researchers, practitioners, organisers and people with lived experience find each other here, and make things happen together.",
-    "pathPeopleTitle": "Find collaborators",
-    "pathPeopleBody": "{count, plural, =0 {Browse members by focus, region and role.} one {# person is open to collaborating right now.} other {# people are open to collaborating right now.}}",
-    "pathProjectsTitle": "Join a project",
-    "pathProjectsBody": "{count, plural, =0 {See projects that welcome new members.} one {# open project welcomes new members.} other {# open projects welcome new members.}}",
-    "pathStartTitle": "Start something",
-    "pathStartBody": "Begin from an idea shaped for climate and mental health work, or from a blank workspace.",
     "yourWorkspaces": "Your workspaces",
     "allWorkspaces": "All your workspaces",
     "active": "Active",
-    "startersTitle": "Ideas to start from",
-    "startersLede": "Each one opens a workspace with a plan, first tasks and the questions worth answering together. Change anything once you're in.",
+    "startersTitle": "Make something together",
+    "startersLede": "Start from what the hub publishes. Each comes with a plan and an outline that follows its submission form, so what you write together goes straight in.",
     "startWith": "Start with this",
     "blankWorkspace": "Blank workspace",
     "starterPlanLabel": "Your plan starts with",
-    "starterIncludes": "{count, plural, one {# first task} other {# first tasks}}, and a doc with the questions to answer together.",
+    "starterIncludes": "{count, plural, one {# first task} other {# first tasks}}, and a doc with the outline to fill in together.",
     "examplePlaceholder": "For example: {example}",
     "projectsEmptyTitle": "No open projects yet",
-    "projectsEmptyBody": "Public projects appear here for anyone to join. Start one from an idea below and people can find you.",
+    "projectsEmptyBody": "Projects that open their doors appear here, and anyone can ask to join. Start one and people can find you.",
     "startProject": "Start a project",
-    "startCardTitle": "Start your own",
-    "startCardBody": "Pick an idea shaped for this work, or begin blank.",
     "eventsEmptyTitle": "No upcoming events yet",
     "eventsEmptyBody": "Running a webinar, a workshop or a support circle? Suggest it and it appears here once approved.",
-    "openTasks": "{count, plural, =0 {No open tasks} one {# task to do} other {# tasks to do}}"
+    "openTasks": "{count, plural, =0 {No open tasks} one {# task to do} other {# tasks to do}}",
+    "peopleTitle": "People who share your focus",
+    "peopleTitleAll": "People to work with",
+    "peopleLede": "Matched on the themes, fields, kind of work and region in your profile.",
+    "peopleLedeAll": "Members across the hub, with the people open to collaborating first.",
+    "seeAllPeople": "See all {count} people",
+    "searchPeople": "Search people by name, field or place",
+    "projectsTitle": "Projects you can join",
+    "projectsLede": "Workspaces that have opened their doors. Have a look and ask to join.",
+    "eventsTitle": "Meet people at events",
+    "eventsLede": "Webinars, workshops and gatherings coming up across the hub.",
+    "allEvents": "All events",
+    "startWorkspace": "Start a workspace",
+    "peoplePageTitle": "People",
+    "backToCollaborate": "Collaborate"
   },
   "regionalCommunity": {
     "kicker": "Regional Community of Practice",
@@ -3644,146 +3647,180 @@
   },
   "collabStarters": {
     "doc": {
-      "title": "Start here",
-      "purposeHeading": "What this is for",
-      "questionsHeading": "Questions to answer together",
       "tip": "Tip: type / for headings, tables and more, select any words to comment on them, and type @ to bring someone in."
     },
-    "codesignStudy": {
-      "title": "Co-designed research",
-      "pitch": "Study climate and mental health with the people who live it, not only about them.",
-      "example": "Heat, sleep and wellbeing in coastal towns",
-      "purpose": "What we want to understand, and why it matters to the people involved.",
-      "note": "Talking about climate distress can stir up strong feelings. Agree how you will look after participants and each other, and keep a list of support services to share.",
+    "caseStudy": {
+      "title": "A case study",
+      "pitch": "Write up what happened in one place: who was affected, what was done for people's mental health, and what others can learn from it.",
+      "example": "After the floods: how one town looked after its young people",
+      "docTitle": "Our case study",
+      "note": "If people shared painful experiences with you, ask before quoting them, and leave out anything that could identify someone who didn't agree.",
       "stages": {
-        "s1": "Shape the question",
-        "s2": "Ethics and care",
-        "s3": "Gather and make sense",
-        "s4": "Share back"
+        "s1": "Gather what happened",
+        "s2": "Write it together",
+        "s3": "Check with the people in it",
+        "s4": "Submit to the hub"
       },
       "tasks": {
-        "t1": "Invite people with lived experience to shape the research questions",
-        "t2": "Agree how consent, privacy and wellbeing will be handled",
-        "t3": "Plan how findings go back to the people who took part"
+        "t1": "Collect notes, photos and sources about what happened",
+        "t2": "Draft the summary: what happened, where, and why it matters",
+        "t3": "Ask the people and organisations named if they're happy with how they're described",
+        "t4": "Submit the case study from Outputs and choose its themes"
       },
-      "prompts": {
-        "p1": "Who is this research for, and who should shape it?",
-        "p2": "What could be distressing for participants, and how will we support them?",
-        "p3": "How will participants hear what we found?"
-      }
+      "sections": {
+        "s1": {
+          "heading": "Summary",
+          "hint": "One or two sentences: what happened, where, and why it matters."
+        },
+        "s2": {
+          "heading": "Where and when",
+          "hint": "The place, and the period the case study covers."
+        },
+        "s3": {
+          "heading": "What happened",
+          "hint": "The climate event or change, and how it affected people's mental health."
+        },
+        "s4": {
+          "heading": "What was done",
+          "hint": "The support, project or response, and who led it."
+        },
+        "s5": {
+          "heading": "What others can learn",
+          "hint": "What worked, what didn't, and what you'd tell someone trying this somewhere else."
+        },
+        "s6": {
+          "heading": "Who's writing it",
+          "hint": "The authors and their organisations, and any pictures you'd like to use (with permission)."
+        }
+      },
+      "whenReady": "When it's ready, open Outputs and start the case study. Each section here can be pasted straight into the form."
     },
-    "emotionsCircle": {
-      "title": "Climate emotions circle",
-      "pitch": "Bring people together to talk through eco-anxiety, grief and burnout, and leave a little lighter.",
-      "example": "Monthly circle for youth climate organisers",
-      "purpose": "Who the circle is for, how often it meets, and what people can expect.",
-      "note": "A peer circle is support, not therapy. Have a plan and a list of professional and crisis services ready for anyone who needs more help.",
+    "researchOutput": {
+      "title": "A research output",
+      "pitch": "Put together a report, toolkit, brief or guideline, with the files readers download and a short read on the page.",
+      "example": "Mental health in city heat plans: a guide for local governments",
+      "docTitle": "Our research output",
       "stages": {
-        "s1": "Prepare",
-        "s2": "Invite",
-        "s3": "Meet",
-        "s4": "Reflect"
-      },
-      "tasks": {
-        "t1": "Choose a facilitator and agree a simple safety plan",
-        "t2": "List local support services to share if someone needs more help",
-        "t3": "Set a regular time, place or call link"
-      },
-      "prompts": {
-        "p1": "What will make the space feel safe and welcoming?",
-        "p2": "How will we open and close each session?",
-        "p3": "What do we do if someone needs more support than the circle can give?"
-      }
-    },
-    "policyBrief": {
-      "title": "Policy brief",
-      "pitch": "Turn evidence and lived experience into a short, clear ask for decision-makers.",
-      "example": "Mental health in our city's heat plan",
-      "purpose": "The decision we want to influence, who makes it, and what we are asking for.",
-      "note": "Share people's stories only with their consent, and remove details that could identify them.",
-      "stages": {
-        "s1": "Gather evidence",
+        "s1": "Scope it",
         "s2": "Draft",
-        "s3": "Review",
-        "s4": "Deliver"
+        "s3": "Get a second read",
+        "s4": "Publish"
       },
       "tasks": {
-        "t1": "Collect the key findings and real examples",
-        "t2": "Ask a practitioner and someone with lived experience to review the draft",
-        "t3": "Decide who needs to read it and how it will reach them"
+        "t1": "Agree who it's for and what it covers",
+        "t2": "Draft the key findings readers should take away",
+        "t3": "Ask someone outside the group to read it",
+        "t4": "Prepare the files and submit it from Outputs"
       },
-      "prompts": {
-        "p1": "What is the one change we are asking for?",
-        "p2": "Which evidence and stories make the case best?",
-        "p3": "Who will deliver it, and when?"
-      }
+      "sections": {
+        "s1": {
+          "heading": "Who it's for",
+          "hint": "The readers you have in mind, and what they'll do with it."
+        },
+        "s2": {
+          "heading": "What it covers",
+          "hint": "A few sentences on what readers will find. This becomes its summary on the hub."
+        },
+        "s3": {
+          "heading": "Key findings",
+          "hint": "The three to five things readers should take away."
+        },
+        "s4": {
+          "heading": "Files",
+          "hint": "The full report, a short summary, translations or slides that readers can download."
+        },
+        "s5": {
+          "heading": "Region and themes",
+          "hint": "Where it applies, and the climate and mental health themes it speaks to."
+        }
+      },
+      "whenReady": "When it's ready, open Outputs and start the research output. Attach the files there and paste in the summary from here."
     },
-    "toolkit": {
-      "title": "Toolkit or training",
-      "pitch": "Build practical resources for clinicians, teachers, community leaders or volunteers.",
-      "example": "Climate-aware practice guide for counsellors",
-      "purpose": "Who will use this, in which situations, and what they should be able to do afterwards.",
+    "livedExperience": {
+      "title": "A lived-experience story",
+      "pitch": "Help someone tell their climate and mental health story in their own words, on video, with their yes at every step.",
+      "example": "Rebuilding after the cyclone: one family's story",
+      "docTitle": "Our story",
+      "note": "The story belongs to the person telling it. They decide what's shared, they can change their mind at any point, and nothing is submitted without their yes. Have support services ready to share in case talking about it is hard.",
       "stages": {
-        "s1": "Understand needs",
-        "s2": "Build",
-        "s3": "Try it out",
-        "s4": "Share"
+        "s1": "Agree together",
+        "s2": "Record",
+        "s3": "Write it up",
+        "s4": "Their final yes"
       },
       "tasks": {
-        "t1": "Talk to a few future users about what they need",
-        "t2": "Test a first version with a small group and gather feedback",
-        "t3": "Decide on languages, formats and a licence for sharing"
+        "t1": "Talk through what the storyteller wants to share and what stays private",
+        "t2": "Record the video and upload it to YouTube or Vimeo",
+        "t3": "Write the description and who they are, in their words",
+        "t4": "Get the storyteller's final yes, then submit it from Outputs"
       },
-      "prompts": {
-        "p1": "What do the people who'll use this struggle with today?",
-        "p2": "What is the smallest version that would already help?",
-        "p3": "How will we know it works?"
-      }
+      "sections": {
+        "s1": {
+          "heading": "What the story is about",
+          "hint": "A sentence or two, in the storyteller's words."
+        },
+        "s2": {
+          "heading": "The theme it touches",
+          "hint": "For example eco-anxiety among young people, or grief after losing land."
+        },
+        "s3": {
+          "heading": "Who they are",
+          "hint": "Optional: a line about the storyteller, only what they're happy to share."
+        },
+        "s4": {
+          "heading": "The full story",
+          "hint": "Paragraphs and a few pictures, shown under the video."
+        }
+      },
+      "checklistHeading": "Before you submit",
+      "checklist": {
+        "c1": "The storyteller has seen the final version",
+        "c2": "They know they can ask for it to be taken down",
+        "c3": "Anything that could identify other people has been removed or agreed"
+      },
+      "whenReady": "When they've said yes, open Outputs and start the lived-experience story. Paste in the video link and the sections above."
     },
-    "translateAdapt": {
-      "title": "Translate and adapt",
-      "pitch": "Bring a useful resource into another language and culture, so it fits where it's used.",
-      "example": "Eco-anxiety guide in Arabic",
-      "purpose": "What we're adapting, for whom, and what needs to change beyond the words.",
+    "event": {
+      "title": "An event",
+      "pitch": "Plan a webinar, workshop or gathering together, and list it on the hub so people can find it and join.",
+      "example": "Climate grief and burnout: an evening for organisers",
+      "docTitle": "Our event",
+      "note": "Conversations about climate and mental health can get heavy. Agree who will look after people during the event, and have support services ready to share.",
       "stages": {
-        "s1": "Choose",
-        "s2": "Translate",
-        "s3": "Adapt",
-        "s4": "Review and publish"
-      },
-      "tasks": {
-        "t1": "Check the original's licence and ask its authors for permission",
-        "t2": "Adapt examples, images and terms to the local context",
-        "t3": "Ask native speakers from the community to review it"
-      },
-      "prompts": {
-        "p1": "Which ideas don't carry over directly?",
-        "p2": "Who in the community should review it?",
-        "p3": "Where will people find it?"
-      }
-    },
-    "climateEvent": {
-      "title": "After a climate event",
-      "pitch": "Organise support and recovery after a flood, fire, drought or heatwave, with the people affected.",
-      "example": "Support after the river floods",
-      "purpose": "What happened, who is affected, and what support we can offer together.",
-      "note": "People may be in shock or grieving. Lead with listening, and make sure urgent needs reach crisis services.",
-      "stages": {
-        "s1": "Listen",
-        "s2": "Plan",
-        "s3": "Act",
+        "s1": "Plan",
+        "s2": "Invite",
+        "s3": "Hold it",
         "s4": "Follow up"
       },
       "tasks": {
-        "t1": "Find out what people need now, and who is already helping",
-        "t2": "Map local mental health and crisis services to point people to",
-        "t3": "Check in again after a few weeks and months"
+        "t1": "Agree the topic, format and date",
+        "t2": "Choose who will host and who will look after people",
+        "t3": "List the event on the hub from Outputs and share the link",
+        "t4": "Share notes or a recording afterwards"
       },
-      "prompts": {
-        "p1": "Who is most affected, and who might be overlooked?",
-        "p2": "Which organisations are already responding?",
-        "p3": "How will we look after helpers and volunteers too?"
-      }
+      "sections": {
+        "s1": {
+          "heading": "What it's about",
+          "hint": "The topic, and why now."
+        },
+        "s2": {
+          "heading": "Who it's for",
+          "hint": "Who you hope will come, and what they'll leave with."
+        },
+        "s3": {
+          "heading": "When and where",
+          "hint": "Date, time and time zone; online or in person; the link or the place."
+        },
+        "s4": {
+          "heading": "Speakers and hosts",
+          "hint": "Who's speaking, who's hosting, and who's looking after people."
+        },
+        "s5": {
+          "heading": "Afterwards",
+          "hint": "Notes, a recording or next steps to share with the people who came."
+        }
+      },
+      "whenReady": "When the details are set, open Outputs and suggest the event. Once it's approved, it's listed on the hub's events page."
     }
   }
 }

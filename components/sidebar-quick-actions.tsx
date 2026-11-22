@@ -54,7 +54,7 @@ export function SidebarQuickActions() {
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton asChild tooltip={t("quickFindPeople")}>
-            <Link href={gate("/collaborate?tab=people")} aria-label={t("quickFindPeople")}>
+            <Link href={gate("/collaborate/people")} aria-label={t("quickFindPeople")}>
               <UsersRound />
             </Link>
           </SidebarMenuButton>
@@ -76,7 +76,7 @@ export function SidebarQuickActions() {
         <Search className="size-4" aria-hidden />
         {t("quickSearch")}
       </button>
-      <Link href={gate("/collaborate?tab=people")} className={item} onClick={close}>
+      <Link href={gate("/collaborate/people")} className={item} onClick={close}>
         <UsersRound className="size-4" aria-hidden />
         {t("quickFindPeople")}
       </Link>

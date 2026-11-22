@@ -419,7 +419,7 @@ export function WorkspacePlan({
               <section
                 key={stage.id}
                 aria-label={stage.title}
-                className="flex w-[85vw] max-w-sm shrink-0 snap-start flex-col rounded-xl border bg-muted/30 sm:w-72"
+                className="flex w-[85vw] max-w-sm shrink-0 snap-start flex-col rounded-xl border bg-muted/30 sm:w-72 lg:w-auto lg:min-w-60 lg:flex-1 lg:shrink"
               >
                 <header className="flex items-center gap-2 px-3 pb-2 pt-3">
                   <span className="min-w-0 flex-1">

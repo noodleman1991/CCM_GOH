@@ -27,7 +27,7 @@ export function YourWeek({ items, locale }: { items: WeekItem[]; locale: string 
           {[
             ["/events", t("findEvent")],
             ["/dashboard/submissions", t("shareWork")],
-            ["/collaborate?tab=people", t("findPeople")],
+            ["/collaborate/people", t("findPeople")],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full border border-ccm-midnight/15 px-4 text-sm font-bold text-ccm-midnight hover:bg-ccm-sky/15">
               {label}
