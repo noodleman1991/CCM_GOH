@@ -225,12 +225,70 @@ function xBand(f: Frame, n: number) {
   return { band, center: (i: number) => f.left + band * i + band / 2 };
 }
 
-function xLabels(f: Frame, labels: string[]): string[] {
-  const { center } = xBand(f, labels.length);
-  return labels.map(
-    (label, i) =>
-      `<text x="${fmt(center(i))}" y="${f.bottom + 18}" text-anchor="middle" font-size="12" fill="${MUTED_TEXT}">${esc(truncate(label))}</text>`
-  );
+/** Average width of a 12px axis character, for fitting a label to its room. */
+const LABEL_CHAR_W = 6.6;
+/** The extra room under the plot when a category label takes two lines. */
+const SECOND_LINE = 14;
+
+/**
+ * A category label in at most two lines that fit `width`, broken between
+ * words; only what still does not fit is cut, with "…". ("Latin America &
+ * the Caribbean" reads in full instead of "Latin America…".)
+ */
+export function wrapLabel(label: string, width: number): string[] {
+  const max = Math.max(4, Math.floor(width / LABEL_CHAR_W));
+  if (label.length <= max) return [label];
+  const words = label.split(/\s+/).filter(Boolean);
+  // The break that fits and leaves the two lines most even.
+  let best: [string, string] | null = null;
+  let bestScore = Infinity;
+  for (let k = 1; k < words.length; k++) {
+    const first = words.slice(0, k).join(" ");
+    const second = words.slice(k).join(" ");
+    if (first.length > max) break;
+    const score = Math.max(first.length, second.length) + (second.length > max ? 1000 : 0);
+    if (score <= bestScore) [best, bestScore] = [[first, second], score]; // a tie keeps "&" on the first line
+  }
+  if (!best) return [truncate(label, max)];
+  return [best[0], truncate(best[1], max)];
+}
+
+type LabelSlot = { x: number; width: number; anchor: "start" | "middle" | "end" };
+
+/**
+ * Where each category label sits: centred under its bar, or under its point
+ * on a line, where the first and last labels sit inside the plot's ends so
+ * they are not cut off at the chart's edge.
+ */
+function labelSlots(f: Frame, n: number, onPoints: boolean): LabelSlot[] {
+  if (!onPoints || n === 1) {
+    const { band, center } = xBand(f, n);
+    return Array.from({ length: n }, (_, i) => ({ x: center(i), width: band - 8, anchor: "middle" as const }));
+  }
+  const step = f.plotW / (n - 1);
+  return Array.from({ length: n }, (_, i) => {
+    const x = f.left + step * i;
+    if (i === 0) return { x, width: step / 2 - 4, anchor: "start" as const };
+    if (i === n - 1) return { x, width: step / 2 - 4, anchor: "end" as const };
+    return { x, width: step - 8, anchor: "middle" as const };
+  });
+}
+
+/** Whether any category label needs a second line, so the plot can make room first. */
+function labelsWrap(f: Frame, labels: string[], onPoints: boolean): boolean {
+  const slots = labelSlots(f, labels.length, onPoints);
+  return labels.some((label, i) => wrapLabel(label, slots[i].width).length > 1);
+}
+
+function xLabels(f: Frame, labels: string[], onPoints = false): string[] {
+  const slots = labelSlots(f, labels.length, onPoints);
+  return labels.map((label, i) => {
+    const { x, width, anchor } = slots[i];
+    const lines = wrapLabel(label, width)
+      .map((line, k) => `<tspan x="${fmt(x)}" dy="${k === 0 ? 0 : SECOND_LINE}">${esc(line)}</tspan>`)
+      .join("");
+    return `<text x="${fmt(x)}" y="${f.bottom + 18}" text-anchor="${anchor}" font-size="12" fill="${MUTED_TEXT}">${lines}</text>`;
+  });
 }
 
 function maxOf(norm: Normalized, stacked = false): number {
@@ -398,7 +456,7 @@ function lineFamily(input: ChartInput, norm: Normalized, f: Frame): string[] {
     );
   }
 
-  parts.push(...xLabels(inner, norm.labels));
+  parts.push(...xLabels(inner, norm.labels, true));
   parts.push(...thresholdLayer(input, inner, yFor));
   parts.push(...annotationLayer(input, inner, norm.labels));
   return parts;
@@ -510,8 +568,16 @@ export function renderChartSvg(input: ChartInput): string {
     .join("; ");
   const desc = `${CHART_NAMES[input.chartType]} chart${input.unit ? ` in ${input.unit}` : ""}. ${norm.labels.length} categories, ${norm.series.length} series. ${summary}.`;
 
-  const f = frame(Boolean(input.title));
   const kind = input.chartType;
+  const plain = frame(Boolean(input.title));
+  // Categories with long names take two lines; the plot gives up that room.
+  const onPoints = kind === "line" || kind === "area";
+  const axisFrame = onPoints ? { ...plain, right: plain.right - 86, plotW: plain.plotW - 86 } : plain;
+  const hasAxis = kind !== "pie" && kind !== "donut" && kind !== "regionMap";
+  const f =
+    hasAxis && labelsWrap(axisFrame, norm.labels, onPoints)
+      ? { ...plain, bottom: plain.bottom - SECOND_LINE, plotH: plain.plotH - SECOND_LINE }
+      : plain;
   const body =
     kind === "pie" || kind === "donut"
       ? pieFamily(input, norm, f)

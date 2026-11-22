@@ -12,7 +12,17 @@ import { getLocalizedValue } from '@/i18n/i18n-helpers';
 import { splitContentAtReadMore } from "@/lib/portable-text-utils";
 import { PortableTextWithReadMore } from "@/components/portable-text-with-read-more";
 import { YouTubeConsentGate } from '@/components/cookie-consent/youtube-consent-gate';
-import { headingId } from "@/lib/portable-text-headings";
+import { blockPlainText, headingId } from "@/lib/portable-text-headings";
+import { textDirection } from "@/lib/reading/text-direction";
+
+/**
+ * Each paragraph, heading and list reads in its own direction, so an English
+ * paragraph on an Arabic page (an untranslated chapter) is not set right to
+ * left with its full stop at the wrong end.
+ */
+const dirOf = (block: unknown) => textDirection(blockPlainText(block as never));
+const listDirOf = (list: unknown) =>
+  textDirection(((list as { children?: unknown[] })?.children ?? []).map((item) => blockPlainText(item as never)).join(" "));
 import { ZoomableImage } from "@/components/ui/zoomable-image";
 import DataTable from "@/components/blocks/data/data-table";
 import ChartFigure from "@/components/blocks/data/chart-figure";
@@ -378,21 +388,22 @@ const createPortableTextComponents = (
 
     block: {
       // Text blocks with proper typography and RTL support
-      normal: ({ children }) => (
-        <p className="mb-4 last:mb-0 text-foreground font-body leading-relaxed text-start">
+      normal: ({ children, value }) => (
+        <p dir={dirOf(value)} className="mb-4 last:mb-0 text-foreground font-body leading-relaxed text-start">
           {children}
         </p>
       ),
 
       // Headers with CCM colors and font system
-      h1: ({ children }) => (
-        <h1 className="mb-4 mt-4 font-heading text-4xl font-bold text-ccm-midnight text-start">
+      h1: ({ children, value }) => (
+        <h1 dir={dirOf(value)} className="mb-4 mt-4 font-heading text-4xl font-bold text-ccm-midnight text-start">
           {children}
         </h1>
       ),
       h2: ({ children, value }) => (
         <h2
           id={headingId(value)}
+          dir={dirOf(value)}
           className="scroll-mt-24 mb-4 mt-10 first:mt-0 font-heading text-2xl md:text-3xl font-bold leading-tight text-ccm-midnight text-balance text-start"
         >
           {children}
@@ -401,18 +412,19 @@ const createPortableTextComponents = (
       h3: ({ children, value }) => (
         <h3
           id={headingId(value)}
+          dir={dirOf(value)}
           className="scroll-mt-24 mb-3 mt-8 font-heading text-xl md:text-2xl font-semibold leading-tight text-ccm-sea text-start"
         >
           {children}
         </h3>
       ),
-      h4: ({ children }) => (
-        <h4 className="mb-2 mt-6 font-heading text-lg md:text-xl font-semibold leading-tight text-ccm-water text-start">
+      h4: ({ children, value }) => (
+        <h4 dir={dirOf(value)} className="mb-2 mt-6 font-heading text-lg md:text-xl font-semibold leading-tight text-ccm-water text-start">
           {children}
         </h4>
       ),
-      h5: ({ children }) => (
-        <h5 className="mb-3 mt-3 font-heading text-lg font-bold text-ccm-water text-start">
+      h5: ({ children, value }) => (
+        <h5 dir={dirOf(value)} className="mb-3 mt-3 font-heading text-lg font-bold text-ccm-water text-start">
           {children}
         </h5>
       ),
@@ -420,8 +432,8 @@ const createPortableTextComponents = (
       // Quote block style — upgraded from the italic tint box to the editorial
       // treatment (Poppins, amber bar). The pullQuote OBJECT adds attribution;
       // this style covers quotes typed in running text.
-      blockquote: ({ children }) => (
-        <blockquote className="my-8 border-s-4 border-ccm-amber ps-6 text-start">
+      blockquote: ({ children, value }) => (
+        <blockquote dir={dirOf(value)} className="my-8 border-s-4 border-ccm-amber ps-6 text-start">
           <p className="font-heading text-xl font-semibold leading-snug text-ccm-midnight text-balance">
             {children}
           </p>
@@ -429,18 +441,18 @@ const createPortableTextComponents = (
       ),
 
       // Custom content blocks
-      lead: ({ children }) => (
-        <p className="text-xl leading-relaxed text-foreground mb-6 font-body text-start">
+      lead: ({ children, value }) => (
+        <p dir={dirOf(value)} className="text-xl leading-relaxed text-foreground mb-6 font-body text-start">
           {children}
         </p>
       ),
-      caption: ({ children }) => (
-        <p className="text-sm italic text-foreground mb-2 font-body text-start">
+      caption: ({ children, value }) => (
+        <p dir={dirOf(value)} className="text-sm italic text-foreground mb-2 font-body text-start">
           {children}
         </p>
       ),
-      sidebarNote: ({ children }) => (
-        <aside className="bg-ccm-sky/10 p-4 rounded-lg text-sm mb-4 border-s-2 border-ccm-water text-start">
+      sidebarNote: ({ children, value }) => (
+        <aside dir={dirOf(value)} className="bg-ccm-sky/10 p-4 rounded-lg text-sm mb-4 border-s-2 border-ccm-water text-start">
           {children}
         </aside>
       ),
@@ -452,13 +464,13 @@ const createPortableTextComponents = (
     },
 
     list: {
-      bullet: ({ children }) => (
-        <ul className="list-disc ps-6 mb-4 font-body leading-relaxed">
+      bullet: ({ children, value }) => (
+        <ul dir={listDirOf(value)} className="list-disc ps-6 mb-4 font-body leading-relaxed">
           {children}
         </ul>
       ),
-      number: ({ children }) => (
-        <ol className="list-decimal ps-6 mb-4 font-body leading-relaxed">
+      number: ({ children, value }) => (
+        <ol dir={listDirOf(value)} className="list-decimal ps-6 mb-4 font-body leading-relaxed">
           {children}
         </ol>
       ),

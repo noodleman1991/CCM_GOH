@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { User } from "lucide-react";
 import { BackLink } from "@/components/ui/back-link";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/people/person-avatar";
 import { getLocalizedValue } from "@/i18n/i18n-helpers";
 import { heading } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
@@ -18,6 +17,9 @@ import { JsonLd, articleJsonLd } from "@/lib/seo/json-ld";
 import { FollowButton } from "@/components/follow/follow-button";
 import { siteUrl } from "@/lib/seo/site-url"
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
+import { ReadingLayout } from "@/components/reading/reading-layout";
+import { extractToc } from "@/lib/portable-text-headings";
+import { textDirection } from "@/lib/reading/text-direction";
 
 export async function generateMetadata({
   params,
@@ -69,11 +71,26 @@ export default async function LivedExperiencePage({
   // navy header panel; "report" adds a sticky "At a glance" aside.
   const layout = (le.layout as "story" | "feature" | "report") || "story";
 
+  // A long written story gets the reader's "On this page" outline.
+  const toc = Array.isArray(le.body) ? extractToc(le.body as never) : [];
+
   return (
-    <div
-      className={cn("container py-8 space-y-8", layout === "report" ? "max-w-5xl" : "max-w-4xl")}
+    <ReadingLayout
+      wide={layout === "report"}
+      toc={toc}
       data-layout={layout}
       dir={isRTL ? "rtl" : "ltr"}
+      after={
+        <>
+          {/* Related content — content-type-aware strip. RelatedContent's item
+              type isn't exported, so this cast bridges the raw RELATED_CONTENT_
+              PROJECTION shape (unchanged) into it, as before. */}
+          <RelatedContent items={le.relatedContent as never} locale={locale} heading={t("relatedContent")} />
+
+          {/* Discussion */}
+          {le._id && <CommentIsland targetType="livedExperience" targetId={le._id} />}
+        </>
+      }
     >
       <StaffEditLink collection="livedExperiences" id={String(le._id ?? "")} from={`/${locale}/lived-experiences/${slug}`} />
       <JsonLd
@@ -93,11 +110,7 @@ export default async function LivedExperiencePage({
       <div className={cn("space-y-8", layout === "feature" && "rounded-2xl bg-ccm-midnight p-8 md:p-10")}>
         {/* Person header — leads, dignity first (matches the modal voice) */}
         <header className="flex items-start gap-3">
-          <Avatar className="size-12 flex-shrink-0">
-            <AvatarFallback className="bg-ccm-sky/30 text-ccm-sea">
-              <User className="size-6" aria-hidden="true" />
-            </AvatarFallback>
-          </Avatar>
+          <PersonAvatar name={le.author?.name ?? ""} className="size-12 shrink-0 text-base" decorative />
           <div className="min-w-0">
             {le.author?.name && (
               <p className={cn("font-heading font-semibold", layout === "feature" ? "text-white" : "text-ccm-midnight")}>
@@ -155,12 +168,12 @@ export default async function LivedExperiencePage({
         <div className={cn("space-y-8", layout === "report" && "min-w-0")}>
           {/* Story — quiet noun label, the person's own framing */}
           {(issue || personContext || description) && (
-            <section className={cn("space-y-3", layout === "report" ? "max-w-prose" : "mx-auto max-w-prose")}>
+            <section className={cn("space-y-3", layout === "report" && "max-w-prose")}>
               <p className="text-xs font-semibold uppercase tracking-wider text-ccm-sea">{t("storyLabel")}</p>
-              {issue && <p className="text-base leading-relaxed text-foreground/90">{issue}</p>}
-              {personContext && <p className="text-base leading-relaxed text-foreground/75">{personContext}</p>}
+              {issue && <p dir={textDirection(issue)} className="text-start text-base leading-relaxed text-foreground/90">{issue}</p>}
+              {personContext && <p dir={textDirection(personContext)} className="text-start text-base leading-relaxed text-foreground/75">{personContext}</p>}
               {!issue && !personContext && description && (
-                <p className="text-base leading-relaxed text-foreground/90">{description}</p>
+                <p dir={textDirection(description)} className="text-start text-base leading-relaxed text-foreground/90">{description}</p>
               )}
             </section>
           )}
@@ -168,7 +181,7 @@ export default async function LivedExperiencePage({
           {/* Long-form story body — blog-post feel: rich text + images with
               captions (shared styled-block-content renderer). */}
           {Array.isArray(le.body) && le.body.length > 0 && (
-            <section className={cn(layout === "report" ? "max-w-prose" : "mx-auto max-w-prose")}>
+            <section className={cn(layout === "report" && "max-w-prose")}>
               {/* RichText is intentionally opaque outside the content layer
                   (Portable Text today, Lexical after Phase 3) — cast at the
                   renderer boundary rather than widen the content layer's type. */}
@@ -218,13 +231,6 @@ export default async function LivedExperiencePage({
         </div>
       )}
 
-      {/* Related content — content-type-aware strip. RelatedContent's item
-          type isn't exported, so this cast bridges the raw RELATED_CONTENT_
-          PROJECTION shape (unchanged) into it, as before. */}
-      <RelatedContent items={le.relatedContent as never} locale={locale} heading={t('relatedContent')} />
-
-      {/* Discussion */}
-      {le._id && <CommentIsland targetType="livedExperience" targetId={le._id} />}
-    </div>
+    </ReadingLayout>
   );
 }

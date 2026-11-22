@@ -14,7 +14,7 @@ type Chapter = { slug: string; title: string; order: number };
 function ChapterList({ chapters, currentSlug, doc }: { chapters: Chapter[]; currentSlug: string; doc: string }) {
   return (
     <nav className="space-y-0.5">
-      {chapters.map((c) => (
+      {chapters.map((c, i) => (
         <Link
           key={c.slug}
           href={readerHref(doc, c.slug)}
@@ -25,7 +25,8 @@ function ChapterList({ chapters, currentSlug, doc }: { chapters: Chapter[]; curr
               : "text-muted-foreground hover:bg-muted hover:text-foreground"
           )}
         >
-          <span className="me-2 tabular-nums text-xs text-ccm-water">{c.order}</span>
+          {/* Its place in the document: the editors' sort numbers can skip. */}
+          <span className="me-2 tabular-nums text-xs text-ccm-water">{i + 1}</span>
           <bdi>{c.title}</bdi>
         </Link>
       ))}

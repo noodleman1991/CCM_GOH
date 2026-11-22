@@ -1554,7 +1554,9 @@
     "metaNotFound": "Case Study Not Found",
     "metaFallbackTitle": "Case Study",
     "resultsCount": "{count, plural, one {# result found} other {# results found}}",
-    "originallyWrittenIn": "Originally written in {language}"
+    "originallyWrittenIn": "Originally written in {language}",
+    "minRead": "{minutes} min read",
+    "moreAuthors": "+{count} more"
   },
   "livedExperiences": {
     "relatedContent": "Related",

@@ -124,12 +124,18 @@ export default async function ReaderPage({
               <BreadcrumbSeparator />
             </>
           )}
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href={readerHref(doc)}><bdi>{documentTitle}</bdi></Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
+          {/* The Global Agenda's own page is the document (and may be worded
+              differently, as in Arabic): one step, not two. */}
+          {document && home?.label !== documentTitle && (
+            <>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href={readerHref(doc)}><bdi>{documentTitle}</bdi></Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+            </>
+          )}
           <BreadcrumbItem>
             <BreadcrumbPage><bdi>{chapter.title}</bdi></BreadcrumbPage>
           </BreadcrumbItem>
@@ -144,7 +150,7 @@ export default async function ReaderPage({
         <article className="min-w-0">
           <div className="mx-auto max-w-prose">
             <p className="text-xs font-semibold uppercase tracking-wider text-ccm-water">
-              {chapter.order}. <bdi>{documentTitle}</bdi>
+              {idx + 1}. <bdi>{documentTitle}</bdi>
             </p>
             <h1 className={cn("mt-1 mb-6 text-balance font-heading font-bold text-ccm-midnight", heading("lg"))}>
               {chapter.title}

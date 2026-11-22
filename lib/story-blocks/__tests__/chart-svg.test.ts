@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { renderChartSvg, ChartRenderError } from "../chart-svg";
+import { renderChartSvg, ChartRenderError, wrapLabel } from "../chart-svg";
 
 /**
  * The chart generator is a pure function (data in, SVG string out — no DOM,
@@ -166,5 +166,32 @@ describe("chart-svg: invalid input", () => {
   it("throws ChartRenderError on too many rows (keeps SVGs bounded)", () => {
     const tooMany = rows(Array.from({ length: 50 }, (_, i) => [`r${i}`, 1] as [string, number]));
     expect(() => renderChartSvg({ chartType: "bar", data: tooMany })).toThrow(ChartRenderError);
+  });
+});
+
+describe("chart-svg: category labels", () => {
+  const regions = ["Sub-Saharan Africa", "Latin America & the Caribbean", "Central & Southern Asia", "Oceania"];
+  it("break long names between words onto a second line instead of cutting them", () => {
+    expect(wrapLabel("Latin America & the Caribbean", 130)).toEqual(["Latin America &", "the Caribbean"]);
+    expect(wrapLabel("Oceania", 130)).toEqual(["Oceania"]);
+  });
+  it("show every region name in full on a four-bar chart", () => {
+    const svg = renderChartSvg({
+      chartType: "bar",
+      labels: regions,
+      series: [{ name: "2023", values: [72, 64, 57, 41] }],
+    });
+    expect(svg).toContain(">Sub-Saharan Africa<");
+    expect(svg).toContain(">the Caribbean<");
+    expect(svg).not.toContain("…");
+  });
+  it("put a line chart's labels under its points, the ends kept inside the chart", () => {
+    const svg = renderChartSvg({
+      chartType: "line",
+      labels: ["2020", "2021", "2022"],
+      series: [{ name: "Share", values: [1, 2, 3] }],
+    });
+    expect(svg).toMatch(/text-anchor="start"[^>]*><tspan[^>]*>2020</);
+    expect(svg).toMatch(/text-anchor="end"[^>]*><tspan[^>]*>2022</);
   });
 });

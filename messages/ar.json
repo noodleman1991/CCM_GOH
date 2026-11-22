@@ -2195,7 +2195,9 @@
     "metaNotFound": "دراسة الحالة غير موجودة",
     "metaFallbackTitle": "دراسة حالة",
     "resultsCount": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
-    "originallyWrittenIn": "كُتب في الأصل بـ{language}"
+    "originallyWrittenIn": "كُتب في الأصل بـ{language}",
+    "minRead": "{minutes, plural, one {دقيقة واحدة للقراءة} two {دقيقتان للقراءة} few {# دقائق للقراءة} other {# دقيقة للقراءة}}",
+    "moreAuthors": "+{count} آخرون"
   },
   "revisionAlert": {
     "title": "بعض التعديلات من فضلك",

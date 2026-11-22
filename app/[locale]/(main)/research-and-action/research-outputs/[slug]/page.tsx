@@ -14,6 +14,8 @@ import { ReaderToc } from "@/components/reader/reader-toc";
 import { ReaderFootnotes } from "@/components/reader/reader-footnotes";
 import { extractFootnotes, extractToc } from "@/lib/portable-text-headings";
 import { readerHref } from "@/lib/reader/resolve-path";
+import { ReadingLayout } from "@/components/reading/reading-layout";
+import { tidyExcerpt } from "@/lib/reading/reading-time";
 import { BackLink } from "@/components/ui/back-link";
 import { imageUrl } from "@/lib/content/images";
 import { getLocalizedText } from "@/lib/case-study-utils";
@@ -51,7 +53,7 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
   const supportedLocale = locale as "en" | "es" | "fr" | "ar";
   const t = await getTranslations("researchOutputs");
   const title = getLocalizedText(ro.title, supportedLocale, "Research Output");
-  const excerpt = getLocalizedText(ro.excerpt, supportedLocale, "");
+  const excerpt = tidyExcerpt(getLocalizedText(ro.excerpt, supportedLocale, ""));
   const publishDate = ro.publishDate ? new Date(ro.publishDate) : null;
   const layout = (ro.layout as "story" | "feature" | "report") || "report";
   // Reads like the reader (2026-11-20): headings make an "On this page" menu,
@@ -66,7 +68,18 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
   const projects = ro.projects ?? [];
 
   return (
-    <div className={cn("container py-8 space-y-8", layout === "report" ? "max-w-5xl" : "max-w-4xl")} data-layout={layout}>
+    <ReadingLayout
+      wide={layout === "report"}
+      toc={toc}
+      data-layout={layout}
+      after={
+        <>
+          {/* Related content + discussion */}
+          <RelatedContent items={ro.relatedContent as never} locale={locale} heading={t("relatedContent")} />
+          {ro._id && <CommentIsland targetType="researchOutput" targetId={ro._id} />}
+        </>
+      }
+    >
       <StaffEditLink collection="researchOutputs" id={String(ro._id ?? "")} from={`/${locale}/research-and-action/research-outputs/${slug}`} />
       <BackLink href="/research-and-action" label={t("backToResearch")} />
 
@@ -178,16 +191,13 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
             </aside>
           </div>
         ) : (
-          <article className="mx-auto max-w-prose text-base md:text-lg leading-relaxed">
+          <article className="text-base md:text-lg leading-relaxed">
             <PortableTextRenderer value={ro.content as never} locale={supportedLocale} isRTL={supportedLocale === "ar"} footnoteNumbers={numberByKey} />
             <ReaderFootnotes footnotes={footnotes} />
           </article>
         )
       )}
 
-      {/* Related content + discussion */}
-      <RelatedContent items={ro.relatedContent as never} locale={locale} heading={t("relatedContent")} />
-      {ro._id && <CommentIsland targetType="researchOutput" targetId={ro._id} />}
-    </div>
+    </ReadingLayout>
   );
 }

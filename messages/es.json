@@ -2195,7 +2195,9 @@
     "metaNotFound": "Estudio de caso no encontrado",
     "metaFallbackTitle": "Estudio de caso",
     "resultsCount": "{count, plural, one {# resultado encontrado} other {# resultados encontrados}}",
-    "originallyWrittenIn": "Escrito originalmente en {language}"
+    "originallyWrittenIn": "Escrito originalmente en {language}",
+    "minRead": "{minutes} min de lectura",
+    "moreAuthors": "+{count} más"
   },
   "revisionAlert": {
     "title": "Algunos cambios, por favor",

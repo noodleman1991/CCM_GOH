@@ -4,9 +4,8 @@ import { notFound } from 'next/navigation'
 import { SafeCoverImage } from '@/components/content/safe-cover-image'
 import { getCaseStudyBySlug } from '@/lib/content/case-studies'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { Calendar, Users, Building, MapPin, FolderKanban } from 'lucide-react'
+import { Calendar, Clock, Users, MapPin } from 'lucide-react'
 import { BackLink } from '@/components/ui/back-link'
 import { Link } from '@/i18n/navigation'
 import { imageUrl } from '@/lib/content/images'
@@ -22,6 +21,10 @@ import { sortedTags, normalizeTagColor } from '@/lib/tags'
 import { siteUrl } from '@/lib/seo/site-url'
 import { OriginalLanguageNote } from '@/components/case-studies/original-language-note'
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
+import { ReadingLayout } from "@/components/reading/reading-layout";
+import { ReaderToc } from "@/components/reader/reader-toc";
+import { extractToc } from "@/lib/portable-text-headings";
+import { readingMinutes, tidyExcerpt } from "@/lib/reading/reading-time";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params
@@ -67,7 +70,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
   const supportedLocale = locale as 'en' | 'es' | 'fr' | 'ar'
   const t = await getTranslations('caseStudies')
   const title = getLocalizedText(caseStudy.title, supportedLocale, 'Case Study')
-  const excerpt = getLocalizedText(caseStudy.excerpt, supportedLocale, '')
+  const excerpt = tidyExcerpt(getLocalizedText(caseStudy.excerpt, supportedLocale, ''))
   // getPrimaryAuthor/getStudyLocationText are typed against the legacy
   // @/types/case-study shape (structurally the same data, different nominal
   // type — e.g. required vs optional fields); cast rather than widening
@@ -80,9 +83,36 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
   // layout (default); "feature" leads with a bold split header; "report" adds a
   // sticky "At a glance" sidebar. All render the SAME content/blocks.
   const layout = (caseStudy.layout as 'story' | 'feature' | 'report') || 'story'
+  // A long piece gets the reader's "On this page" outline and a reading time.
+  const toc = extractToc(caseStudy.content as never)
+  const minutes = readingMinutes(caseStudy.content)
+  const projects = (caseStudy.projects ?? []).filter((p) => p.name)
+  const period = caseStudy.studyPeriod
+  const periodText = [period?.startDate, period?.endDate]
+    .filter(Boolean)
+    .map((d) => new Date(d as string).getFullYear())
+    .join(' – ')
 
   return (
-    <div className={cn("container py-8 space-y-8", layout === 'report' ? "max-w-5xl" : "max-w-4xl")} data-layout={layout}>
+    <ReadingLayout
+      wide={layout === 'report'}
+      toc={toc}
+      data-layout={layout}
+      after={
+        <>
+          {/* Related content — content-type-aware strip (lived experiences, news…) */}
+          <RelatedContent
+            items={caseStudy.relatedContent as never}
+            locale={locale}
+            heading={t('relatedContent')}
+          />
+          {/* Discussion — lazy, ISR-safe island */}
+          {caseStudy._id && (
+            <CommentIsland targetType="caseStudy" targetId={caseStudy._id} />
+          )}
+        </>
+      }
+    >
       <StaffEditLink collection="caseStudies" id={String(caseStudy._id ?? "")} from={`/${locale}/research-and-action/case-studies/${slug}`} />
       <JsonLd
         data={articleJsonLd({
@@ -127,8 +157,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
             <div className="flex items-center gap-1">
               <Users className="w-4 h-4" />
               <span>
-                {primaryAuthor.name}
-                {caseStudy.authors && caseStudy.authors.length > 1 && ` +${caseStudy.authors.length - 1} more`}
+                <bdi>{primaryAuthor.name}</bdi>
+                {caseStudy.authors && caseStudy.authors.length > 1 && ` ${t('moreAuthors', { count: caseStudy.authors.length - 1 })}`}
               </span>
             </div>
           )}
@@ -137,6 +167,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
             <div className="flex items-center gap-1">
               <MapPin className="w-4 h-4" />
               <span>{locationText}</span>
+            </div>
+          )}
+
+          {minutes > 0 && (
+            <div className="flex items-center gap-1">
+              <Clock className="w-4 h-4" />
+              <span>{t('minRead', { minutes })}</span>
             </div>
           )}
         </div>
@@ -184,7 +221,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
                 <PortableTextRenderer value={caseStudy.content as never} locale={supportedLocale} isRTL={(caseStudy.contentLanguage ?? supportedLocale) === 'ar'} />
               </div>
             </article>
-            <aside className="lg:sticky lg:top-24 rounded-xl border bg-muted/20 p-5 text-sm">
+            <aside className="rounded-xl border bg-muted/20 p-5 text-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
               <h3 className="mb-3 font-heading font-semibold text-ccm-midnight">{t('atAGlance')}</h3>
               <dl className="space-y-2">
                 {publishDate && (
@@ -200,10 +237,15 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
                   <div><dt className="text-muted-foreground">{t('organizations')}</dt><dd>{caseStudy.organizations.map((o) => o.name).join(', ')}</dd></div>
                 )}
               </dl>
+              {toc.length > 1 && (
+                <div className="mt-5 hidden border-t pt-5 lg:block">
+                  <ReaderToc items={toc} embedded />
+                </div>
+              )}
             </aside>
           </div>
         ) : (
-          <article className="mx-auto max-w-prose text-base md:text-lg leading-relaxed">
+          <article className="text-base md:text-lg leading-relaxed">
             <OriginalLanguageNote contentLanguage={caseStudy.contentLanguage as never} locale={supportedLocale} />
             <div lang={caseStudy.contentLanguage ?? supportedLocale}>
               <PortableTextRenderer value={caseStudy.content as never} locale={supportedLocale} isRTL={(caseStudy.contentLanguage ?? supportedLocale) === 'ar'} />
@@ -212,89 +254,68 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
         )
       )}
 
-      {/* Contributors — a quiet editorial colophon, not a card bubble. */}
+      {/* Closing notes — who wrote it, with whom, what it came out of and
+          when the study ran: one quiet block, not a row of card bubbles. */}
       {((caseStudy.authors && caseStudy.authors.length > 0) ||
-        (caseStudy.organizations && caseStudy.organizations.length > 0)) && (
-        <section className="border-t border-border pt-5 text-start">
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            {t('writtenBy')}
-          </p>
-          {caseStudy.authors && caseStudy.authors.length > 0 && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {caseStudy.authors.map((author, index) => (
-                <span key={index}>
-                  {index > 0 && " · "}
-                  <span className="font-bold text-foreground"><bdi>{author.name}</bdi></span>
-                  {author.role && <span> ({author.role})</span>}
-                  {author.affiliation?.name && <span>, <bdi>{author.affiliation.name}</bdi></span>}
-                </span>
-              ))}
-            </p>
+        (caseStudy.organizations && caseStudy.organizations.length > 0) ||
+        projects.length > 0 || periodText) && (
+        <section className="space-y-4 border-t border-border pt-5 text-start text-sm leading-relaxed text-muted-foreground">
+          {((caseStudy.authors && caseStudy.authors.length > 0) ||
+            (caseStudy.organizations && caseStudy.organizations.length > 0)) && (
+            <div>
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider">{t('writtenBy')}</p>
+              {caseStudy.authors && caseStudy.authors.length > 0 && (
+                <p>
+                  {caseStudy.authors.map((author, index) => (
+                    <span key={index}>
+                      {index > 0 && " · "}
+                      <span className="font-bold text-foreground"><bdi>{author.name}</bdi></span>
+                      {author.role && <span> ({author.role})</span>}
+                      {author.affiliation?.name && <span>, <bdi>{author.affiliation.name}</bdi></span>}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {caseStudy.organizations && caseStudy.organizations.length > 0 && (
+                <p className="mt-1">
+                  {t('withOrgs')}{" "}
+                  {caseStudy.organizations.map((org, i) => (
+                    <span key={org._id}>
+                      {i > 0 && " · "}
+                      <bdi>{org.name}</bdi>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
           )}
-          {caseStudy.organizations && caseStudy.organizations.length > 0 && (
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {t('withOrgs')}{" "}
-              {caseStudy.organizations.map((org, i) => (
-                <span key={org._id}>
-                  {i > 0 && " · "}
-                  <bdi>{org.name}</bdi>
-                </span>
-              ))}
-            </p>
+          {projects.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider">{t('producedBy')}</p>
+              <p>
+                {projects.map((project, i) => (
+                  <span key={project._id}>
+                    {i > 0 && " · "}
+                    {project.slug?.current ? (
+                      <Link href={`/projects/${project.slug.current}`} className="font-bold text-ccm-sea underline-offset-4 hover:underline">
+                        <bdi>{project.name}</bdi>
+                      </Link>
+                    ) : (
+                      <bdi className="font-bold text-foreground">{project.name}</bdi>
+                    )}
+                  </span>
+                ))}
+              </p>
+            </div>
+          )}
+          {periodText && (
+            <div>
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider">{t('studyPeriod')}</p>
+              <p className="text-foreground"><bdi>{periodText}</bdi></p>
+            </div>
           )}
         </section>
       )}
-
-      {/* Study Details */}
-      <div className="grid md:grid-cols-2 gap-6">
-
-        {/* Produced by project(s) — provenance: the project(s) that output this. */}
-        {caseStudy.projects && caseStudy.projects.length > 0 && (
-          <Card>
-            <CardContent className="pt-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <FolderKanban className="w-5 h-5" />
-                {t('producedBy')}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {caseStudy.projects.map((project) => (
-                  <span
-                    key={project._id}
-                    className="inline-flex items-center rounded-full border border-ccm-sea/30 px-3 py-1 text-sm text-ccm-sea"
-                  >
-                    {project.name}
-                  </span>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
-      {/* Study Period */}
-      {caseStudy.studyPeriod && (caseStudy.studyPeriod.startDate || caseStudy.studyPeriod.endDate) && (
-        <Card>
-          <CardContent className="pt-6">
-            <h3 className="font-semibold mb-2">Study Period</h3>
-            <p className="text-sm text-muted-foreground">
-              {caseStudy.studyPeriod.startDate && new Date(caseStudy.studyPeriod.startDate).getFullYear()}
-              {caseStudy.studyPeriod.endDate && ` - ${new Date(caseStudy.studyPeriod.endDate).getFullYear()}`}
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Related content — content-type-aware strip (lived experiences, news…) */}
-      <RelatedContent
-        items={caseStudy.relatedContent as never}
-        locale={locale}
-        heading={t('relatedContent')}
-      />
-
-      {/* Discussion — lazy, ISR-safe island */}
-      {caseStudy._id && (
-        <CommentIsland targetType="caseStudy" targetId={caseStudy._id} />
-      )}
-    </div>
+    </ReadingLayout>
   )
 }
