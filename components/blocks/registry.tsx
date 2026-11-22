@@ -31,7 +31,7 @@ import CommunityMembers from "@/components/blocks/community-members";
 import TextSection from "@/components/blocks/text-section";
 import PictureLayout from "@/components/blocks/picture-layout";
 import DataTable from "@/components/blocks/data/data-table";
-import ChartFigure from "@/components/blocks/data/chart-figure";
+import ChartSection from "@/components/blocks/data/chart-section";
 import KeyFigures from "@/components/blocks/data/key-figures";
 import ReportSpotlight from "@/components/blocks/report-spotlight";
 
@@ -64,7 +64,7 @@ export const componentMap: Record<string, React.ElementType> = {
     "text-section": TextSection,
     "picture-layout": PictureLayout,
     "data-table": DataTable,
-    "chart-section": ChartFigure,
+    "chart-section": ChartSection,
     "key-figures": KeyFigures,
     "report-spotlight": ReportSpotlight,
 };

@@ -21,10 +21,11 @@ describe("data and picture sections reach the site in their components' shape", 
     expect(one({ blockType: "dataTable", id: "t2", data: "  " })).toBeUndefined();
   });
 
-  it("a chart arrives already drawn", () => {
-    const block = one({ blockType: "chart", id: "c1", chartType: "bar", data: "Gazi 72, Vanga 64", alt: "Gazi lost most" });
+  it("a chart arrives with what to draw; the page draws it (2026-11-22)", () => {
+    const block = one({ blockType: "chart", id: "c1", chartType: "bar", data: "Gazi 72, Vanga 64", highlight: "Value", alt: "Gazi lost most" });
     expect(block?._type).toBe("chart-section");
-    expect(String(block?.svg)).toContain("<svg");
+    expect(block?.chart).toMatchObject({ chartType: "bar", data: "Gazi 72, Vanga 64", highlight: "Value" });
+    expect(chartSectionSvg(block?.chart as object)).toContain("<svg");
     expect(block?.alt).toBe("Gazi lost most");
   });
 

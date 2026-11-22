@@ -100,7 +100,7 @@ import { imageGroup, mediaOf } from "@/lib/content/internal/image-shape";
 import { groqObject, localized, orNull, type LocalizedRaw } from "@/lib/content/internal/localized";
 import { agendaCardProjection } from "@/lib/content/internal/payload/outputs";
 import { portableText } from "@/lib/content/internal/payload/rich-text";
-import { chartSectionSvg } from "@/lib/data/chart-section";
+import { chartData } from "@/lib/data/chart-data";
 import { isRegionCode, type RegionCode } from "@/lib/maps/region-codes";
 
 type Row = Record<string, unknown>;
@@ -1146,13 +1146,23 @@ function dataTableBlock(row: Row): Row | undefined {
   };
 }
 
+/** What to draw, not the drawing: the chart engine brings jsdom, so the
+ *  component draws it, only on pages that show it (2026-11-22). Left out
+ *  when the paste holds nothing to draw. */
 function chartSectionBlock(row: Row): Row | undefined {
-  const svg = chartSectionSvg(row);
-  if (!svg) return undefined;
+  if (chartData(typeof row.data === "string" ? row.data : "").series.length === 0) return undefined;
   return {
     _key: blockKey(row),
     _type: "chart-section",
-    svg,
+    chart: {
+      chartType: row.chartType,
+      data: row.data,
+      highlight: row.highlight,
+      heading: row.heading,
+      unit: row.unit,
+      annotations: row.annotations,
+      threshold: row.threshold,
+    },
     alt: text(row.alt) ?? null,
     caption: text(row.caption) ?? null,
     source: text(row.source) ?? null,
