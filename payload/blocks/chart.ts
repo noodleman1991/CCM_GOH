@@ -35,6 +35,8 @@ export const chart: Block = {
           "Paste from a spreadsheet: names in the first column, one column of numbers per series, column names in the first row. Or type pairs like: Gazi 72, Vanga 64.",
       },
     }),
+    // What the chart will read from the paste, said back (2026-11-22).
+    { name: "readBack", type: "ui", admin: { components: { Field: "@/payload/components/chart-data-preview#ChartDataPreview" } } },
     localizedText("highlight", {
       label: "Series to highlight (optional)",
       admin: { description: "Type the column name of the series that tells the story. It turns amber; the rest stay blue." },

@@ -25,3 +25,31 @@ export function chartData(raw: string): ParsedData {
   if (labels.length === 0) return parsePastedData(raw);
   return { labelColumn: table.header[0] || null, labels, series };
 }
+
+const YEAR = /^(?:19|20)\d{2}$/;
+
+/**
+ * What a Chart section will read from a paste, for the admin to say back
+ * (2026-11-22): the names down the first column, the series across the first
+ * row, whether that first row looks like data rather than column names (it is
+ * always read as names, so a paste without one loses its first row), and
+ * whether "Series to highlight" names none of the series. Null when nothing
+ * reads as a chart.
+ */
+export function chartReadBack(
+  raw: string,
+  highlight?: string | null,
+): { names: string[]; series: string[]; firstRowLooksLikeData: boolean; highlightMissing: boolean } | null {
+  const parsed = chartData(raw ?? "");
+  if (parsed.labels.length === 0 || parsed.series.length === 0) return null;
+  const series = parsed.series.map((s) => s.name);
+  // Column names that are all numbers, and not all years, are a row of data.
+  const firstRowLooksLikeData = series.every((name) => parseNumber(name) !== null) && !series.every((name) => YEAR.test(name.trim()));
+  const wanted = (highlight ?? "").trim().toLowerCase();
+  return {
+    names: parsed.labels,
+    series,
+    firstRowLooksLikeData,
+    highlightMissing: wanted !== "" && !series.some((name) => name.toLowerCase() === wanted),
+  };
+}
