@@ -90,6 +90,20 @@ describe("Chart frame", () => {
     expect(out).toContain('dir="ltr"');
     expect(out).toContain("Income lost");
   });
+
+  it("on a phone, keeps its labels readable and says it slides sideways, in the page's language (2026-11-22)", () => {
+    const out = html(<ChartFigure svg="<svg></svg>" locale="ar" />);
+    expect(out).toContain("min-w-[520px]");
+    expect(out).toContain("اسحب لرؤية الرسم البياني كاملًا");
+    expect(html(<ChartFigure svg="<svg></svg>" locale="fr" />)).toContain("Faites glisser pour voir tout le graphique");
+    expect(html(<ChartFigure svg="<svg></svg>" locale="xx" />)).toContain("Swipe to see the whole chart");
+  });
+
+  it("inside rich text, still shrinks to fit as members' charts always have", () => {
+    const out = html(<ChartFigure embedded svg="<svg></svg>" locale="en" />);
+    expect(out).not.toContain("min-w-[520px]");
+    expect(out).not.toContain("Swipe to see the whole chart");
+  });
 });
 
 describe("Picture layout", () => {
