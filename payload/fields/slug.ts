@@ -25,7 +25,14 @@ function withSuffix(base: string, n: number, maxLength: number): string {
   return `${base.slice(0, maxLength - suffix.length).replace(/-+$/, "")}${suffix}`;
 }
 
-function generateSlug(source: string, maxLength: number): FieldHook {
+const idOf = (value: unknown): string | number | null =>
+  typeof value === "string" || typeof value === "number"
+    ? value
+    : value && typeof value === "object" && "id" in value
+      ? ((value as { id: string | number }).id ?? null)
+      : null;
+
+function generateSlug(source: string, maxLength: number, scope?: string): FieldHook {
   return async ({ value, data, originalDoc, req, collection }) => {
     if (typeof value === "string" && value.trim()) return value;
     const text = sourceText(data?.[source]) ?? sourceText(originalDoc?.[source]);
@@ -33,12 +40,16 @@ function generateSlug(source: string, maxLength: number): FieldHook {
 
     const base = baseSlug(text, maxLength);
     const selfId = (originalDoc as { id?: string | number } | undefined)?.id;
+    // Only the other items of the same parent count (2026-11-22): a second
+    // project may have its own "methods" page.
+    const parent = scope ? idOf(data && scope in data ? data[scope] : originalDoc?.[scope]) : null;
+    const inScope = scope ? [parent !== null ? { [scope]: { equals: parent } } : { [scope]: { exists: false } }] : [];
     for (let n = 1; n <= 50; n++) {
       const candidate = withSuffix(base, n, maxLength);
       const taken = await req.payload.find({
         collection: collection.slug,
         where: {
-          and: [{ slug: { equals: candidate } }, ...(selfId !== undefined ? [{ id: { not_equals: selfId } }] : [])],
+          and: [{ slug: { equals: candidate } }, ...inScope, ...(selfId !== undefined ? [{ id: { not_equals: selfId } }] : [])],
         },
         limit: 1,
         depth: 0,
@@ -59,7 +70,12 @@ function generateSlug(source: string, maxLength: number): FieldHook {
  */
 export function slugField(
   source: string,
-  options: { maxLength?: number; description?: string } = {},
+  options: {
+    maxLength?: number;
+    description?: string;
+    /** A relationship field the slug need only be unique within, e.g. a page's project. */
+    scope?: string;
+  } = {},
 ): TextField {
   const maxLength = options.maxLength ?? 96;
   const validate: Validate<string> = (value, { data }) => {
@@ -76,7 +92,7 @@ export function slugField(
     unique: true,
     ...(options.maxLength ? { maxLength: options.maxLength } : {}),
     validate,
-    hooks: { beforeValidate: [generateSlug(source, maxLength)] },
+    hooks: { beforeValidate: [generateSlug(source, maxLength, options.scope)] },
     admin: { description: options.description ? `${options.description} ${auto}` : auto },
   };
 }

@@ -70,7 +70,7 @@ export const uniqueInDocument: Validate<string> = async (value, { data, id, req 
   return found.docs.length > 0 ? "Another chapter of this document already uses this address." : true;
 };
 
-const base = slugField("title");
+const base = slugField("title", { scope: "document" });
 const baseValidate = base.validate as unknown as TextFieldSingleValidation;
 const checkSlug: TextFieldSingleValidation = async (value, args) => {
   const own = await baseValidate(value, args);

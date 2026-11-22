@@ -33,7 +33,7 @@ export const uniqueInProject: Validate<string> = async (value, { data, id, req }
   return found.docs.length > 0 ? "Another page in this project already uses this address." : true;
 };
 
-const base = slugField("title");
+const base = slugField("title", { scope: "project" });
 const baseValidate = base.validate as unknown as TextFieldSingleValidation;
 const checkSlug: TextFieldSingleValidation = async (value, args) => {
   const own = await baseValidate(value, args);

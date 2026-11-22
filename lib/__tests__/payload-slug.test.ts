@@ -77,6 +77,43 @@ describe("slug hook", () => {
   });
 });
 
+describe("an address only unique inside its parent (2026-11-22)", () => {
+  const field = slugField("title", { scope: "project" });
+  /** "methods" is taken in project p1 only. */
+  function reqScoped() {
+    const find = vi.fn(async ({ where }: { where: { and: Array<Record<string, { equals?: unknown; exists?: boolean }>> } }) => {
+      const slug = where.and.find((c) => "slug" in c)?.slug.equals;
+      const project = where.and.find((c) => "project" in c)?.project;
+      return { docs: slug === "methods" && project?.equals === "p1" ? [{ id: "other" }] : [] };
+    });
+    return { req: { payload: { find } }, find };
+  }
+
+  it("lets a second project have its own \"Methods\" page", async () => {
+    const { req } = reqScoped();
+    await expect(hookOf(field)({ value: "", data: { title: "Methods", project: "p2" }, req, collection })).resolves.toBe("methods");
+  });
+
+  it("still adds -2 inside the same project", async () => {
+    const { req } = reqScoped();
+    await expect(hookOf(field)({ value: "", data: { title: "Methods", project: "p1" }, req, collection })).resolves.toBe("methods-2");
+  });
+
+  it("reads the parent from the saved page, populated or not", async () => {
+    const { req } = reqScoped();
+    await expect(hookOf(field)({ value: "", data: { title: "Methods" }, originalDoc: { id: "x", project: { id: "p1" } }, req, collection })).resolves.toBe(
+      "methods-2",
+    );
+  });
+
+  it("looks among pages with no parent when there is none", async () => {
+    const { req, find } = reqScoped();
+    await hookOf(field)({ value: "", data: { title: "Methods" }, req, collection });
+    const where = (find.mock.calls[0][0] as { where: { and: unknown[] } }).where;
+    expect(where.and).toContainEqual({ project: { exists: false } });
+  });
+});
+
 describe("slug form check", () => {
   const validate = (field: ReturnType<typeof slugField>, value: unknown, data: Record<string, unknown>) =>
     (field.validate as unknown as (v: unknown, o: { data: unknown }) => true | string)(value, { data });
