@@ -5,6 +5,7 @@ import { localizedText, localizedTextarea } from "@/payload/fields/localized";
 import { SLUG_MAX_LENGTH } from "@/payload/fields/validation";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { keepChapterKeys } from "@/payload/hooks/chapter-keys";
 import { livePreviewAt } from "@/payload/fields/live-preview";
 import { readerHref } from "@/lib/reader/resolve-path";
 
@@ -28,6 +29,7 @@ export const ReaderDocuments: CollectionConfig = {
     livePreview: livePreviewAt((data, locale) => `/${locale}${readerHref(String(data.slug ?? ""))}`),
   },
   versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
+  hooks: { afterChange: [keepChapterKeys] },
   access: {
     read: publishedOnly,
     readVersions: isEditor,

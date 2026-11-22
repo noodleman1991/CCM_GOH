@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Field } from "payload";
 import { ReaderDocuments } from "@/payload/collections/reader-documents";
 import { DocsChapters, syncChapterCollection, uniqueInDocument } from "@/payload/collections/docs-chapters";
+import { keepChapterKeys } from "@/payload/hooks/chapter-keys";
 
 /** A field by name, looking inside tabs, rows and collapsibles too. */
 const findIn = (fields: Field[], name: string): Field | undefined => {
@@ -20,6 +21,10 @@ describe("reader documents (2026-11-20)", () => {
     expect(ReaderDocuments.labels).toEqual({ singular: "Reader document", plural: "Reader documents" });
     expect(ReaderDocuments.admin?.group).toBe("Reports & reader");
     expect(ReaderDocuments.versions).toMatchObject({ drafts: expect.anything() });
+  });
+
+  it("takes its chapters along when it is published at a new address (2026-11-22)", () => {
+    expect(ReaderDocuments.hooks?.afterChange ?? []).toContain(keepChapterKeys);
   });
 
   it("lists its chapters, in order, from the chapters themselves", () => {
