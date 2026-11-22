@@ -112,21 +112,48 @@ export function formatCell(cell: string, numeric: boolean, locale: string): stri
   return `${parts.prefix}${formatted}${parts.suffix}`;
 }
 
-/** `"column:<header>"` or `"row:<first cell>"` → the index to highlight. */
-export function highlightIndex(table: TableData, highlight: string | null | undefined): { column: number | null; row: number | null } {
+type Kind = "column" | "row";
+type Highlighted = { column: number | null; row: number | null };
+
+/** The names a highlight is found by: the column headings, or each row's first cell. */
+const namesOf = (table: TableData, kind: Kind) => (kind === "column" ? table.header : table.rows.map((r) => r[0] ?? ""));
+const at = (kind: Kind, index: number): Highlighted => (kind === "column" ? { column: index, row: null } : { column: null, row: index });
+
+/**
+ * The saved highlight (2026-11-22): `"column:<index>/<count>:<name>"` or
+ * `"row:<index>/<count>:<first cell>"`. The table is pasted once per
+ * language but the highlight is saved once, so it keeps where the click was
+ * and how many columns (or rows) there were: a translated table of the same
+ * shape highlights the same place, while a matching name always wins.
+ */
+export function nextHighlight(table: TableData, current: string | null | undefined, kind: Kind, index: number): string | null {
+  const now = highlightIndex(table, current);
+  if ((kind === "column" ? now.column : now.row) === index) return null;
+  const names = namesOf(table, kind);
+  return `${kind}:${index}/${names.length}:${names[index] ?? ""}`;
+}
+
+/**
+ * A saved highlight → the column or row to highlight in this table. Reads
+ * the shape-aware form above and the name-only form saved before it
+ * (`"column:<header>"`).
+ */
+export function highlightIndex(table: TableData, highlight: string | null | undefined): Highlighted {
   const none = { column: null, row: null };
   if (typeof highlight !== "string") return none;
-  const at = highlight.indexOf(":");
-  if (at < 0) return none;
-  const kind = highlight.slice(0, at);
-  const name = highlight.slice(at + 1);
-  if (kind === "column") {
-    const column = table.header.indexOf(name);
-    return column >= 0 ? { column, row: null } : none;
-  }
-  if (kind === "row") {
-    const row = table.rows.findIndex((r) => r[0] === name);
-    return row >= 0 ? { column: null, row } : none;
-  }
-  return none;
+  const colon = highlight.indexOf(":");
+  if (colon < 0) return none;
+  const kind = highlight.slice(0, colon);
+  if (kind !== "column" && kind !== "row") return none;
+  const rest = highlight.slice(colon + 1);
+  const names = namesOf(table, kind);
+
+  const byName = (name: string) => names.indexOf(name);
+  // Saved before 2026-11-22: the name alone, which may hold a colon itself.
+  if (byName(rest) >= 0) return at(kind, byName(rest));
+  const shaped = rest.match(/^(\d+)\/(\d+):([\s\S]*)$/);
+  if (!shaped) return none;
+  const [, index, count, name] = shaped;
+  if (byName(name) >= 0) return at(kind, byName(name));
+  return Number(count) === names.length && Number(index) < names.length ? at(kind, Number(index)) : none;
 }

@@ -10,7 +10,7 @@
  * admin client-import gotcha).
  */
 import { useField } from "@payloadcms/ui";
-import { formatCell, highlightIndex, isNumberColumn, parseTable } from "@/lib/data/table";
+import { formatCell, highlightIndex, isNumberColumn, nextHighlight, parseTable } from "@/lib/data/table";
 
 const sibling = (path: string, name: string) => [...path.split(".").slice(0, -1), name].join(".");
 
@@ -30,7 +30,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
   // Lined up and formatted as on the site (the admin reads in English).
   const isNumber = (c: number) => isNumberColumn(table, c, labels);
 
-  const toggle = (next: string) => setHighlight(highlight === next ? null : next);
+  const toggle = (kind: "column" | "row", index: number) => setHighlight(nextHighlight(table, highlight, kind, index));
 
   if (table.header.length === 0) {
     return <p style={{ margin: "0.25rem 0 1.25rem", color: "var(--theme-elevation-500)" }}>Paste data above to see the table here.</p>;
@@ -64,7 +64,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
                     borderTop: c === column ? `3px solid ${AMBER_RULE}` : undefined,
                   }}
                 >
-                  <button type="button" style={button} aria-pressed={c === column} onClick={() => toggle(`column:${name}`)}>
+                  <button type="button" style={button} aria-pressed={c === column} onClick={() => toggle("column", c)}>
                     {name || "—"}
                   </button>
                 </th>
@@ -85,7 +85,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
                     }}
                   >
                     {c === 0 && labels ? (
-                      <button type="button" style={button} aria-pressed={r === row} onClick={() => toggle(`row:${value}`)}>
+                      <button type="button" style={button} aria-pressed={r === row} onClick={() => toggle("row", r)}>
                         {value || "—"}
                       </button>
                     ) : (

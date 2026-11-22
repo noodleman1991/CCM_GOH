@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCell, highlightIndex, parseNumber, parseTable } from "@/lib/data/table";
+import { formatCell, highlightIndex, nextHighlight, parseNumber, parseTable } from "@/lib/data/table";
 
 describe("parseTable — what editors paste from a spreadsheet", () => {
   it("reads a spreadsheet range (tabs) with a header row", () => {
@@ -124,5 +124,42 @@ describe("highlightIndex — the column or row an editor clicked", () => {
   it("ignores nothing and nonsense", () => {
     expect(highlightIndex(t, null)).toEqual({ column: null, row: null });
     expect(highlightIndex(t, "Share")).toEqual({ column: null, row: null });
+  });
+});
+
+describe("a highlight in every language (2026-11-22)", () => {
+  const en = parseTable("Region\tShare\nSSA\t72%\nLAC\t64%");
+  const fr = parseTable("Région\tPart\nASS\t72%\nALC\t64%");
+
+  it("remembers where the click was, and in what shape of table", () => {
+    expect(nextHighlight(en, null, "column", 1)).toBe("column:1/2:Share");
+    expect(nextHighlight(en, null, "row", 1)).toBe("row:1/2:LAC");
+  });
+
+  it("highlights the same column and row in a translated table", () => {
+    expect(highlightIndex(fr, "column:1/2:Share")).toEqual({ column: 1, row: null });
+    expect(highlightIndex(fr, "row:1/2:LAC")).toEqual({ column: null, row: 1 });
+  });
+
+  it("follows the name when the column has moved", () => {
+    const moved = parseTable("Share\tRegion\n72%\tSSA");
+    expect(highlightIndex(moved, "column:1/2:Share")).toEqual({ column: 0, row: null });
+  });
+
+  it("highlights nothing in a table of another shape whose names don't match", () => {
+    const wider = parseTable("Region\tPart\tHouseholds\nASS\t72%\t1204");
+    expect(highlightIndex(wider, "column:1/2:Share")).toEqual({ column: null, row: null });
+  });
+
+  it("still reads highlights saved before, colons in names included", () => {
+    expect(highlightIndex(en, "column:Share")).toEqual({ column: 1, row: null });
+    expect(highlightIndex(parseTable("Place\t2023: Q1\nGazi\t4"), "column:2023: Q1")).toEqual({ column: 1, row: null });
+  });
+
+  it("clears the highlight when its own column or row is clicked again, however it was saved", () => {
+    expect(nextHighlight(en, "column:1/2:Share", "column", 1)).toBeNull();
+    expect(nextHighlight(en, "column:Share", "column", 1)).toBeNull();
+    expect(nextHighlight(fr, "column:1/2:Share", "column", 1)).toBeNull();
+    expect(nextHighlight(en, "column:Share", "row", 0)).toBe("row:0/2:SSA");
   });
 });
