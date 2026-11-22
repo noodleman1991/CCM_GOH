@@ -2,19 +2,15 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import useSWR from "swr";
 import { toast } from "sonner";
 import { InviteMembers } from "@/components/collaboration/invite-members";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,14 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  LayoutGrid,
-  MessagesSquare,
-  FileText,
-  Film,
-  Users,
-  ListTodo,
-  BookText,
-  Package,
+  ChevronDown,
+  ChevronRight,
   MoreHorizontal,
   Globe,
   Lock,
@@ -55,6 +45,10 @@ import {
   setCollaborationVisibility,
   updateCollaboration,
 } from "@/lib/actions/collaboration";
+import { createDoc } from "@/lib/actions/docs";
+import { docPlainText, docTitle } from "@/lib/collaboration/doc-content";
+import { jsonFetcher } from "@/lib/swr";
+import { useDirection } from "@/hooks/use-direction";
 import type { CollaborationRole } from "@/generated/prisma";
 import type { WorkspaceTab } from "@/lib/collaboration/links";
 import type { ActivityItem } from "@/lib/collaboration/service";
@@ -69,6 +63,7 @@ import { InlineText } from "@/components/ui/inline-text";
 import { CollaborationPdfDialog } from "./collaboration-pdf-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
 import { useWorkspaceNav } from "./use-workspace-nav";
+import { WorkspaceNav } from "./workspace-nav";
 import { LIMITS } from "@/lib/validation/limits";
 
 type Member = {
@@ -136,6 +131,7 @@ export function WorkspaceShell({
   attention?: AttentionProp[];
 }) {
   const t = useTranslations("collaboration");
+  const td = useTranslations("docs");
   const { tab: section, focus, go, hrefFor } = useWorkspaceNav(collaboration.id);
   const [pdf, setPdf] = useState<{ fileId: string; fileName: string; url: string } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -166,65 +162,132 @@ export function WorkspaceShell({
     if (!res.ok) { setDescription(prev); toast.error(res.error); }
   };
 
-  const nav: { id: WorkspaceTab; label: string; icon: typeof LayoutGrid; count?: number }[] = [
-    { id: "overview", label: t("nav.overview"), icon: LayoutGrid },
-    { id: "outputs", label: t("nav.outputs"), icon: Package, count: collaboration.counts.outputs },
-    { id: "plan", label: t("nav.plan"), icon: ListTodo },
-    { id: "docs", label: t("nav.docs"), icon: BookText, count: collaboration.counts.docs },
-    { id: "threads", label: t("nav.threads"), icon: MessagesSquare, count: collaboration.counts.threads },
-    { id: "files", label: t("nav.files"), icon: FileText, count: collaboration.counts.files },
-    { id: "media", label: t("nav.media"), icon: Film, count: collaboration.counts.media },
-    { id: "members", label: t("nav.members"), icon: Users, count: collaboration.counts.members },
-  ];
+  // Docs live here (not inside the Docs view) so the side panel lists them
+  // by name and stays right as they're created, renamed or deleted.
+  const [docList, setDocList] = useState(() => docs.map((d) => ({ ...d, title: docTitle(d.title) })));
+  const newDoc = async () => {
+    const res = await createDoc(collaboration.id);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setDocList((d) => [...d, { id: res.docId, title: "", content: { type: "doc", content: [] }, updatedAt: res.updatedAt }]);
+    go("docs", { doc: res.docId });
+  };
+
+  // Same key as the panel and the Threads view: one request, shared cache.
+  const { data: threadData } = useSWR<{ threads: { id: string; title: string }[] }>(
+    `/api/collaborations/${collaboration.id}/threads`,
+    jsonFetcher,
+    { refreshInterval: 20000, revalidateOnFocus: true }
+  );
+
+  const [drawer, setDrawer] = useState(false);
+  const dir = useDirection();
+
+  const sectionLabel: Record<WorkspaceTab, string> = {
+    overview: t("nav.home"),
+    outputs: t("nav.outputs"),
+    plan: t("nav.plan"),
+    docs: t("nav.docs"),
+    threads: t("nav.threads"),
+    files: t("nav.files"),
+    media: t("nav.media"),
+    members: t("nav.members"),
+  };
+  const openItem =
+    section === "docs" && focus.doc
+      ? (() => {
+          const d = docList.find((x) => x.id === focus.doc);
+          return d?.title || (d && docPlainText(d.content, 60)) || td("untitled");
+        })()
+      : section === "threads" && focus.thread
+        ? threadData?.threads.find((th) => th.id === focus.thread)?.title ?? null
+        : null;
 
   const shownMembers = collaboration.members.slice(0, 4);
   const hasMenu = isMember || canArchive;
 
-  return (
-    <div className="container max-w-6xl py-6">
-      {/* Header band: breadcrumb → editable title + status + people + actions. */}
-      <header className="mb-4">
-        <Breadcrumb className="mb-2">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/collaborations">{t("breadcrumbHome")}</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>
-                <bdi>{title || t("untitledWorkspace")}</bdi>
-              </BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex min-w-0 basis-full flex-wrap items-center gap-2 sm:basis-0 sm:flex-1">
-            <InlineText maxLength={LIMITS.collaboration.title}
-              value={title}
-              onCommit={saveTitle}
-              canEdit={canEdit}
-              as="h1"
-              placeholder={t("untitledWorkspace")}
-              className="min-w-0 text-2xl font-heading font-bold text-ccm-midnight"
-              inputClassName="text-2xl font-heading font-bold text-ccm-midnight"
-            />
-            <Badge variant={visibility === "PUBLIC" ? "secondary" : "outline"} className="shrink-0">
-              <span className="inline-flex items-center gap-1">
-                {visibility === "PUBLIC" ? <Globe className="size-3" aria-hidden /> : <Lock className="size-3" aria-hidden />}
-                {t(visibility === "PUBLIC" ? "public" : "members")}
-              </span>
-            </Badge>
-            {archived && <Badge variant="outline" className="shrink-0">{t("archivedBadge")}</Badge>}
-          </div>
+  const navPanel = (onNavigate?: () => void) => (
+    <WorkspaceNav
+      collaborationId={collaboration.id}
+      title={title}
+      visibility={visibility}
+      section={section}
+      focus={focus}
+      hrefFor={hrefFor}
+      go={go}
+      docs={docList}
+      members={collaboration.members}
+      memberCount={collaboration.counts.members}
+      attentionCount={attention?.length ?? 0}
+      viewerId={viewerId}
+      canEdit={canEdit && !archived}
+      canPost={(canEdit || myRole === "COMMENTER") && !archived}
+      canInvite={myRole === "OWNER" && !archived}
+      onNewDoc={newDoc}
+      onNavigate={onNavigate}
+    />
+  );
 
-          <div className="ms-auto flex items-center gap-2">
-            {/* Who's here — one click to Members. */}
+  return (
+    // data-workspace-shell hides the site's own top bar (layout.tsx): this
+    // page brings its own, with the menu button in it.
+    <div data-workspace-shell className="flex min-h-svh">
+      <aside className="sticky top-0 hidden h-[calc(100svh-0.5rem)] w-64 shrink-0 border-e bg-muted/30 lg:block">
+        {navPanel()}
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 md:px-4">
+          <SidebarTrigger className="-ms-1" />
+          <Separator orientation="vertical" className="h-4" />
+
+          {/* Phones and tablets: where you are, and the panel in a drawer. */}
+          <button
+            type="button"
+            onClick={() => setDrawer(true)}
+            aria-haspopup="dialog"
+            aria-label={t("nav.openPanel")}
+            className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ccm-midnight hover:bg-muted lg:hidden"
+          >
+            <span className="truncate">
+              <bdi>{openItem ?? sectionLabel[section]}</bdi>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          </button>
+
+          {/* Wide screens: the place, as a trail. */}
+          <p className="hidden min-w-0 items-center gap-1.5 text-sm lg:flex">
+            {openItem ? (
+              <>
+                <Link
+                  href={hrefFor(section)}
+                  scroll={false}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    go(section);
+                  }}
+                  className="shrink-0 text-muted-foreground hover:text-foreground"
+                >
+                  {sectionLabel[section]}
+                </Link>
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />
+                <span className="truncate font-medium text-ccm-midnight">
+                  <bdi>{openItem}</bdi>
+                </span>
+              </>
+            ) : (
+              <span className="truncate font-medium text-ccm-midnight">{sectionLabel[section]}</span>
+            )}
+          </p>
+
+          <div className="ms-auto flex shrink-0 items-center gap-1.5">
             <Link
               href={hrefFor("members")}
               onClick={(e) => { e.preventDefault(); go("members"); }}
-              className="flex items-center -space-x-2 rtl:space-x-reverse"
+              className="hidden items-center -space-x-2 sm:flex rtl:space-x-reverse"
               aria-label={t("membersCount", { count: collaboration.counts.members })}
             >
               {shownMembers.map((m) => (
@@ -239,13 +302,13 @@ export function WorkspaceShell({
                 </span>
               )}
             </Link>
-            {myRole === "OWNER" && (
-              <Button size="sm" variant="outline" onClick={() => go("members")}>
+            {myRole === "OWNER" && !archived && (
+              <Button size="sm" variant="outline" className="h-8" onClick={() => go("members")}>
                 {t("invitePeople")}
               </Button>
             )}
             {hasMenu && (
-              <DropdownMenu>
+              <DropdownMenu dir={dir}>
                 <DropdownMenuTrigger asChild>
                   <Button size="icon" variant="ghost" className="size-8" aria-label={t("workspaceActions")}>
                     <MoreHorizontal className="size-4" />
@@ -278,66 +341,58 @@ export function WorkspaceShell({
               </DropdownMenu>
             )}
           </div>
-        </div>
-        {readOnlyVisitor && (
-          <p className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
-            {t("readOnlyNotice")}{" "}
-            <Link href={`/collaborations/${collaboration.id}?view=public`} className="text-ccm-sea underline-offset-2 hover:underline">
-              {t("readOnlyJoinLink")}
-            </Link>
+        </header>
+
+        {(readOnlyVisitor || archived) && (
+          <p className="border-b bg-muted/50 px-4 py-2 text-sm text-muted-foreground md:px-8">
+            {archived ? t("archivedNotice") : t("readOnlyNotice")}{" "}
+            {readOnlyVisitor && !archived && (
+              <Link href={`/collaborations/${collaboration.id}?view=public`} className="text-ccm-sea underline-offset-2 hover:underline">
+                {t("readOnlyJoinLink")}
+              </Link>
+            )}
           </p>
         )}
-      </header>
 
-      {/* Top tabs: real links (?tab=…) so reload, share and back all work. */}
-      <div className="mb-6 border-b">
-        <nav className="-mb-px flex gap-1 overflow-x-auto" aria-label={t("nav.sections")}>
-          {nav.map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id;
-            return (
-              <Link
-                key={item.id}
-                href={hrefFor(item.id)}
-                scroll={false}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                  e.preventDefault();
-                  go(item.id);
-                }}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors",
-                  active
-                    ? "border-ccm-water font-medium text-ccm-sea"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-                {item.count !== undefined && item.count > 0 && (
-                  <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums">{item.count}</span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="min-w-0">
+        <div
+          className={cn(
+            "mx-auto w-full min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8",
+            section === "docs" && focus.doc ? "max-w-[90rem]" : "max-w-6xl"
+          )}
+        >
           {section === "overview" && (
-            <section className="space-y-4">
-              {(canEdit || description) && (
-                <InlineText maxLength={LIMITS.collaboration.description}
-                  value={description}
-                  onCommit={saveDescription}
-                  canEdit={canEdit}
-                  as="p"
-                  multiline
-                  placeholder={t("addDescription")}
-                  className="block max-w-3xl text-base font-normal text-muted-foreground"
-                />
-              )}
+            <section className="space-y-6">
+              <header className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <InlineText maxLength={LIMITS.collaboration.title}
+                    value={title}
+                    onCommit={saveTitle}
+                    canEdit={canEdit}
+                    as="h1"
+                    placeholder={t("untitledWorkspace")}
+                    className="min-w-0 font-heading text-3xl font-bold text-ccm-midnight"
+                    inputClassName="font-heading text-3xl font-bold text-ccm-midnight"
+                  />
+                  <Badge variant={visibility === "PUBLIC" ? "secondary" : "outline"} className="shrink-0">
+                    <span className="inline-flex items-center gap-1">
+                      {visibility === "PUBLIC" ? <Globe className="size-3" aria-hidden /> : <Lock className="size-3" aria-hidden />}
+                      {t(visibility === "PUBLIC" ? "public" : "members")}
+                    </span>
+                  </Badge>
+                  {archived && <Badge variant="outline" className="shrink-0">{t("archivedBadge")}</Badge>}
+                </div>
+                {(canEdit || description) && (
+                  <InlineText maxLength={LIMITS.collaboration.description}
+                    value={description}
+                    onCommit={saveDescription}
+                    canEdit={canEdit}
+                    as="p"
+                    multiline
+                    placeholder={t("addDescription")}
+                    className="block max-w-3xl text-base font-normal text-muted-foreground"
+                  />
+                )}
+              </header>
               <WorkspaceHome
                 collaborationId={collaboration.id}
                 outputs={outputs}
@@ -371,7 +426,9 @@ export function WorkspaceShell({
           {section === "docs" && (
             <WorkspaceDocs
               collaborationId={collaboration.id}
-              initialDocs={docs}
+              docs={docList}
+              setDocs={setDocList}
+              onNewDoc={newDoc}
               canEdit={canEdit}
               canComment={isMember && myRole !== "VIEWER"}
               members={collaboration.members.map((m) => ({ id: m.userId, label: m.name, image: m.image, username: m.username }))}
@@ -420,7 +477,15 @@ export function WorkspaceShell({
               canManage={myRole === "OWNER"}
             />
           )}
+        </div>
       </div>
+
+      <Sheet open={drawer} onOpenChange={setDrawer}>
+        <SheetContent side={dir === "rtl" ? "right" : "left"} className="w-[85vw] max-w-xs gap-0 p-0 lg:hidden">
+          <SheetTitle className="sr-only">{t("nav.sections")}</SheetTitle>
+          {navPanel(() => setDrawer(false))}
+        </SheetContent>
+      </Sheet>
 
       {pdf && (
         <CollaborationPdfDialog

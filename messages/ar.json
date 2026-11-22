@@ -2514,7 +2514,16 @@
       "members": "الأعضاء",
       "sections": "الأقسام",
       "docs": "المستندات",
-      "outputs": "المخرجات"
+      "outputs": "المخرجات",
+      "home": "الرئيسية",
+      "allWorkspaces": "كل مساحات العمل",
+      "waitingOnYou": "{count, plural, one {أمر واحد بانتظارك} two {أمران بانتظارك} few {# أمور بانتظارك} many {# أمرًا بانتظارك} other {# أمر بانتظارك}}",
+      "noDocs": "لا توجد مستندات بعد",
+      "noThreads": "لا توجد مواضيع بعد",
+      "library": "المكتبة",
+      "showAll": "عرض الكل ({count})",
+      "showFewer": "عرض أقل",
+      "openPanel": "فتح قائمة مساحة العمل"
     },
     "role": {
       "OWNER": "مالك",
@@ -2641,7 +2650,8 @@
     "archiveThreadTitle": "أرشفة «{title}»؟",
     "archiveThreadBody": "يختفي من القائمة. تُحفظ رسائله.",
     "deleteFileTitle": "حذف {name}؟",
-    "deleteFileBody": "يُحذف الملف وملاحظاته للجميع. لا يمكن التراجع."
+    "deleteFileBody": "يُحذف الملف وملاحظاته للجميع. لا يمكن التراجع.",
+    "archivedNotice": "مساحة العمل هذه مؤرشفة. يمكنك قراءة كل ما فيها، لكن لا يمكن إضافة أي شيء جديد."
   },
   "messages": {
     "title": "الرسائل",

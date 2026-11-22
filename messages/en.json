@@ -2514,7 +2514,16 @@
       "members": "Members",
       "sections": "Sections",
       "docs": "Docs",
-      "outputs": "Outputs"
+      "outputs": "Outputs",
+      "home": "Home",
+      "allWorkspaces": "All workspaces",
+      "waitingOnYou": "{count, plural, one {# thing waiting on you} other {# things waiting on you}}",
+      "noDocs": "No documents yet",
+      "noThreads": "No threads yet",
+      "library": "Library",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer",
+      "openPanel": "Open the workspace menu"
     },
     "role": {
       "OWNER": "Owner",
@@ -2641,7 +2650,8 @@
     "archiveThreadTitle": "Archive “{title}”?",
     "archiveThreadBody": "It leaves the list. Its messages are kept.",
     "deleteFileTitle": "Delete {name}?",
-    "deleteFileBody": "The file and its notes are removed for everyone. This can't be undone."
+    "deleteFileBody": "The file and its notes are removed for everyone. This can't be undone.",
+    "archivedNotice": "This workspace is archived. You can read everything in it, but nothing new can be added."
   },
   "messages": {
     "title": "Messages",

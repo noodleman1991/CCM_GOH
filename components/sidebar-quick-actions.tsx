@@ -6,7 +6,13 @@ import { FolderPlus, Search, UsersRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useSearchStore } from "@/stores/search-store";
 import { useCollaboration } from "@/hooks/use-collaboration";
-import { useSidebar } from "@/components/ui/sidebar";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+  useSidebar,
+} from "@/components/ui/sidebar";
 
 /**
  * Sidebar quick actions (user revision 2026-07-05): the three doorways —
@@ -31,16 +37,42 @@ export function SidebarQuickActions() {
   const item =
     "flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-white/10 px-1 text-center text-[10.5px] font-bold leading-tight text-white transition-colors hover:bg-white/15 active:bg-white/20 group-data-[collapsible=icon]:hidden";
 
+  const openSearch = () => {
+    close();
+    useSearchStore.getState().setOpen(true);
+  };
+
   return (
+    <>
+    {/* Icon rail (workspace pages): the same three doorways as icons. */}
+    <div className="hidden group-data-[collapsible=icon]:block">
+      <SidebarMenu className="px-2">
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip={t("quickSearch")} aria-label={t("quickSearch")} onClick={openSearch}>
+            <Search />
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild tooltip={t("quickFindPeople")}>
+            <Link href={gate("/collaborate?tab=people")} aria-label={t("quickFindPeople")}>
+              <UsersRound />
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        {access.workspaces.create && (
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip={t("quickStartProject")}>
+              <Link href={gate("/collaborations")} aria-label={t("quickStartProject")}>
+                <FolderPlus />
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )}
+      </SidebarMenu>
+      <SidebarSeparator className="mx-3 my-2 bg-white/15" />
+    </div>
     <div className="mb-2 flex gap-1.5 px-2.5 group-data-[collapsible=icon]:hidden">
-      <button
-        type="button"
-        className={item}
-        onClick={() => {
-          close();
-          useSearchStore.getState().setOpen(true);
-        }}
-      >
+      <button type="button" className={item} onClick={openSearch}>
         <Search className="size-4" aria-hidden />
         {t("quickSearch")}
       </button>
@@ -57,5 +89,6 @@ export function SidebarQuickActions() {
         </Link>
       )}
     </div>
+    </>
   );
 }

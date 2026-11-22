@@ -11,6 +11,13 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
@@ -20,6 +27,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 
 export function NavMain({
@@ -50,11 +58,53 @@ export function NavMain({
   openAccordion?: string | null
   setOpenAccordionAction?: (value: string | null) => void
 }) {
+  const { state, isMobile, isRtl } = useSidebar()
+  // The icon rail can't open an accordion in place (its sub-list is hidden
+  // there), so a group's links pop out beside the rail instead.
+  const rail = state === "collapsed" && !isMobile
   return (
     <SidebarGroup>
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => {
+          if (item.items?.length && rail) {
+            return (
+              <SidebarMenuItem key={item.title}>
+                <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
+                  <DropdownMenuTrigger asChild>
+                    <SidebarMenuButton
+                      tooltip={item.title}
+                      isActive={item.items.some((s) => s.isActive)}
+                      aria-label={item.title}
+                    >
+                      <item.icon />
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side={isRtl ? "left" : "right"}
+                    align="start"
+                    sideOffset={10}
+                    className="w-64"
+                  >
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">{item.title}</DropdownMenuLabel>
+                    {item.items.map((subItem) => (
+                      <DropdownMenuItem key={subItem.url} asChild>
+                        <Link
+                          href={subItem.url}
+                          aria-current={subItem.isActive ? "page" : undefined}
+                          className={cn("min-h-9", subItem.isActive && "font-semibold")}
+                        >
+                          {subItem.icon && <subItem.icon className="me-2 size-4" aria-hidden />}
+                          <span className="leading-tight">{subItem.title}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
+            )
+          }
+
           // If item has items, it's an accordion
           if (item.items?.length) {
             return (

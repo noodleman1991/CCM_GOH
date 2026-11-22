@@ -15,13 +15,11 @@ import {
     FolderPlus,
     BookMarked,
     Compass,
-    Search,
     HeartHandshake,
 } from "lucide-react"
 import Logo from "@/components/logo"
 import { Link, usePathname } from "@/i18n/navigation"
 import { SearchTrigger } from "@/components/search-dialog"
-import { useSearchStore } from "@/stores/search-store"
 
 import { useClerkUser } from "@/hooks/use-clerk-user";
 import { useLocale, useTranslations } from "next-intl"
@@ -39,9 +37,6 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { CookiePreferencesButton } from "@/components/cookie-consent/cookie-preferences-button"
 
@@ -285,20 +280,8 @@ export function AppSidebar({
                 </div>
             </SidebarContent>
             <SidebarFooter>
+                {/* Search sits with the quick actions, in the rail too. */}
                 <UserMenuCard />
-                {/* Search moved to the quick-actions row (sidebar revision
-                    2026-07-05) — the footer keeps only the icon-rail variant
-                    for collapsed workspace routes. */}
-                <SidebarMenu className="hidden group-data-[collapsible=icon]:block">
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            tooltip={t('searchPlaceholder')}
-                            onClick={() => useSearchStore.getState().setOpen(true)}
-                        >
-                            <Search />
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
                 {/* The wide language switcher can't fit the icon rail; hide it
                     there (it's one click away once the rail is expanded). */}
                 <div className="p-2 pt-0 group-data-[collapsible=icon]:hidden">

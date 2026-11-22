@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { InlineText } from "@/components/ui/inline-text";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { createDoc, renameDoc, updateDocContent, deleteDoc } from "@/lib/actions/docs";
+import { renameDoc, updateDocContent, deleteDoc } from "@/lib/actions/docs";
 import { postComment } from "@/lib/actions/comments";
 import { docCommentIds, docCommentQuote, docPlainText, docTitle, type TiptapDoc } from "@/lib/collaboration/doc-content";
 import { LIMITS } from "@/lib/validation/limits";
@@ -38,7 +38,9 @@ const POLL_MS = 8000;
  */
 export function WorkspaceDocs({
   collaborationId,
-  initialDocs,
+  docs,
+  setDocs,
+  onNewDoc,
   canEdit,
   canComment,
   members,
@@ -46,7 +48,11 @@ export function WorkspaceDocs({
   onOpenDoc,
 }: {
   collaborationId: string;
-  initialDocs: Doc[];
+  /** Owned by the workspace (its side panel lists them too). */
+  docs: Doc[];
+  setDocs: Dispatch<SetStateAction<Doc[]>>;
+  /** Creates a doc and opens it (shared with the side panel's +). */
+  onNewDoc: () => Promise<void>;
   canEdit: boolean;
   canComment: boolean;
   members: MentionCandidate[];
@@ -55,10 +61,13 @@ export function WorkspaceDocs({
 }) {
   const t = useTranslations("docs");
   const tc = useTranslations("collaboration");
-  const [docs, setDocs] = useState<Doc[]>(() => initialDocs.map((d) => ({ ...d, title: docTitle(d.title) })));
   const [deleting, setDeleting] = useState<Doc | null>(null);
   /** The version each doc's editor started from (conflict detection). */
-  const base = useRef(new Map<string, string>(initialDocs.map((d) => [d.id, d.updatedAt])));
+  const base = useRef(new Map<string, string>(docs.map((d) => [d.id, d.updatedAt])));
+  // A doc created from the side panel starts from its creation version.
+  useEffect(() => {
+    for (const d of docs) if (!base.current.has(d.id)) base.current.set(d.id, d.updatedAt);
+  }, [docs]);
   const [conflict, setConflict] = useState<string | null>(null);
 
   const autosave = useDocAutosave(
@@ -73,7 +82,7 @@ export function WorkspaceDocs({
         }
         return res;
       },
-      [collaborationId]
+      [collaborationId, setDocs]
     )
   );
 
@@ -86,15 +95,9 @@ export function WorkspaceDocs({
   };
 
   const create = async () => {
-    const res = await createDoc(collaborationId);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
-    const doc: Doc = { id: res.docId, title: "", content: { type: "doc", content: [] }, updatedAt: res.updatedAt };
-    base.current.set(doc.id, res.updatedAt);
-    setDocs((d) => [...d, doc]);
-    await openDoc(doc.id);
+    if (openDocId) await autosave.flush(openDocId);
+    setConflict(null);
+    await onNewDoc();
   };
 
   const rename = async (docId: string, title: string) => {
@@ -417,11 +420,12 @@ function OpenDoc({
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="min-w-0">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-          <Button variant="ghost" size="sm" className="-ms-2" onClick={onBack}>
+          {/* Wide screens have the side panel and the trail for this. */}
+          <Button variant="ghost" size="sm" className="-ms-2 lg:hidden" onClick={onBack}>
             <ArrowLeft className="me-2 size-4 rtl:-scale-x-100" />
             {t("backToDocs")}
           </Button>
-          <div className="flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             {writable && !showConflict && <SaveIndicator state={saveState} onRetry={() => void onFlush()} />}
             {!writable && (
               <span className="text-xs text-muted-foreground">
@@ -515,7 +519,7 @@ function OpenDoc({
 
       {/* Comments: a rail beside the page on wide screens, a drawer otherwise. */}
       <div className="hidden xl:block">
-        <div className="sticky top-24 h-[calc(100vh-8rem)]">{rail}</div>
+        <div className="sticky top-16 h-[calc(100svh-5rem)]">{rail}</div>
       </div>
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent side="right" className="w-full p-4 sm:max-w-md xl:hidden">

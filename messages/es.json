@@ -2514,7 +2514,16 @@
       "members": "Miembros",
       "sections": "Secciones",
       "docs": "Documentos",
-      "outputs": "Resultados"
+      "outputs": "Resultados",
+      "home": "Inicio",
+      "allWorkspaces": "Todos los espacios",
+      "waitingOnYou": "{count, plural, one {# cosa te espera} other {# cosas te esperan}}",
+      "noDocs": "Aún no hay documentos",
+      "noThreads": "Aún no hay hilos",
+      "library": "Biblioteca",
+      "showAll": "Ver los {count}",
+      "showFewer": "Ver menos",
+      "openPanel": "Abrir el menú del espacio de trabajo"
     },
     "role": {
       "OWNER": "Propietario",
@@ -2641,7 +2650,8 @@
     "archiveThreadTitle": "¿Archivar «{title}»?",
     "archiveThreadBody": "Sale de la lista. Sus mensajes se conservan.",
     "deleteFileTitle": "¿Eliminar {name}?",
-    "deleteFileBody": "El archivo y sus notas se eliminan para todos. No se puede deshacer."
+    "deleteFileBody": "El archivo y sus notas se eliminan para todos. No se puede deshacer.",
+    "archivedNotice": "Este espacio de trabajo está archivado. Puedes leer todo lo que contiene, pero no se puede añadir nada nuevo."
   },
   "messages": {
     "title": "Mensajes",

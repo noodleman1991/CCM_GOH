@@ -46,7 +46,9 @@ export default async function MainLayout({
                 <Suspense fallback={null}>
                     <SiteAnnouncementBar locale={locale} />
                 </Suspense>
-                <header className="relative z-20 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+                {/* A workspace page brings its own top bar (with this menu button in
+                    it), so this one steps aside when one is on screen. */}
+                <header className="relative z-20 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 group-has-[[data-workspace-shell]]/sidebar-wrapper:hidden">
                     <div className="flex items-center gap-2 px-4">
                         <SidebarTrigger className="-ms-1" />
                         <Separator
