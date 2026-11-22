@@ -11,7 +11,7 @@ import { startConversation } from "@/lib/actions/messaging";
 import { useCollaboration } from "@/hooks/use-collaboration";
 
 /** "Message" button on a public profile — opens (or creates) a 1:1 thread. */
-export function MessageUserButton({ targetUserId }: { targetUserId: string }) {
+export function MessageUserButton({ targetUserId, className }: { targetUserId: string; className?: string }) {
   const t = useTranslations("messages");
   const router = useRouter();
   const { isSignedIn, userId } = useAuth();
@@ -34,8 +34,8 @@ export function MessageUserButton({ targetUserId }: { targetUserId: string }) {
   };
 
   return (
-    <Button variant="outline" onClick={open} disabled={pending}>
-      <MessageCircle className="size-4 me-2" />
+    <Button variant="outline" className={className} onClick={open} disabled={pending}>
+      <MessageCircle className="size-4" aria-hidden />
       {t("messageButton")}
     </Button>
   );

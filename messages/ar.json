@@ -1657,7 +1657,9 @@
       "weeksAgo": "منذ {count} أسبوع",
       "monthsAgo": "منذ {count} شهر",
       "openToCollaborate": "منفتح على التعاون",
-      "inCommon": "قواسم مشتركة: {items}"
+      "inCommon": "قواسم مشتركة: {items}",
+      "topics": "مجالات العمل",
+      "moreTopics": "+{count} أخرى"
     },
     "stats": {
       "totalMembers": "{count} أعضاء",

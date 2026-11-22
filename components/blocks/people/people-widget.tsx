@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { REGION_CODES, REGION_I18N_KEY, isRegionCode, type RegionCode } from "@/lib/maps/region-codes";
 import { Card } from "@/components/ui/card";
+import { PersonAvatar } from "@/components/people/person-avatar";
+import { Link } from "@/i18n/navigation";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { FilterRow, FilterRowGroup } from "@/components/atlas/atlas-filters";
 import { cn } from "@/lib/utils";
@@ -90,13 +91,19 @@ export default function PeopleWidget(props: {
       ) : (
         <div className="grid gap-3 @content-sm/page:grid-cols-2">
           {people.map((p) => (
-            <Card key={p.id} className="flex items-start gap-3 p-3">
-              <div className="relative size-10 shrink-0 overflow-hidden rounded-full bg-ccm-sky/20">
-                {p.image && <Image src={p.image} alt="" fill className="object-cover" sizes="40px" />}
-              </div>
+            <Card key={p.id} className="relative flex items-start gap-3 p-3 transition-colors hover:border-ccm-sea/40">
+              <PersonAvatar name={p.name || p.username || t("aMember")} image={p.image} decorative />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-ccm-midnight">{p.name || p.username || t("aMember")}</p>
-                {p.headline && <p className="truncate text-xs text-muted-foreground">{p.headline}</p>}
+                <p className="truncate text-sm font-medium text-ccm-midnight">
+                  {p.username ? (
+                    <Link href={`/profiles/${p.username}`} className="after:absolute after:inset-0 after:content-['']">
+                      <bdi>{p.name || p.username}</bdi>
+                    </Link>
+                  ) : (
+                    <bdi>{p.name || t("aMember")}</bdi>
+                  )}
+                </p>
+                {p.headline && <p className="truncate text-xs text-muted-foreground"><bdi>{p.headline}</bdi></p>}
                 {p.lookingFor.length > 0 && (
                   <p className={cn("mt-1 truncate text-xs text-ccm-sea")}>
                     {t("seeking")}: {p.lookingFor.join(", ")}

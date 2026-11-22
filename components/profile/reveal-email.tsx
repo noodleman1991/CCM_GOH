@@ -56,7 +56,7 @@ export function RevealEmail({ profileUserId, className }: { profileUserId: strin
     );
   }
   return (
-    <Button type="button" variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={() => setStep("checking")}>
+    <Button type="button" variant="outline" className="min-h-11 gap-1.5" onClick={() => setStep("checking")}>
       <Mail className="size-4" aria-hidden />
       {t("show")}
     </Button>

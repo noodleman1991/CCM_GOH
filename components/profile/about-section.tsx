@@ -51,7 +51,7 @@ export async function AboutSection({
       {addHref && <OwnerAddLink href={addHref}>{t("add.about")}</OwnerAddLink>}
 
       {user.bio && (
-        <div dir="auto" className="prose max-w-none text-pretty font-sans text-base text-foreground/85 dark:prose-invert">
+        <div dir="auto" className="text-start prose max-w-none text-pretty font-sans text-base text-foreground/85 dark:prose-invert">
           <Markdown>{user.bio}</Markdown>
         </div>
       )}
@@ -60,7 +60,7 @@ export async function AboutSection({
         <Card className="border-ccm-sky bg-ccm-sky/10">
           <CardContent className="pt-6">
             <SubHeading>{t("motivation")}</SubHeading>
-            <p dir="auto" className="text-pretty whitespace-pre-line text-foreground/85">{user.motivation}</p>
+            <p dir="auto" className="text-start text-pretty whitespace-pre-line text-foreground/85">{user.motivation}</p>
           </CardContent>
         </Card>
       )}
@@ -87,7 +87,7 @@ export async function AboutSection({
       {user.collaborationInterests && (
         <div>
           <SubHeading>{t("sections.openTo")}</SubHeading>
-          <p dir="auto" className="text-pretty whitespace-pre-line text-foreground/85">{user.collaborationInterests}</p>
+          <p dir="auto" className="text-start text-pretty whitespace-pre-line text-foreground/85">{user.collaborationInterests}</p>
         </div>
       )}
 
@@ -100,7 +100,7 @@ export async function AboutSection({
                 <Card className="h-full bg-ccm-sky/10">
                   <CardContent className="pt-6">
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ccm-sea">{p.prompt}</p>
-                    <p dir="auto" className="text-pretty whitespace-pre-line text-base text-ccm-midnight">{p.answer}</p>
+                    <p dir="auto" className="text-start text-pretty whitespace-pre-line text-base text-ccm-midnight">{p.answer}</p>
                   </CardContent>
                 </Card>
               </li>
@@ -113,7 +113,7 @@ export async function AboutSection({
         <Card className="border-s-4 border-s-ccm-water">
           <CardContent className="pt-6">
             <SubHeading>{t("livedExperience")}</SubHeading>
-            <p dir="auto" className="text-pretty whitespace-pre-line text-foreground/85">{user.livedExperienceStatement}</p>
+            <p dir="auto" className="text-start text-pretty whitespace-pre-line text-foreground/85">{user.livedExperienceStatement}</p>
           </CardContent>
         </Card>
       )}

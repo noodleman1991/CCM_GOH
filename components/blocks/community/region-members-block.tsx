@@ -1,12 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import SectionContainer from "@/components/ui/section-container";
 import { Badge } from "@/components/ui/badge";
 import { heading } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 import { getRegionMembers } from "@/lib/community/region-data";
-import { initials } from "@/lib/community/contributions";
+import { PersonAvatar } from "@/components/people/person-avatar";
 
 /**
  * Shows the people who are members of a regional community — the "see the
@@ -45,19 +44,14 @@ export async function RegionMembersBlock({
                 href={`/profiles/${m.username}`}
                 className="group flex flex-col items-center text-center"
               >
-                <span className="relative mb-3 size-20 overflow-hidden rounded-full bg-muted ring-2 ring-background shadow-sm transition group-hover:ring-[var(--color-ccm-sea)]">
-                  {m.image ? (
-                    // External user avatars (Clerk / Gravatar) — unoptimized so
-                    // we don't depend on the host allowlist and they always load.
-                    <Image src={m.image} alt={m.displayName} fill unoptimized className="object-cover" sizes="80px" />
-                  ) : (
-                    <span className="flex size-full items-center justify-center bg-[var(--color-ccm-sky)]/30 text-lg font-bold text-[var(--color-ccm-sea)]" aria-hidden="true">
-                      {initials(m.displayName)}
-                    </span>
-                  )}
-                </span>
+                <PersonAvatar
+                  name={m.displayName}
+                  image={m.image}
+                  decorative
+                  className="mb-3 size-20 text-lg shadow-sm ring-2 ring-background transition group-hover:ring-ccm-sea"
+                />
                 <span className="line-clamp-2 text-sm font-semibold text-ccm-midnight">
-                  {m.displayName}
+                  <bdi>{m.displayName}</bdi>
                 </span>
                 {m.contributionCount > 0 && (
                   <Badge variant="secondary" className="mt-1 text-[11px] font-normal">

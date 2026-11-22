@@ -1,8 +1,8 @@
 import "server-only";
-import { prisma } from "@/lib/prisma";
 import { UserService } from "@/lib/services/user.service";
 import { withoutContact } from "@/lib/people/without-contact";
-import { focusOf, hasFocus, rankForViewer, PEOPLE_PAGE, SUGGEST_AT, type Focus } from "@/lib/collaborate/match";
+import { getViewerFocus } from "@/lib/collaborate/viewer-focus";
+import { hasFocus, rankForViewer, PEOPLE_PAGE, SUGGEST_AT, type Focus } from "@/lib/collaborate/match";
 import type { LocalizedUser, SupportedLocale } from "@/types/prisma";
 
 export { PEOPLE_PAGE };
@@ -54,17 +54,8 @@ export async function getPeopleDirectory(
   { offset = 0, limit = PEOPLE_PAGE, openFirst }: { offset?: number; limit?: number; openFirst: boolean }
 ): Promise<PeopleDirectory> {
   const search = q.search?.trim() || undefined;
-  const [viewer, pool] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: viewerId },
-      select: {
-        focusTopics: true,
-        expertiseAreas: true,
-        workTypes: true,
-        openToCollaboration: true,
-        communityMemberships: { select: { communityId: true, community: { select: { id: true, type: true } } } },
-      },
-    }),
+  const [viewerFocus, pool] = await Promise.all([
+    getViewerFocus(viewerId),
     UserService.getUsersForCollaborate(
       {
         searchQuery: search,
@@ -79,8 +70,6 @@ export async function getPeopleDirectory(
     ),
   ]);
 
-  // The viewer's own details always count for their matches, shown or not.
-  const viewerFocus = viewer ? focusOf({ ...viewer, showWorkDetails: true }) : focusOf({});
   const others = (pool.success ? pool.data.data : []).filter((u) => u.id !== viewerId) as Array<
     LocalizedUser & { openToCollaboration?: boolean | null; focusTopics?: string[] }
   >;
@@ -101,6 +90,6 @@ export async function getPeopleDirectory(
     total: rest.length,
     openCount,
     viewerHasFocus: hasFocus(viewerFocus),
-    viewerOpen: viewer?.openToCollaboration === true,
+    viewerOpen: viewerFocus.openToCollaboration,
   };
 }

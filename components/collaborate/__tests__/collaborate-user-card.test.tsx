@@ -5,7 +5,10 @@ import { NextIntlClientProvider } from "next-intl";
 import messages from "@/messages/en.json";
 
 const viewer = vi.hoisted(() => ({ signedIn: true, id: "me" }));
-vi.mock("@clerk/nextjs", () => ({ useUser: () => ({ isSignedIn: viewer.signedIn, user: viewer.signedIn ? { id: viewer.id } : null }) }));
+vi.mock("@clerk/nextjs", () => ({
+  useUser: () => ({ isSignedIn: viewer.signedIn, user: viewer.signedIn ? { id: viewer.id } : null }),
+  useAuth: () => ({ isSignedIn: viewer.signedIn, userId: viewer.signedIn ? viewer.id : null }),
+}));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
   useRouter: () => ({ push: vi.fn() }),
@@ -16,7 +19,7 @@ const requestContact = vi.hoisted(() => vi.fn(async () => ({ ok: true, status: "
 vi.mock("@/lib/actions/requests", () => ({ requestContact }));
 import { CollaborateUserCard } from "@/components/collaborate/collaborate-user-card";
 
-const member = (o: Record<string, unknown> = {}) => ({ id: "u2", username: "amina", firstName: "Amina", lastName: "K", openToCollaboration: true, workTypes: [], expertiseAreas: [], ...o }) as never;
+const member = (o: Record<string, unknown> = {}) => ({ id: "u2", username: "amina", firstName: "Amina", lastName: "K", displayName: "Amina K", initials: "AK", openToCollaboration: true, workTypes: [], expertiseAreas: [], ...o }) as never;
 const show = (user = member()) => render(<NextIntlClientProvider locale="en" messages={messages}><CollaborateUserCard user={user} /></NextIntlClientProvider>);
 
 beforeEach(() => { viewer.signedIn = true; viewer.id = "me"; requestContact.mockClear(); });
@@ -46,5 +49,25 @@ describe("Ask to connect on a member's card", () => {
     show();
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("button", { name: /Connect/ })).toBeNull();
+  });
+});
+
+describe("A member's card", () => {
+  it("opens their profile from the name, with Connect beside the link rather than inside it", async () => {
+    show();
+    const link = screen.getByRole("link", { name: "Amina K" });
+    expect(link.getAttribute("href")).toBe("/profiles/amina");
+    const connect = await screen.findByRole("button", { name: /Connect/ });
+    expect(connect.closest("a")).toBeNull();
+  });
+  it("shows initials instead of a generic silhouette", () => {
+    show(member({ image: "https://www.gravatar.com/avatar?d=mp", displayName: "Amina K", initials: "AK" }));
+    expect(document.querySelector("img")).toBeNull();
+    expect(screen.getByText("AK")).toBeTruthy();
+  });
+  it("keeps to three topics and counts the rest", () => {
+    show(member({ showWorkDetails: true, expertiseAreas: ["Climate Change", "Mental Health", "Health"], workTypes: ["Research", "Policy"] }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByText("+2 more")).toBeTruthy();
   });
 });

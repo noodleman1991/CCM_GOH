@@ -4,6 +4,7 @@ import * as React from "react";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 
 import { cn } from "@/lib/utils";
+import { isStandInPhoto } from "@/lib/people/photo";
 
 function Avatar({
   className,
@@ -25,6 +26,9 @@ function AvatarImage({
   className,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+  // A generic silhouette is not a photo of anyone: leave it out so the
+  // fallback (their initials) shows instead.
+  if (typeof props.src === "string" && isStandInPhoto(props.src)) return null;
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"

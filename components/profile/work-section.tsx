@@ -73,7 +73,7 @@ export async function WorkSection({
       {addHref && <OwnerAddLink href={addHref}>{t("add.work")}</OwnerAddLink>}
 
       {workBio && (
-        <div dir="auto" className="prose max-w-none text-pretty font-sans text-base text-foreground/85 dark:prose-invert">
+        <div dir="auto" className="text-start prose max-w-none text-pretty font-sans text-base text-foreground/85 dark:prose-invert">
           <Markdown>{workBio}</Markdown>
         </div>
       )}
@@ -118,7 +118,7 @@ export async function WorkSection({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h4 className="break-words font-sans text-base font-semibold text-ccm-midnight"><bdi>{work.title}</bdi></h4>
-                      <div dir="auto" className="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
+                      <div dir="auto" className="text-start prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
                         <Markdown>{work.description}</Markdown>
                       </div>
                       {work.link && /^https?:\/\//i.test(work.link) && (

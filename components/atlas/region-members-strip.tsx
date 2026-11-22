@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
 import { initials, type RegionMember } from '@/lib/community/contributions'
+import { personPhoto } from '@/lib/people/photo'
 import { REGION_TO_RC_SLUG, type RegionCode } from '@/lib/maps/region-codes'
 import { COLOR } from '@/lib/ccm-colors'
 import { jsonFetcher } from "@/lib/swr";
@@ -74,9 +75,9 @@ export function RegionMembersStrip({
           {members.map((m) => {
             const card = (
               <span className="flex h-full flex-col items-center gap-2 rounded-lg border bg-card px-3 py-3 text-center transition-colors group-hover/member:border-[var(--color-ccm-sea)]/40 group-hover/member:bg-muted">
-                {m.image ? (
+                {personPhoto(m.image) ? (
                   <Image
-                    src={m.image}
+                    src={personPhoto(m.image)!}
                     alt=""
                     width={48}
                     height={48}

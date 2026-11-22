@@ -1657,7 +1657,9 @@
       "weeksAgo": "hace {count}sem",
       "monthsAgo": "hace {count}mes",
       "openToCollaborate": "Abierto a colaborar",
-      "inCommon": "En común: {items}"
+      "inCommon": "En común: {items}",
+      "topics": "Áreas de trabajo",
+      "moreTopics": "+{count} más"
     },
     "stats": {
       "totalMembers": "{count} miembros",

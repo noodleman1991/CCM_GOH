@@ -1753,7 +1753,9 @@
       "weeksAgo": "{count}w ago",
       "monthsAgo": "{count}mo ago",
       "openToCollaborate": "Open to collaborate",
-      "inCommon": "In common: {items}"
+      "inCommon": "In common: {items}",
+      "topics": "Areas of work",
+      "moreTopics": "+{count} more"
     },
     "stats": {
       "totalMembers": "{count} members",

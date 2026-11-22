@@ -3,7 +3,8 @@ import { notFound } from "next/navigation"
 import { getTranslations } from 'next-intl/server'
 import { auth } from "@clerk/nextjs/server"
 import { BlurFade } from "@/components/magicui/blur-fade"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { PersonAvatar } from "@/components/people/person-avatar"
+import { ConnectButton } from "@/components/people/connect-button"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Link } from '@/i18n/navigation'
@@ -11,7 +12,7 @@ import { getUserProfile, checkProfileOwnership } from "@/lib/actions/profile"
 import { cn } from "@/lib/utils"
 import { heading } from "@/lib/design-tokens"
 import { ProfileVisibilityNotice } from "@/components/profile/visibility-notice"
-import { Briefcase, CalendarDays, Eye, Languages, MapPin, MessageCircle } from "lucide-react"
+import { Briefcase, CalendarDays, Eye, Languages, MapPin, MessageCircle, Sparkles } from "lucide-react"
 import { MessageUserButton } from "@/components/messaging/message-user-button"
 import { FollowButton } from "@/components/follow/follow-button"
 import { listPublicWorkspacesForUser } from "@/lib/collaboration/service"
@@ -32,6 +33,10 @@ import { AboutSection } from "@/components/profile/about-section"
 import { WorkSection } from "@/components/profile/work-section"
 import { OnTheHubSection } from "@/components/profile/on-the-hub-section"
 import { OwnerAddLink, ProfileSection } from "@/components/profile/owner-add-link"
+import { focusOf, shared } from "@/lib/collaborate/match"
+import { getViewerFocus } from "@/lib/collaborate/viewer-focus"
+import { EXPERTISE_KEY, WORK_TYPE_KEY, keyFor } from "@/lib/collaborate/labels"
+import { getContactStatuses } from "@/lib/requests/contact-status"
 
 const BLUR_FADE_DELAY = 0.04
 
@@ -87,6 +92,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     const tRegions = await getTranslations('navigation.regions')
     const tSpecial = await getTranslations('navigation.specialCommunities')
     const tConnect = await getTranslations('collaborate.connect')
+    const tCard = await getTranslations('collaborate.userCard')
 
     const { userId: currentUserId } = await auth()
 
@@ -100,7 +106,8 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     const asVisitor = isOwnProfile && as === 'visitor'
     const ownerView = isOwnProfile && !asVisitor
 
-    const [prompts, contributions, organised, publicWorkspaces, connected, aboutYou] = await Promise.all([
+    const visitor = currentUserId && !isOwnProfile ? currentUserId : null
+    const [prompts, contributions, organised, publicWorkspaces, connected, aboutYou, viewerFocus, contactStatus] = await Promise.all([
         getAnsweredPrompts(user.id, locale),
         // Recent work has its own home in Work — only what they shared with the hub here.
         getUserContributions(user.id, locale).then((all) => all.filter((c) => c.kind !== 'recentWork')),
@@ -109,6 +116,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         // How to reach them — only once the two of you are connected (spec C5).
         currentUserId && !isOwnProfile ? areConnected(currentUserId, user.id).catch(() => false) : Promise.resolve(false),
         getAboutYouContent(locale),
+        // What the two of you share, and where a request to connect stands.
+        visitor ? getViewerFocus(visitor).catch(() => null) : Promise.resolve(null),
+        visitor ? getContactStatuses(visitor, [user.id]).then((s) => s[user.id] ?? null).catch(() => null) : Promise.resolve(null),
     ])
     const events = organised.map(toEventTile).filter((e): e is EventTileData => e !== null)
     const recentWork = (user.recentWork as (typeof user.recentWork[number] & { hidden?: boolean; pinned?: boolean })[])
@@ -138,6 +148,26 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         { isOwner: ownerView },
     )
     const addHref = (id: SectionId) => sections.find((s) => s.id === id)?.addHref ?? null
+
+    // What you have in common with them, in words (themes, fields, kind of work, region) — at most three.
+    const common = viewerFocus
+        ? shared(viewerFocus, focusOf({
+            ...user,
+            communityMemberships: user.communities.map((c) => ({ communityId: c.id, community: { id: c.id, type: c.type } })),
+        }))
+        : null
+    const topicLabel = new Map(aboutYou.focusTopics.map((o) => [o.value, o.label]))
+    const inCommon = common
+        ? [
+            ...common.focusTopics.map((v) => topicLabel.get(v)),
+            ...common.expertiseAreas.map((v) => t(`work.expertise.${keyFor(EXPERTISE_KEY, v)}`)),
+            ...common.workTypes.map((v) => t(`work.types.${keyFor(WORK_TYPE_KEY, v)}`)),
+            ...common.regionIds.map((id) => {
+                const c = user.communities.find((x) => x.id === id)
+                return c ? regionLabel(tRegions, c.regionalName) || c.name : null
+            }),
+        ].filter((x): x is string => Boolean(x)).slice(0, 3)
+        : []
 
     // One line of facts: role · place · member since · languages — each only when they show it.
     const role = user.position && user.organization
@@ -193,13 +223,15 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                         ring + a chat-bubble badge as a quiet signal. */}
                     <BlurFade delay={BLUR_FADE_DELAY * 3}>
                         <div className="relative w-24 shrink-0 sm:w-28">
-                            <Avatar className={cn(
-                                "h-24 w-24 sm:h-28 sm:w-28",
-                                user.openToCollaboration && "ring-2 ring-ccm-sea ring-offset-2 ring-offset-background"
-                            )}>
-                                <AvatarImage alt={user.displayName} src={user.image || undefined} />
-                                <AvatarFallback className="text-2xl">{user.initials}</AvatarFallback>
-                            </Avatar>
+                            <PersonAvatar
+                                name={user.displayName}
+                                image={user.image}
+                                initials={user.initials}
+                                className={cn(
+                                    "size-24 text-2xl sm:size-28 sm:text-3xl",
+                                    user.openToCollaboration && "ring-2 ring-ccm-sea ring-offset-2 ring-offset-background"
+                                )}
+                            />
                             {user.openToCollaboration && (
                                 <span
                                     className="absolute -bottom-1 -end-1 flex size-7 items-center justify-center rounded-full bg-ccm-sea text-white ring-2 ring-background"
@@ -222,7 +254,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                                     <span className="text-sm text-muted-foreground">(<bdi>{user.pronouns}</bdi>)</span>
                                 )}
                             </div>
-                            {user.username && <p className="text-muted-foreground">@{user.username}</p>}
+                            {user.username && <p className="text-muted-foreground"><span dir="ltr">@{user.username}</span></p>}
                         </BlurFade>
 
                         {user.headline && (
@@ -242,6 +274,15 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                             </ul>
                         </BlurFade>
 
+                        {inCommon.length > 0 && (
+                            <BlurFade delay={BLUR_FADE_DELAY * 4.75}>
+                                <p className="flex max-w-xl items-start gap-1.5 rounded-lg bg-ccm-sky/15 px-3 py-2 text-sm text-ccm-midnight">
+                                    <Sparkles className="mt-0.5 size-4 shrink-0 text-ccm-sea" aria-hidden />
+                                    <span>{tCard('inCommon', { items: inCommon.join(' · ') })}</span>
+                                </p>
+                            </BlurFade>
+                        )}
+
                         {(user.openToCollaboration || connected) && (
                             <BlurFade delay={BLUR_FADE_DELAY * 5}>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -260,19 +301,27 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
                         <BlurFade delay={BLUR_FADE_DELAY * 6}>
                             <div className="flex flex-wrap items-center gap-2">
-                                {!isOwnProfile && <MessageUserButton targetUserId={user.id} />}
+                                {!isOwnProfile && <MessageUserButton targetUserId={user.id} className="min-h-11" />}
+                                {!isOwnProfile && (
+                                    <ConnectButton
+                                        person={{ id: user.id, name: user.displayName, openToCollaboration: user.openToCollaboration }}
+                                        status={contactStatus}
+                                        variant="outline"
+                                        className="min-h-11"
+                                    />
+                                )}
                                 {/* Person-follow: powers the "For you" rail and the
                                     FOLLOWERS messaging tier. Signed-in only. */}
-                                {!isOwnProfile && currentUserId && <FollowButton targetType="USER" targetId={user.id} />}
+                                {!isOwnProfile && currentUserId && <FollowButton targetType="USER" targetId={user.id} size="default" className="min-h-11" />}
                                 {/* The address stays out of the page: a click and a human check reveal it —
                                     for a connection, or when the member shows their email. */}
                                 {!isOwnProfile && (connected || user.hasPublicEmail) && <RevealEmail profileUserId={user.id} />}
                                 {ownerView && (
                                     <>
-                                        <Button asChild>
+                                        <Button asChild className="min-h-11">
                                             <Link href="/dashboard/profile/edit">{t('editProfile')}</Link>
                                         </Button>
-                                        <Button variant="outline" asChild>
+                                        <Button variant="outline" asChild className="min-h-11">
                                             <Link href={`/profiles/${user.username}?as=visitor`}>
                                                 <Eye className="size-4" aria-hidden />
                                                 {t('view.asOthers')}
