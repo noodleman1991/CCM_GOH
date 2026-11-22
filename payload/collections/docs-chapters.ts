@@ -3,6 +3,7 @@ import { isEditor, publishedOnly } from "@/payload/access";
 import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
+import { freeOfDocuments } from "@/payload/lib/reader-addresses";
 import { livePreviewAt } from "@/payload/fields/live-preview";
 import { GLOBAL_AGENDA, readerHref } from "@/lib/reader/resolve-path";
 
@@ -74,7 +75,9 @@ const base = slugField("title", { scope: "document" });
 const baseValidate = base.validate as unknown as TextFieldSingleValidation;
 const checkSlug: TextFieldSingleValidation = async (value, args) => {
   const own = await baseValidate(value, args);
-  return own === true ? uniqueInDocument(value, args as Parameters<typeof uniqueInDocument>[1]) : own;
+  const unique = own === true ? await uniqueInDocument(value, args as Parameters<typeof uniqueInDocument>[1]) : own;
+  // A Global Agenda chapter may not take a document's /reader/<address> (2026-11-22).
+  return unique === true ? freeOfDocuments(value, args as Parameters<typeof freeOfDocuments>[1]) : unique;
 };
 /** The chapter's address: made from its title, unique inside its document. */
 const chapterSlug: TextField = {

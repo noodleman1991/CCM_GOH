@@ -76,3 +76,28 @@ describe("chapters belong to a document", () => {
     expect(await uniqueInDocument("methods", args)).toBe(true);
   });
 });
+
+describe("documents and Global Agenda chapters don't hide each other (2026-11-22)", () => {
+  type V = (value: string, args: unknown) => Promise<unknown>;
+  const validateOf = (fields: Field[]) => (findIn(fields, "slug") as unknown as { validate: V }).validate;
+  const req = (found: unknown[], docSlug?: string) => ({
+    payload: { find: vi.fn(async () => ({ docs: found })), findByID: vi.fn(async () => (docSlug ? { slug: docSlug } : null)) },
+  });
+
+  it("checks a document's address against the Agenda's chapters", async () => {
+    const result = await validateOf(ReaderDocuments.fields)("introduction", { data: { title: "Intro" }, id: "d1", req: req([{ id: "c1" }]) });
+    expect(String(result)).toContain("/reader/introduction");
+  });
+
+  it("checks an Agenda chapter's address against the documents", async () => {
+    const result = await validateOf(DocsChapters.fields)("climate-report", { data: { title: "Report", document: null }, id: "c1", req: req([]) });
+    expect(result).toBe(true);
+    const clash = await validateOf(DocsChapters.fields)("climate-report", {
+      data: { title: "Report", document: null },
+      id: "c1",
+      req: { payload: { find: vi.fn(async ({ collection }: { collection: string }) => ({ docs: collection === "readerDocuments" ? [{ id: "d9" }] : [] })), findByID: vi.fn() } },
+    });
+    expect(String(clash)).toContain("A reader document already has the address /reader/climate-report");
+  });
+});
+

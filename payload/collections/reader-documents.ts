@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, TextField, TextFieldSingleValidation } from "payload";
 import { isEditor, publishedOnly } from "@/payload/access";
 import { imageField } from "@/payload/blocks/shared";
 import { localizedText, localizedTextarea } from "@/payload/fields/localized";
@@ -6,8 +6,26 @@ import { SLUG_MAX_LENGTH } from "@/payload/fields/validation";
 import { documentIdField } from "@/payload/fields/document-id";
 import { slugField } from "@/payload/fields/slug";
 import { keepChapterKeys } from "@/payload/hooks/chapter-keys";
+import { freeOfAgendaChapters } from "@/payload/lib/reader-addresses";
 import { livePreviewAt } from "@/payload/fields/live-preview";
 import { readerHref } from "@/lib/reader/resolve-path";
+
+const baseSlug = slugField("title", { maxLength: SLUG_MAX_LENGTH });
+const baseValidate = baseSlug.validate as unknown as TextFieldSingleValidation;
+const checkSlug: TextFieldSingleValidation = async (value, args) => {
+  const own = await baseValidate(value, args);
+  return own === true ? freeOfAgendaChapters(value, args as Parameters<typeof freeOfAgendaChapters>[1]) : own;
+};
+/** The document's address; it may not hide a Global Agenda chapter at /reader/<same> (2026-11-22). */
+const documentSlug: TextField = {
+  name: "slug",
+  type: "text",
+  required: true,
+  unique: true,
+  maxLength: SLUG_MAX_LENGTH,
+  hooks: baseSlug.hooks,
+  validate: checkSlug,
+};
 
 /**
  * A long document read chapter by chapter (2026-11-20) — /reader/<address>.
@@ -41,7 +59,7 @@ export const ReaderDocuments: CollectionConfig = {
     documentIdField,
     localizedText("title", { required: true, label: "Title" }),
     {
-      ...slugField("title", { maxLength: SLUG_MAX_LENGTH }),
+      ...documentSlug,
       admin: {
         position: "sidebar",
         description: "The document's address: /reader/<this>. Leave empty and it is made from the title when you save.",
