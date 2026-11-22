@@ -91,6 +91,14 @@ export function parseTable(raw: string): TableData {
   return { header, rows, numeric };
 }
 
+/**
+ * Whether column `c` lines up and formats as numbers. A first column of row
+ * names ("2019", "SSA") never does (review fix 2026-11-21).
+ */
+export function isNumberColumn(table: TableData, c: number, rowNames: boolean): boolean {
+  return table.numeric[c] === true && !(c === 0 && rowNames);
+}
+
 /** A number cell in the reader's language, keeping its "$" or "%"; anything else as typed. */
 export function formatCell(cell: string, numeric: boolean, locale: string): string {
   if (!numeric) return cell;

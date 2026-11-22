@@ -1,5 +1,5 @@
 import SectionContainer, { type SectionPadding } from "@/components/ui/section-container";
-import { formatCell, highlightIndex, parseTable } from "@/lib/data/table";
+import { formatCell, highlightIndex, isNumberColumn, parseTable } from "@/lib/data/table";
 import { heading as headingScale } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 import { dataLabels } from "@/lib/data/labels";
@@ -41,8 +41,7 @@ export default function DataTable({
   const { column, row } = highlightIndex(table, highlight);
   const labels = firstColumnLabels !== false;
 
-  // A first column of row names ("2019", "SSA") is never treated as a number (review fix 2026-11-21).
-  const isNumber = (c: number) => table.numeric[c] && !(c === 0 && labels);
+  const isNumber = (c: number) => isNumberColumn(table, c, labels);
   const cellClass = (c: number, r: number | null) =>
     cn(
       "px-3 py-2.5 align-top",

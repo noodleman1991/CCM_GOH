@@ -10,7 +10,7 @@
  * admin client-import gotcha).
  */
 import { useField } from "@payloadcms/ui";
-import { highlightIndex, parseTable } from "@/lib/data/table";
+import { formatCell, highlightIndex, isNumberColumn, parseTable } from "@/lib/data/table";
 
 const sibling = (path: string, name: string) => [...path.split(".").slice(0, -1), name].join(".");
 
@@ -27,6 +27,8 @@ export function TablePreview({ path = "" }: { path?: string }) {
   const table = parseTable(typeof data === "string" ? data : "");
   const { column, row } = highlightIndex(table, highlight);
   const labels = firstColumnLabels !== false;
+  // Lined up and formatted as on the site (the admin reads in English).
+  const isNumber = (c: number) => isNumberColumn(table, c, labels);
 
   const toggle = (next: string) => setHighlight(highlight === next ? null : next);
 
@@ -57,7 +59,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
                   key={c}
                   style={{
                     ...cell,
-                    textAlign: table.numeric[c] ? "end" : "start",
+                    textAlign: isNumber(c) ? "end" : "start",
                     background: c === column ? AMBER : "var(--theme-elevation-50)",
                     borderTop: c === column ? `3px solid ${AMBER_RULE}` : undefined,
                   }}
@@ -77,7 +79,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
                     key={c}
                     style={{
                       ...cell,
-                      textAlign: table.numeric[c] ? "end" : "start",
+                      textAlign: isNumber(c) ? "end" : "start",
                       fontVariantNumeric: "tabular-nums",
                       background: c === column ? AMBER : undefined,
                     }}
@@ -87,7 +89,7 @@ export function TablePreview({ path = "" }: { path?: string }) {
                         {value || "—"}
                       </button>
                     ) : (
-                      value
+                      formatCell(value, isNumber(c), "en")
                     )}
                   </td>
                 ))}
