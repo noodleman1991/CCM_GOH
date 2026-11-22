@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES, REGION_COPY, REGION_SHARED, planRegion, specialCommunities } from "../../scripts/communities/refresh-plan";
+import { COMMUNITIES_INDEX, LOCALES, REGION_COPY, REGION_SHARED, planRegion, specialCommunities } from "../../scripts/communities/refresh-plan";
 import { CHAPTER_KINDS } from "@/lib/content/chapters";
 import { FEED_LAYOUTS, FEED_SORTS } from "@/lib/content/feeds/types";
 import { HEADER_ACCENTS } from "@/payload/blocks/community-header";
@@ -138,6 +138,32 @@ describe("special communities", () => {
       const s = p.sections("en");
       const have = new Set(s.map((x) => anchors[(x.chapter as Row).kind as string]).filter(Boolean));
       for (const link of (s[0].links as Array<{ href: string }>) ?? []) if (link.href.startsWith("#")) expect(have).toContain(link.href);
+    }
+  });
+});
+
+describe("the opening of /communities", () => {
+  it("lives at the address the index page reads", () => {
+    expect(COMMUNITIES_INDEX.slug).toBe("communities");
+  });
+
+  it("is one hero with a heading, text and two buttons in every language", () => {
+    for (const l of LOCALES) {
+      const [hero, ...rest] = COMMUNITIES_INDEX.sections(l);
+      expect(rest).toHaveLength(0);
+      expect(hero.blockType).toBe("hero1");
+      expect(typeof hero.title === "string" && hero.title.length > 0).toBe(true);
+      expect(hero.body).toBeTruthy();
+      expect((hero.links as Array<{ title: string; href: string }>).map((x) => x.href)).toEqual(["/collaborate?tab=people", "/atlas"]);
+      for (const link of hero.links as Array<{ title: string }>) expect(link.title.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("has a page title, search title and description in every language", () => {
+    for (const l of LOCALES) {
+      expect(COMMUNITIES_INDEX.title[l]).toBeTruthy();
+      expect(COMMUNITIES_INDEX.metaTitle[l]).toBeTruthy();
+      expect(COMMUNITIES_INDEX.metaDescription[l].length).toBeLessThanOrEqual(220);
     }
   });
 });

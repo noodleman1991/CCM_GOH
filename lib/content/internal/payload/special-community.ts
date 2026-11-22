@@ -31,6 +31,8 @@ export interface SpecialCommunityLink {
   slug: string;
   name: string;
   tagline: string | null;
+  /** The community's card picture from the CMS (for lists), or null. */
+  image: Row | null;
 }
 
 const isRow = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -104,15 +106,17 @@ export async function listSpecialCommunities(locale: Locale): Promise<SpecialCom
     where: { active: { not_equals: false } },
     sort: "orderRank",
     locale,
-    depth: 0,
-    select: { slug: true, name: true, tagline: true },
+    depth: 1,
+    select: { slug: true, name: true, tagline: true, cardImage: true },
     limit: 20,
     pagination: false,
   });
   return (result?.docs ?? []).flatMap((doc) => {
     const slug = text(doc.slug);
     const name = text(doc.name);
-    return slug && name ? [{ slug, name, tagline: text(doc.tagline) }] : [];
+    return slug && name
+      ? [{ slug, name, tagline: text(doc.tagline), image: imageGroup(doc.cardImage, { asset: ["_id", "url", "dimensions"], keys: ["alt"] }) }]
+      : [];
   });
 }
 

@@ -45,6 +45,29 @@ function sectionList(record: Row, locale: Locale): unknown[] {
   return Array.isArray(list) ? list : [];
 }
 
+/** A regional community as a card: its CMS tagline, for lists. */
+export interface CommunityCard {
+  slug: string;
+  tagline: string | null;
+}
+
+/** Every regional community's tagline in one language (lists and menus). */
+export async function listCommunityCards(locale: Locale): Promise<CommunityCard[]> {
+  const result = await queryPreviewable<{ docs?: Row[] }>({
+    type: "find",
+    collection: "regionalCommunities",
+    locale,
+    depth: 0,
+    select: { slug: true, tagline: true },
+    limit: 20,
+    pagination: false,
+  });
+  return (result?.docs ?? []).flatMap((doc) => {
+    const slug = text(doc.slug);
+    return slug ? [{ slug, tagline: text(doc.tagline) }] : [];
+  });
+}
+
 export async function findCommunity(slug: string, locale: Locale): Promise<CommunityPage | null> {
   const result = await queryPreviewable<{ docs?: Row[] }>({
     type: "find",

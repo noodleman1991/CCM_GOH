@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const q = vi.fn();
 vi.mock("@/lib/content/internal/payload-source", () => ({ query: (d: unknown) => q(d), queryPreviewable: (d: unknown) => q(d) }));
-import { findCommunity } from "@/lib/content/internal/payload/community";
+import { findCommunity, listCommunityCards } from "@/lib/content/internal/payload/community";
 
 beforeEach(() => q.mockReset());
 
@@ -58,5 +58,23 @@ describe("findCommunity", () => {
     expect(Object.keys(descriptor.select).sort()).toEqual(
       ["layoutPerLanguage", "leadIds", "meta_description", "region", "meta_title", "name", "noindex", "ogImage", "sections", "sectionsByLanguage", "slug", "tagline"].sort(),
     );
+  });
+});
+
+describe("listCommunityCards", () => {
+  it("returns each community's CMS tagline in the visitor's language", async () => {
+    q.mockResolvedValue({ docs: [{ slug: "oceania", tagline: "Feux de brousse" }, { slug: "" }, { slug: "asia", tagline: "" }] });
+    expect(await listCommunityCards("fr")).toEqual([
+      { slug: "oceania", tagline: "Feux de brousse" },
+      { slug: "asia", tagline: null },
+    ]);
+    const descriptor = q.mock.calls[0][0] as { locale: string; depth: number; select: Record<string, true> };
+    expect(descriptor).toMatchObject({ locale: "fr", depth: 0 });
+    expect(Object.keys(descriptor.select).sort()).toEqual(["slug", "tagline"]);
+  });
+
+  it("is empty when nothing comes back", async () => {
+    q.mockResolvedValue(null);
+    expect(await listCommunityCards("en")).toEqual([]);
   });
 });

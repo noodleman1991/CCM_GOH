@@ -10,9 +10,11 @@
  *   --only=stories   stories with no region get one from their country (only empty ones)
  *   --only=special   create the Indigenous communities, Youth and Small farmers &
  *                    fisher peoples pages (skipped if a page with that address exists)
+ *   --only=index     the opening of /communities: a CMS page at the address
+ *                    "communities" (skipped if it exists unless --replace)
  *   --replace        rewrite those pages if they exist (their whole content is
  *                    saved to the backup first, and --revert puts it back)
- *   --publish        on production, publish the new special pages straight away
+ *   --publish        on production, publish the new pages straight away
  *                    (without it they are created as drafts for review)
  *
  * Needs migrations 20261120_053129_content_feed_spotlight and
@@ -23,11 +25,11 @@ import { join } from "node:path";
 import { isoToRegion } from "@/lib/maps/iso-to-region";
 import { REGION_TO_RC_SLUG } from "@/lib/maps/region-codes";
 import { toLocaleData, withIdsFrom } from "../homepage/write";
-import { REGION_COPY, inLocale, planRegion, specialCommunities, type Locale } from "./refresh-plan";
+import { COMMUNITIES_INDEX, REGION_COPY, inLocale, planRegion, specialCommunities, type Locale } from "./refresh-plan";
 
 type Row = Record<string, unknown>;
 const OTHER_LOCALES = ["es", "fr", "ar"] as const satisfies readonly Locale[];
-const PARTS = ["regions", "stories", "special"] as const;
+const PARTS = ["regions", "stories", "special", "index"] as const;
 type Part = (typeof PARTS)[number];
 
 async function main() {
@@ -100,6 +102,28 @@ async function main() {
     return { name: one.name, tagline: one.tagline, audiences: doc.audiences, cardImage: one.cardImage, active: doc.active, orderRank: doc.orderRank, sections: one.sections };
   };
 
+  /** Write the /communities opening page in every language onto the same rows (English first). */
+  async function writeIndex(id: string, dataIn: (l: Locale) => Row, published: boolean) {
+    const status = published ? "published" : "draft";
+    await payload.update({ collection: "pages", id, locale: "en", draft: !published, data: { ...dataIn("en"), _status: status } as never, context });
+    const saved = (await payload.findByID({ collection: "pages", id, locale: "en", depth: 0, draft: !published })) as unknown as Row;
+    for (const locale of OTHER_LOCALES) {
+      const d = dataIn(locale);
+      await payload.update({ collection: "pages", id, locale, draft: !published, data: { ...d, sections: withIdsFrom(saved.sections, d.sections), _status: status } as never, context });
+    }
+  }
+  /** A saved (all-languages) page, in one language, ready to write back. */
+  const indexData = (doc: Row, l: Locale): Row => {
+    const one = toLocaleData([doc], l)[0] as Row;
+    return { title: one.title, meta_title: one.meta_title, meta_description: one.meta_description, sections: one.sections };
+  };
+  const plannedIndex = (l: Locale): Row => ({
+    title: COMMUNITIES_INDEX.title[l],
+    meta_title: COMMUNITIES_INDEX.metaTitle[l],
+    meta_description: COMMUNITIES_INDEX.metaDescription[l],
+    sections: COMMUNITIES_INDEX.sections(l),
+  });
+
   // ---------------------------------------------------------------- revert
   if (revertFrom) {
     const backup = JSON.parse(readFileSync(revertFrom, "utf8")) as {
@@ -107,6 +131,8 @@ async function main() {
       stories?: Array<{ id: string }>;
       createdSpecial?: string[];
       replacedSpecial?: Array<{ id: string; doc: Row }>;
+      createdIndex?: string | null;
+      replacedIndex?: { id: string; doc: Row } | null;
     };
     console.log(
       `Backup holds ${backup.regions?.length ?? 0} regional pages, ${backup.stories?.length ?? 0} story regions, ${backup.createdSpecial?.length ?? 0} new special pages.`,
@@ -119,6 +145,11 @@ async function main() {
     for (const s of backup.stories ?? []) await payload.update({ collection: "livedExperiences", id: s.id, draft: false, data: { region: null } as never, context });
     for (const id of backup.createdSpecial ?? []) await payload.delete({ collection: "specialCommunities", id, context });
     for (const { id, doc } of backup.replacedSpecial ?? []) await writeSpecial(id, (l) => specialData(doc, l), doc._status === "published");
+    if (backup.createdIndex) await payload.delete({ collection: "pages", id: backup.createdIndex, context });
+    if (backup.replacedIndex) {
+      const { id, doc } = backup.replacedIndex;
+      await writeIndex(id, (l) => indexData(doc, l), doc._status === "published");
+    }
     console.log("Put back as it was in the backup. Clear the site cache so visitors see it.");
     process.exit(0);
   }
@@ -128,7 +159,9 @@ async function main() {
     stories: Array<{ id: string }>;
     createdSpecial: string[];
     replacedSpecial: Array<{ id: string; doc: Row }>;
-  } = { regions: [], stories: [], createdSpecial: [], replacedSpecial: [] };
+    createdIndex: string | null;
+    replacedIndex: { id: string; doc: Row } | null;
+  } = { regions: [], stories: [], createdSpecial: [], replacedSpecial: [], createdIndex: null, replacedIndex: null };
   const work: Array<() => Promise<void>> = [];
 
   // ---------------------------------------------------------------- regions
@@ -270,6 +303,39 @@ async function main() {
           });
         }
       });
+    }
+  }
+
+  // ---------------------------------------------------------------- index
+  if (doPart("index")) {
+    const { docs: existing } = await payload.find({ collection: "pages", where: { slug: { equals: COMMUNITIES_INDEX.slug } }, depth: 0, limit: 1, draft: true });
+    const current = existing[0] as unknown as Row | undefined;
+    console.log(`\nThe opening of /communities (Pages → "${COMMUNITIES_INDEX.slug}", ${publish ? "published" : "created as a draft for review"})`);
+    if (current && !replace) {
+      console.log("  already exists, left as is (--replace to rewrite it)");
+    } else {
+      COMMUNITIES_INDEX.sections("en").forEach((s, i) => console.log(`    ${String(i + 1).padEnd(3)} ${String(s.blockType).padEnd(18)} ${String(s.title ?? "").slice(0, 60)}`));
+      if (current) {
+        const id = String(current.id);
+        const doc = (await payload.findByID({ collection: "pages", id, locale: "all", depth: 0, draft: true })) as unknown as Row;
+        console.log("    (rewrites the existing page; its current content goes into the backup)");
+        work.push(async () => {
+          backup.replacedIndex = { id, doc };
+          await writeIndex(id, plannedIndex, publish);
+        });
+      } else {
+        work.push(async () => {
+          const created = (await payload.create({
+            collection: "pages",
+            locale: "en",
+            draft: !publish,
+            data: { slug: COMMUNITIES_INDEX.slug, ...plannedIndex("en"), _status: publish ? "published" : "draft" } as never,
+            context,
+          })) as unknown as Row;
+          backup.createdIndex = String(created.id);
+          await writeIndex(String(created.id), plannedIndex, publish);
+        });
+      }
     }
   }
 

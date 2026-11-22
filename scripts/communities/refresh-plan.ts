@@ -886,3 +886,51 @@ export function specialCommunities(refs: SpecialRefs) {
 }
 
 export type SpecialPlan = ReturnType<typeof specialCommunities>[number];
+
+/**
+ * The opening of /communities: a CMS page at the address "communities" whose
+ * sections sit above the community cards (the cards themselves come from each
+ * community's own name, tagline and picture). Editors change it under Pages.
+ */
+export const COMMUNITIES_INDEX = {
+  slug: "communities",
+  title: { en: "Communities", es: "Comunidades", fr: "Communautés", ar: "المجتمعات" } satisfies LocaleMap,
+  metaTitle: { en: "Communities", es: "Comunidades", fr: "Communautés", ar: "المجتمعات" } satisfies LocaleMap,
+  metaDescription: {
+    en: "Seven regional communities and three communities of shared experience, connecting researchers, practitioners and people with lived experience of climate change and mental health.",
+    es: "Siete comunidades regionales y tres comunidades de experiencia compartida que conectan a investigadores, profesionales y personas con experiencia vivida del cambio climático y la salud mental.",
+    fr: "Sept communautés régionales et trois communautés d'expérience partagée qui relient chercheurs, praticiens et personnes ayant une expérience vécue du changement climatique et de la santé mentale.",
+    ar: "سبعة مجتمعات إقليمية وثلاثة مجتمعات للتجربة المشتركة تربط الباحثين والممارسين وأصحاب التجارب المعيشة مع تغيّر المناخ والصحة النفسية.",
+  } satisfies LocaleMap,
+  sections: (l: Locale): Row[] => [
+    {
+      blockType: "hero1",
+      tagLine: { en: "Communities", es: "Comunidades", fr: "Communautés", ar: "المجتمعات" }[l],
+      title: {
+        en: "Find the people who understand",
+        es: "Encuentra a quienes te entienden",
+        fr: "Retrouvez celles et ceux qui comprennent",
+        ar: "اعثر على من يفهمك",
+      }[l],
+      body: lexical([
+        {
+          en: "Seven regional communities connect researchers, practitioners and people with lived experience across the world. Communities of shared experience bring together Indigenous communities, young people, and small farmers and fisher peoples.",
+          es: "Siete comunidades regionales conectan a investigadores, profesionales y personas con experiencia vivida en todo el mundo. Las comunidades de experiencia compartida reúnen a comunidades indígenas, jóvenes, y pequeños agricultores y pescadores.",
+          fr: "Sept communautés régionales relient chercheurs, praticiens et personnes ayant une expérience vécue dans le monde entier. Les communautés d'expérience partagée rassemblent des communautés autochtones, des jeunes, ainsi que des petits agriculteurs et des pêcheurs.",
+          ar: "تربط سبعة مجتمعات إقليمية الباحثين والممارسين وأصحاب التجارب المعيشة حول العالم. وتجمع مجتمعات التجربة المشتركة مجتمعات الشعوب الأصلية والشباب وصغار المزارعين والصيادين.",
+        }[l],
+        {
+          en: "Join one to share what you're seeing and learn from people facing it too.",
+          es: "Únete a una para compartir lo que estás viviendo y aprender de quienes también lo enfrentan.",
+          fr: "Rejoignez-en une pour partager ce que vous vivez et apprendre de celles et ceux qui y font face aussi.",
+          ar: "انضم إلى أحدها لتشارك ما تعيشه وتتعلّم ممن يواجهونه أيضًا.",
+        }[l],
+      ]),
+      links: [
+        { title: { en: "Find people", es: "Encontrar personas", fr: "Trouver des personnes", ar: "ابحث عن أشخاص" }[l], href: "/collaborate?tab=people" },
+        { title: { en: "Explore the atlas", es: "Explorar el atlas", fr: "Explorer l'atlas", ar: "استكشف الأطلس" }[l], href: "/atlas", buttonVariant: { variant: "outline" } },
+      ],
+      padding: { top: true, bottom: true },
+    },
+  ],
+};
