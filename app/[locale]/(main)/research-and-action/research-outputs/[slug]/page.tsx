@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SafeCoverImage } from "@/components/content/safe-cover-image";
 import { getTranslations } from "next-intl/server";
 import { getResearchOutputBySlug } from "@/lib/content/outputs";
+import { outputTypeLabel } from "@/lib/content/output-type";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, Building, BookOpen, FolderOpen } from "lucide-react";
@@ -59,6 +60,9 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
   const toc = extractToc(body);
   const { footnotes, numberByKey } = extractFootnotes(body);
   const tReport = await getTranslations({ locale: supportedLocale, namespace: "reportSection" });
+  const tTypes = await getTranslations({ locale: supportedLocale, namespace: "researchOutputSubmission.types" });
+  type TypeKey = Parameters<typeof tTypes>[0];
+  const typeLabel = ro.outputType ? outputTypeLabel(ro.outputType, (k) => (tTypes.has(k as TypeKey) ? tTypes(k as TypeKey) : null)) : null;
   const projects = ro.projects ?? [];
 
   return (
@@ -69,8 +73,8 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
       {/* Header — feature archetype renders a bold navy panel. */}
       <div className={cn("space-y-4", layout === "feature" && "rounded-2xl bg-ccm-midnight p-8 text-white md:p-10")}>
         <div className="flex flex-wrap items-center gap-2">
-          {ro.outputType && (
-            <Badge className="bg-ccm-sky/30 text-ccm-sea border-0 capitalize">{ro.outputType.replace("-", " ")}</Badge>
+          {typeLabel && (
+            <Badge className="bg-ccm-sky/30 text-ccm-sea border-0">{typeLabel}</Badge>
           )}
           {ro.featured && <Badge className="bg-ccm-sky/30 text-ccm-sea border-0">{t("featured")}</Badge>}
         </div>
@@ -156,8 +160,8 @@ export default async function ResearchOutputPage({ params }: { params: Promise<{
             <aside className="rounded-xl border bg-muted/20 p-5 text-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
               <h3 className="mb-3 font-heading font-semibold text-ccm-midnight">{t("atAGlance")}</h3>
               <dl className="space-y-2">
-                {ro.outputType && (
-                  <div><dt className="text-muted-foreground">{t("type")}</dt><dd className="capitalize">{ro.outputType.replace("-", " ")}</dd></div>
+                {typeLabel && (
+                  <div><dt className="text-muted-foreground">{t("type")}</dt><dd>{typeLabel}</dd></div>
                 )}
                 {publishDate && (
                   <div><dt className="text-muted-foreground">{t("published")}</dt><dd>{publishDate.getFullYear()}</dd></div>
