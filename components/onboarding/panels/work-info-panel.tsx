@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { MoreFields } from "@/components/onboarding/more-fields"
 import { cn } from "@/lib/utils"
 import { rtlLocales } from "@/i18n/routing"
 import type { OnboardingContent, OnboardingForm } from "../types"
@@ -73,7 +74,7 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                   {content?.workInfoFieldHints?.workTypesHint || t("workTypesHint")}
                 </FormDescription>
               </div>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {workTypes.map((item) => (
                   <FormField
                     key={item._id}
@@ -84,11 +85,9 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                         <FormItem
                           key={item._id}
                           className={cn(
-                            "flex flex-row items-start gap-3 space-y-0 p-4 rounded-lg border-2 transition-all hover:bg-gray-50"
+                            "flex flex-row items-start gap-3 space-y-0 rounded-xl border-2 p-3.5 transition-colors hover:bg-muted/50",
+                            field.value?.includes(item._id) ? "border-ccm-sea bg-ccm-sky/10" : "border-border"
                           )}
-                          style={{
-                            borderColor: field.value?.includes(item._id) ? 'rgb(59 130 246)' : 'rgb(229 231 235)'
-                          }}
                         >
                           <FormControl>
                             <Checkbox
@@ -140,7 +139,7 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                   {content?.workInfoFieldHints?.expertiseAreasHint || t("expertiseAreasHint")}
                 </FormDescription>
               </div>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {expertiseAreas.map((item) => (
                   <FormField
                     key={item._id}
@@ -151,11 +150,9 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                         <FormItem
                           key={item._id}
                           className={cn(
-                            "flex flex-row items-start gap-3 space-y-0 p-4 rounded-lg border-2 transition-all hover:bg-gray-50"
+                            "flex flex-row items-start gap-3 space-y-0 rounded-xl border-2 p-3.5 transition-colors hover:bg-muted/50",
+                            field.value?.includes(item._id) ? "border-ccm-sea bg-ccm-sky/10" : "border-border"
                           )}
-                          style={{
-                            borderColor: field.value?.includes(item._id) ? 'rgb(59 130 246)' : 'rgb(229 231 235)'
-                          }}
                         >
                           <FormControl>
                             <Checkbox
@@ -206,7 +203,7 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                   {content?.workInfoFieldHints?.communitiesDescription || t("regionalCommunitiesHint")}
                 </FormDescription>
               </div>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {communities.filter(c => c.type === 'REGIONAL').map((community) => (
                   <FormField
                     key={community.id}
@@ -217,11 +214,9 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
                         <FormItem
                           key={community.id}
                           className={cn(
-                            "flex flex-row items-start gap-3 space-y-0 p-4 rounded-lg border-2 transition-all hover:bg-gray-50"
+                            "flex flex-row items-start gap-3 space-y-0 rounded-xl border-2 p-3.5 transition-colors hover:bg-muted/50",
+                            field.value?.includes(community.id) ? "border-ccm-sea bg-ccm-sky/10" : "border-border"
                           )}
-                          style={{
-                            borderColor: field.value?.includes(community.id) ? 'rgb(59 130 246)' : 'rgb(229 231 235)'
-                          }}
                         >
                           <FormControl>
                             <Checkbox
@@ -285,125 +280,142 @@ export function WorkInfoPanel({ form, content, workTypes = [], expertiseAreas = 
           />
         </div>
 
-        {/* Work Bio */}
-        <FormField
-          control={form.control}
-          name="workInfo.workBio"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{content?.fieldLabels?.workInfo?.workBio || t("workBio")}</FormLabel>
-              <FormControl>
-                <Textarea {...field} rows={4} placeholder={content?.fieldLabels?.workInfo?.workBioPlaceholder || t("workBioPlaceholder")} />
-              </FormControl>
-              <FormDescription>
-                {content?.workInfoFieldHints?.workBioHint || t("workBioHint")}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
+        {/* Optional: a longer word about your work, and where to find it. */}
+        <MoreFields
+          label={t("moreAboutWork")}
+          hint={t("moreAboutWorkHint")}
+          filled={Boolean(
+            form.getValues("workInfo.workBio") ||
+              form.getValues("workInfo.linkedinProfile") ||
+              form.getValues("workInfo.personalWebsite") ||
+              (form.getValues("workInfo.otherSocialLinks") ?? []).length
           )}
-        />
+          hasError={Boolean(
+            form.formState.errors.workInfo?.workBio ||
+              form.formState.errors.workInfo?.linkedinProfile ||
+              form.formState.errors.workInfo?.personalWebsite ||
+              form.formState.errors.workInfo?.otherSocialLinks
+          )}
+        >
+          {/* Work Bio */}
+          <FormField
+            control={form.control}
+            name="workInfo.workBio"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{content?.fieldLabels?.workInfo?.workBio || t("workBio")}</FormLabel>
+                <FormControl>
+                  <Textarea {...field} rows={4} placeholder={content?.fieldLabels?.workInfo?.workBioPlaceholder || t("workBioPlaceholder")} />
+                </FormControl>
+                <FormDescription>
+                  {content?.workInfoFieldHints?.workBioHint || t("workBioHint")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        {/* Social Links */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-medium">{content?.fieldLabels?.workInfo?.socialLinks || t("socialLinks")}</h3>
-
-          {/* Fixed Social Links */}
-          <div className="grid grid-cols-1 gap-4">
-            <FormField
-              control={form.control}
-              name="workInfo.linkedinProfile"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{content?.fieldLabels?.workInfo?.linkedin || t("linkedin")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={content?.fieldLabels?.workInfo?.linkedinPlaceholder || t("linkedinPlaceholder")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="workInfo.personalWebsite"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{content?.fieldLabels?.workInfo?.website || t("website")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={content?.fieldLabels?.workInfo?.websitePlaceholder || t("websitePlaceholder")} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          {/* Other Social Links */}
+          {/* Social Links */}
           <div className="space-y-4">
-            <div className={cn("flex items-center justify-between")}>
-              <FormLabel>{content?.fieldLabels?.workInfo?.otherLinks || t("otherLinks")}</FormLabel>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const currentLinks = form.getValues("workInfo.otherSocialLinks") || []
-                  form.setValue("workInfo.otherSocialLinks", [...currentLinks, { platform: "", url: "" }])
-                }}
-                className="text-xs"
-              >
-                {t("addLink")}
-              </Button>
+            <h3 className="text-lg font-medium">{content?.fieldLabels?.workInfo?.socialLinks || t("socialLinks")}</h3>
+
+            {/* Fixed Social Links */}
+            <div className="grid grid-cols-1 gap-4">
+              <FormField
+                control={form.control}
+                name="workInfo.linkedinProfile"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{content?.fieldLabels?.workInfo?.linkedin || t("linkedin")}</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder={content?.fieldLabels?.workInfo?.linkedinPlaceholder || t("linkedinPlaceholder")} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="workInfo.personalWebsite"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{content?.fieldLabels?.workInfo?.website || t("website")}</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder={content?.fieldLabels?.workInfo?.websitePlaceholder || t("websitePlaceholder")} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
-            {form.watch("workInfo.otherSocialLinks")?.map((_: {platform: string, url: string}, index: number) => (
-              <div key={index} className={cn("flex gap-2 items-start")}>
-                <FormField
-                  control={form.control}
-                  name={`workInfo.otherSocialLinks.${index}.platform`}
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormControl>
-                        <Input {...field} placeholder={t("platformPlaceholder")} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`workInfo.otherSocialLinks.${index}.url`}
-                  render={({ field }) => (
-                    <FormItem className="flex-[2]">
-                      <FormControl>
-                        <Input {...field} placeholder={t("urlPlaceholder")} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            {/* Other Social Links */}
+            <div className="space-y-4">
+              <div className={cn("flex items-center justify-between")}>
+                <FormLabel>{content?.fieldLabels?.workInfo?.otherLinks || t("otherLinks")}</FormLabel>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   onClick={() => {
                     const currentLinks = form.getValues("workInfo.otherSocialLinks") || []
-                    form.setValue("workInfo.otherSocialLinks", currentLinks.filter((_: {platform: string, url: string}, i: number) => i !== index))
+                    form.setValue("workInfo.otherSocialLinks", [...currentLinks, { platform: "", url: "" }])
                   }}
-                  className="text-red-500 hover:text-red-700"
+                  className="text-xs"
                 >
-                  {tCommon("remove")}
+                  {t("addLink")}
                 </Button>
               </div>
-            ))}
 
-            {(!form.watch("workInfo.otherSocialLinks") || form.watch("workInfo.otherSocialLinks")?.length === 0) && (
-              <p className="text-sm text-gray-500">
-                {content?.fieldLabels?.workInfo?.otherLinksHint || t("otherLinksHint")}
-              </p>
-            )}
+              {form.watch("workInfo.otherSocialLinks")?.map((_: {platform: string, url: string}, index: number) => (
+                <div key={index} className={cn("flex gap-2 items-start")}>
+                  <FormField
+                    control={form.control}
+                    name={`workInfo.otherSocialLinks.${index}.platform`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input {...field} placeholder={t("platformPlaceholder")} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`workInfo.otherSocialLinks.${index}.url`}
+                    render={({ field }) => (
+                      <FormItem className="flex-[2]">
+                        <FormControl>
+                          <Input {...field} placeholder={t("urlPlaceholder")} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      const currentLinks = form.getValues("workInfo.otherSocialLinks") || []
+                      form.setValue("workInfo.otherSocialLinks", currentLinks.filter((_: {platform: string, url: string}, i: number) => i !== index))
+                    }}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    {tCommon("remove")}
+                  </Button>
+                </div>
+              ))}
+
+              {(!form.watch("workInfo.otherSocialLinks") || form.watch("workInfo.otherSocialLinks")?.length === 0) && (
+                <p className="text-sm text-gray-500">
+                  {content?.fieldLabels?.workInfo?.otherLinksHint || t("otherLinksHint")}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-
+        </MoreFields>
       </div>
     </div>
   )

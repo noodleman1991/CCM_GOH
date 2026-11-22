@@ -1804,7 +1804,9 @@
         "languages": "اللغات التي تتحدثها",
         "languagesHint": "اختر ما ينطبق، أو أضف لغة أخرى.",
         "languagesOther": "لغة أخرى",
-        "languagesAdd": "إضافة"
+        "languagesAdd": "إضافة",
+        "moreAboutYou": "المزيد عنك",
+        "moreAboutYouHint": "اختياري: الضمائر، اللغات، نبذة قصيرة، الفئة العمرية"
       },
       "workInfo": {
         "title": "معلومات العمل",
@@ -1859,7 +1861,9 @@
         "addLink": "إضافة رابط",
         "linkedinPlaceholder": "https://linkedin.com/in/username",
         "workTypeFallback": "نوع العمل {key}",
-        "expertiseFallback": "الخبرة {key}"
+        "expertiseFallback": "الخبرة {key}",
+        "moreAboutWork": "روابط ومزيد عن عملك",
+        "moreAboutWorkHint": "اختياري: كلمات قليلة عن عملك، لينكدإن، موقعك"
       },
       "aboutYou": {
         "title": "نبذة عنك",
@@ -2089,6 +2093,23 @@
         "link": "يرجى إدخال رابط صالح",
         "startDate": "تاريخ البدء مطلوب"
       }
+    },
+    "rail": {
+      "you": "أنت",
+      "work": "عملك",
+      "care": "ما يهمّك",
+      "recentWork": "أعمالك الأخيرة",
+      "privacy": "من يراك"
+    },
+    "skipForNow": "تخطَّ الآن",
+    "welcomeName": "أهلًا بك يا {name}.",
+    "welcomeNoName": "أهلًا بك.",
+    "welcomeLine": "بضع خطوات قصيرة، ثم يتمكّن من يعملون على الموضوعات نفسها من إيجادك. يمكنك تغيير أي شيء لاحقًا.",
+    "preview": {
+      "title": "بطاقتك",
+      "lede": "هكذا سيراك الأعضاء، وتكتمل كلما تقدّمت.",
+      "yourName": "اسمك",
+      "aboutPlaceholder": "سيظهر هنا سطر عنك."
     }
   },
   "caseStudies": {

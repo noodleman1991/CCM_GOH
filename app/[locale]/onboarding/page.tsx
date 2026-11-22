@@ -8,6 +8,7 @@ import { fetchUserManagementOptionsWithLocale } from "@/lib/actions/sync-user-ma
 import { prisma } from "@/lib/prisma"
 import { OnboardingClient } from "./onboarding-client"
 import type { RegionalCommunityName } from "@/generated/prisma"
+import { slugToShortCode } from "@/lib/maps/region-codes"
 
 // The community shape assembled below for the onboarding form.
 interface OnboardingCommunity {
@@ -285,11 +286,16 @@ export default async function OnboardingPage({ params }: { params: Promise<{ loc
 
             communities = sanityCommunities
                 .map((community): OnboardingCommunity | null => {
+                    // 1) the region's short code (what the DB stores since the
+                    // short-code migration: "ssa", "enam"…), 2) the old long enum
+                    // name, 3) a fuzzy match on that name.
+                    const code = slugToShortCode(community.slug) as RegionalCommunityName | null
                     const transformed = community.slug.replace(/-/g, '_').toUpperCase() as RegionalCommunityName
-                    // 1) exact transform match, 2) fuzzy normalized match
-                    const match = regionalNameToId.get(transformed)
-                        ? { id: regionalNameToId.get(transformed)!, regionalName: transformed }
-                        : normalizedDbIds.get(norm(transformed))
+                    const match = code && regionalNameToId.get(code)
+                        ? { id: regionalNameToId.get(code)!, regionalName: code }
+                        : regionalNameToId.get(transformed)
+                            ? { id: regionalNameToId.get(transformed)!, regionalName: transformed }
+                            : normalizedDbIds.get(norm(transformed))
 
                     if (!match) {
                         console.warn(`[Onboarding] ⚠️ No DB community matched Sanity slug "${community.slug}" (tried "${transformed}") — it will be MISSING from onboarding. Check the RegionalCommunityName enum vs the Sanity slug.`)

@@ -14,13 +14,12 @@ import { AlertCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { rtlLocales } from "@/i18n/routing"
 import { ModernContentArea } from "./modern-content-area"
-import { WelcomePanel } from "./panels/welcome-panel"
 import { BasicInfoPanel } from "./panels/basic-info-panel"
 import { WorkInfoPanel } from "./panels/work-info-panel"
 import { AboutYouPanel } from "./panels/about-you-panel"
 import { RecentWorkPanel } from "./panels/recent-work-panel"
 import { PrivacyPanel } from "./panels/privacy-panel"
-import { ReviewPanel } from "./panels/review-panel"
+import { OnboardingCardPreview } from "./onboarding-card-preview"
 
 import {
   createOnboardingSchema,
@@ -59,7 +58,9 @@ interface ModernOnboardingContainerProps {
 
 // sessionStorage key for in-progress onboarding state (step + form values).
 // Session-scoped on purpose: survives refreshes, not cross-device/staleness.
-const PROGRESS_STORAGE_KEY = "onboarding-progress"
+const PROGRESS_STORAGE_KEY = "onboarding-progress-v2"
+/** Drafts saved by the seven-step flow: their answers carry over, their step number doesn't. */
+const OLD_PROGRESS_STORAGE_KEY = "onboarding-progress"
 
 /**
  * A draft saved before the About you step existed kept the headline and
@@ -214,51 +215,48 @@ export function ModernOnboardingContainer({
     mode: "onChange"
   })
 
-  // Steps configuration
+  // Steps configuration. Five short steps; your card fills in beside them, so
+  // there's no separate welcome or review page. The first step opens with a
+  // one-line welcome; the last one finishes.
   const steps = [
     {
-      id: "welcome",
-      title: sanityContent?.welcomeTitle || t("steps.welcome.title"),
-      panel: WelcomePanel,
-      isOptional: false
-    },
-    {
       id: "basicInfo",
+      label: t("rail.you"),
       title: sanityContent?.basicInfoTitle || t("steps.basicInfo.title"),
       panel: BasicInfoPanel,
       isOptional: false
     },
     {
       id: "workInfo",
+      label: t("rail.work"),
       title: sanityContent?.workInfoTitle || t("steps.workInfo.title"),
       panel: WorkInfoPanel,
       isOptional: false
     },
     {
       id: "aboutYou",
+      label: t("rail.care"),
       title: aboutYou?.title || t("steps.aboutYou.title"),
       panel: AboutYouPanel,
       isOptional: true
     },
     {
       id: "recentWork",
+      label: t("rail.recentWork"),
       title: sanityContent?.recentWorkTitle || t("steps.recentWork.title"),
       panel: RecentWorkPanel,
       isOptional: true
     },
     {
       id: "privacy",
+      label: t("rail.privacy"),
       title: sanityContent?.privacyTitle || t("steps.privacy.title"),
       panel: PrivacyPanel,
       isOptional: false
     },
-    {
-      id: "review",
-      title: sanityContent?.reviewTitle || t("steps.review.title"),
-      panel: ReviewPanel,
-      isOptional: false
-    }
   ]
+
+  const lastStep = steps.length - 1
 
   // --- Progress persistence (sessionStorage) ---
   // Only touched inside effects/handlers — never during render (SSR-safe).
@@ -280,9 +278,11 @@ export function ModernOnboardingContainer({
     if (restoredRef.current) return
     restoredRef.current = true
     try {
-      const raw = sessionStorage.getItem(PROGRESS_STORAGE_KEY)
+      const current = sessionStorage.getItem(PROGRESS_STORAGE_KEY)
+      const raw = current ?? sessionStorage.getItem(OLD_PROGRESS_STORAGE_KEY)
       if (!raw) return
-      const saved = JSON.parse(raw)
+      const parsed = JSON.parse(raw)
+      const saved = current ? parsed : { values: parsed?.values }
       if (!saved || typeof saved !== "object") return
       if (saved.values && typeof saved.values === "object" && typeof saved.values.basicInfo === "object") {
         // keepDefaultValues so the server-provided data stays the baseline
@@ -335,7 +335,7 @@ export function ModernOnboardingContainer({
   const validateCurrentStep = useCallback(async (): Promise<boolean> => {
     setValidationError(null)
 
-    const stepFieldNames = getStepFieldNames(currentStep)
+    const stepFieldNames = getStepFieldNames(steps[currentStep]?.id ?? "")
     if (stepFieldNames.length === 0) return true
 
     const isValid = await form.trigger(stepFieldNames)
@@ -347,6 +347,7 @@ export function ModernOnboardingContainer({
     }
 
     return isValid
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- steps is rebuilt each render; its ids never change
   }, [currentStep, form, validationT])
 
   // Navigation handlers
@@ -354,11 +355,11 @@ export function ModernOnboardingContainer({
     const isValid = await validateCurrentStep()
     if (!isValid) return
 
-    if (currentStep < steps.length - 1) {
+    if (currentStep < lastStep) {
       setCurrentStep(currentStep + 1)
       setValidationError(null)
     }
-  }, [currentStep, validateCurrentStep])
+  }, [currentStep, lastStep, validateCurrentStep])
 
   const prevStep = useCallback(() => {
     if (currentStep > 0) {
@@ -366,6 +367,20 @@ export function ModernOnboardingContainer({
       setValidationError(null)
     }
   }, [currentStep])
+
+  /** Optional steps can be left for later. */
+  const skipStep = useCallback(() => {
+    setValidationError(null)
+    setCurrentStep((s) => Math.min(s + 1, lastStep))
+  }, [lastStep])
+
+  /** When the finish is blocked, take the member to the step that needs them. */
+  const goToFirstError = useCallback(() => {
+    const errors = form.formState.errors as Record<string, unknown>
+    const index = steps.findIndex((step) => getStepFieldNames(step.id).some((name) => errors[name]))
+    if (index >= 0) setCurrentStep(index)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- steps is rebuilt each render; its ids never change
+  }, [form])
 
   // Form submission
   const handleSubmit = async (data: OnboardingFormValues) => {
@@ -378,6 +393,7 @@ export function ModernOnboardingContainer({
 
       if (!isValid) {
         setValidationError(validationT("requiredFields"))
+        goToFirstError()
         return
       }
 
@@ -515,25 +531,27 @@ export function ModernOnboardingContainer({
   const CurrentPanel = steps[currentStep].panel
 
   return (
-    <div className={cn(
-      "h-dvh bg-gray-50",
-      isRTL && "font-arabic"
-    )} dir={isRTL ? "rtl" : "ltr"}>
+    <div className={cn(isRTL && "font-arabic")} dir={isRTL ? "rtl" : "ltr"}>
       {/* Main Content */}
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(handleSubmit, () => {
             // RHF blocked the submit due to validation — surface it instead of
-            // failing silently (the submit button would otherwise appear dead).
+            // failing silently (the submit button would otherwise appear dead),
+            // on the step that needs it.
             setValidationError(validationT("requiredFields"))
+            goToFirstError()
           })}
           className="flex-1 flex flex-col"
         >
           <ModernContentArea
             currentStep={currentStep}
             totalSteps={steps.length}
+            stepLabels={steps.map((step) => step.label)}
             onNextAction={nextStep}
             onPreviousAction={prevStep}
+            onSkipAction={steps[currentStep].isOptional ? skipStep : undefined}
+            preview={<OnboardingCardPreview form={form} options={userManagementOptions} />}
             isSubmitting={isSubmitting}
             canGoNext={true}
             canGoPrevious={currentStep > 0}
@@ -550,6 +568,25 @@ export function ModernOnboardingContainer({
                   <AlertDescription>{validationError}</AlertDescription>
                 </Alert>
               </motion.div>
+            )}
+
+            {/* The first step opens with a welcome instead of a page of its own. */}
+            {currentStep === 0 && (
+              <p className="mb-6 rounded-xl bg-ccm-sky/15 px-4 py-3 text-sm text-ccm-midnight">
+                <span className="font-semibold">
+                  {form.getValues("basicInfo.firstName")
+                    ? t("welcomeName", { name: form.getValues("basicInfo.firstName") })
+                    : t("welcomeNoName")}
+                </span>{" "}
+                {t("welcomeLine")}
+              </p>
+            )}
+
+            {/* Phones have no room beside the questions: the card shows here, before finishing. */}
+            {currentStep === steps.length - 1 && (
+              <div className="mb-8 lg:hidden">
+                <OnboardingCardPreview form={form} options={userManagementOptions} />
+              </div>
             )}
 
             {/* Current Step Content */}

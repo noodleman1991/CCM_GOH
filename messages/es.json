@@ -1804,7 +1804,9 @@
         "languages": "Idiomas que hablas",
         "languagesHint": "Elige los que correspondan o añade otro.",
         "languagesOther": "Otro idioma",
-        "languagesAdd": "Añadir"
+        "languagesAdd": "Añadir",
+        "moreAboutYou": "Más sobre ti",
+        "moreAboutYouHint": "Opcional: pronombres, idiomas, una breve biografía, grupo de edad"
       },
       "workInfo": {
         "title": "Información Laboral",
@@ -1859,7 +1861,9 @@
         "addLink": "Añadir enlace",
         "linkedinPlaceholder": "https://linkedin.com/in/username",
         "workTypeFallback": "Tipo de trabajo {key}",
-        "expertiseFallback": "Especialización {key}"
+        "expertiseFallback": "Especialización {key}",
+        "moreAboutWork": "Enlaces y más sobre tu trabajo",
+        "moreAboutWorkHint": "Opcional: unas palabras sobre tu trabajo, LinkedIn, tu sitio web"
       },
       "aboutYou": {
         "title": "Sobre ti",
@@ -2089,6 +2093,23 @@
         "link": "Introduce una URL válida",
         "startDate": "La fecha de inicio es obligatoria"
       }
+    },
+    "rail": {
+      "you": "Tú",
+      "work": "Tu trabajo",
+      "care": "Lo que te importa",
+      "recentWork": "Trabajo reciente",
+      "privacy": "Quién te ve"
+    },
+    "skipForNow": "Omitir por ahora",
+    "welcomeName": "Te damos la bienvenida, {name}.",
+    "welcomeNoName": "Te damos la bienvenida.",
+    "welcomeLine": "Unos pocos pasos cortos y las personas que trabajan en lo mismo podrán encontrarte. Puedes cambiarlo todo más adelante.",
+    "preview": {
+      "title": "Tu tarjeta",
+      "lede": "Así te verán los miembros. Se completa a medida que avanzas.",
+      "yourName": "Tu nombre",
+      "aboutPlaceholder": "Aquí aparecerá una línea sobre ti."
     }
   },
   "caseStudies": {

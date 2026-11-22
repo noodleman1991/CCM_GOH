@@ -8,6 +8,7 @@ import { Check, Loader2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { MoreFields } from "@/components/onboarding/more-fields"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { rtlLocales } from "@/i18n/routing"
@@ -203,85 +204,6 @@ export function BasicInfoPanel({ form, content }: BasicInfoPanelProps) {
           )}
         />
 
-        {/* Pronouns — optional, in the member's own words */}
-        <FormField
-          control={form.control}
-          name="basicInfo.pronouns"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("pronouns")}</FormLabel>
-              <FormControl>
-                <Input {...field} value={field.value || ""} placeholder={t("pronounsPlaceholder")} maxLength={LIMITS.profile.pronouns} className="max-w-xs" />
-              </FormControl>
-              <FormDescription>{t("pronounsHint")}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Languages they speak — the hub's four, or any other */}
-        <FormField
-          control={form.control}
-          name="basicInfo.languages"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("languages")}</FormLabel>
-              <FormDescription>{t("languagesHint")}</FormDescription>
-              <ChoiceChips
-                label={t("languages")}
-                options={SPOKEN_LANGUAGES}
-                value={field.value ?? []}
-                onChange={field.onChange}
-                max={10}
-                other={{ placeholder: t("languagesOther"), addLabel: t("languagesAdd"), maxLength: LIMITS.profile.language }}
-              />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Bio */}
-        <FormField
-          control={form.control}
-          name="basicInfo.bio"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{content?.fieldLabels?.basicInfo?.bio || t("bio")}</FormLabel>
-              <FormControl>
-                <Textarea {...field} rows={3} placeholder={content?.fieldLabels?.basicInfo?.bioPlaceholder || t("bioPlaceholder")} maxLength={LIMITS.profile.bio} />
-              </FormControl>
-                <CharCounter value={field.value} max={LIMITS.profile.bio} />
-              <FormDescription>
-                {content?.basicInfoFieldHints?.bioHint || t("bioHint")}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Age Group */}
-        <FormField
-          control={form.control}
-          name="basicInfo.ageGroup"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{content?.fieldLabels?.basicInfo?.ageGroup || t("ageGroup")}</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={content?.fieldLabels?.basicInfo?.selectAge || t("selectAge")} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent dir={isRTL ? "rtl" : "ltr"} className="text-start">
-                  <SelectItem value="UNDER_18">{content?.fieldLabels?.basicInfo?.under18 || t("under18")}</SelectItem>
-                  <SelectItem value="ABOVE_18">{content?.fieldLabels?.basicInfo?.above18 || t("above18")}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
         {/* Location */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <FormField
@@ -318,49 +240,145 @@ export function BasicInfoPanel({ form, content }: BasicInfoPanelProps) {
           />
         </div>
 
-        {/* Preferred Language */}
-        <FormField
-          control={form.control}
-          name="basicInfo.preferredLanguage"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{content?.fieldLabels?.basicInfo?.preferredLanguage || t("preferredLanguage")}</FormLabel>
-              <Select
-                onValueChange={(value) => {
-                  field.onChange(value)
-                  // Switch the site language
-                  const newLocale = value.toLowerCase()
-                  startTransition(() => {
-                    router.replace(pathname, { locale: newLocale })
-                  })
-                }}
-                defaultValue={field.value}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={content?.fieldLabels?.basicInfo?.preferredLanguage || t("preferredLanguage")} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {languageOptions.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className={cn(option.isRTL && "text-right")}
-                      dir={option.isRTL ? "rtl" : "ltr"}
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                {content?.basicInfoFieldHints?.languageHint || t("languageHint")}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
+        {/* Everything else about you is optional: folded away until wanted. */}
+        <MoreFields
+          label={t("moreAboutYou")}
+          hint={t("moreAboutYouHint")}
+          filled={Boolean(
+            form.getValues("basicInfo.pronouns") ||
+              (form.getValues("basicInfo.languages") ?? []).length ||
+              form.getValues("basicInfo.bio") ||
+              form.getValues("basicInfo.ageGroup")
           )}
-        />
+          hasError={Boolean(
+            form.formState.errors.basicInfo?.bio ||
+              form.formState.errors.basicInfo?.pronouns ||
+              form.formState.errors.basicInfo?.preferredLanguage
+          )}
+        >
+          {/* Pronouns — optional, in the member's own words */}
+          <FormField
+            control={form.control}
+            name="basicInfo.pronouns"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("pronouns")}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value || ""} placeholder={t("pronounsPlaceholder")} maxLength={LIMITS.profile.pronouns} className="max-w-xs" />
+                </FormControl>
+                <FormDescription>{t("pronounsHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Languages they speak — the hub's four, or any other */}
+          <FormField
+            control={form.control}
+            name="basicInfo.languages"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("languages")}</FormLabel>
+                <FormDescription>{t("languagesHint")}</FormDescription>
+                <ChoiceChips
+                  label={t("languages")}
+                  options={SPOKEN_LANGUAGES}
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  max={10}
+                  other={{ placeholder: t("languagesOther"), addLabel: t("languagesAdd"), maxLength: LIMITS.profile.language }}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Bio */}
+          <FormField
+            control={form.control}
+            name="basicInfo.bio"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{content?.fieldLabels?.basicInfo?.bio || t("bio")}</FormLabel>
+                <FormControl>
+                  <Textarea {...field} rows={3} placeholder={content?.fieldLabels?.basicInfo?.bioPlaceholder || t("bioPlaceholder")} maxLength={LIMITS.profile.bio} />
+                </FormControl>
+                  <CharCounter value={field.value} max={LIMITS.profile.bio} />
+                <FormDescription>
+                  {content?.basicInfoFieldHints?.bioHint || t("bioHint")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Age Group */}
+          <FormField
+            control={form.control}
+            name="basicInfo.ageGroup"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{content?.fieldLabels?.basicInfo?.ageGroup || t("ageGroup")}</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder={content?.fieldLabels?.basicInfo?.selectAge || t("selectAge")} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent dir={isRTL ? "rtl" : "ltr"} className="text-start">
+                    <SelectItem value="UNDER_18">{content?.fieldLabels?.basicInfo?.under18 || t("under18")}</SelectItem>
+                    <SelectItem value="ABOVE_18">{content?.fieldLabels?.basicInfo?.above18 || t("above18")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Preferred Language */}
+          <FormField
+            control={form.control}
+            name="basicInfo.preferredLanguage"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{content?.fieldLabels?.basicInfo?.preferredLanguage || t("preferredLanguage")}</FormLabel>
+                <Select
+                  onValueChange={(value) => {
+                    field.onChange(value)
+                    // Switch the site language
+                    const newLocale = value.toLowerCase()
+                    startTransition(() => {
+                      router.replace(pathname, { locale: newLocale })
+                    })
+                  }}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder={content?.fieldLabels?.basicInfo?.preferredLanguage || t("preferredLanguage")} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {languageOptions.map((option) => (
+                      <SelectItem
+                        key={option.value}
+                        value={option.value}
+                        className={cn(option.isRTL && "text-right")}
+                        dir={option.isRTL ? "rtl" : "ltr"}
+                      >
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  {content?.basicInfoFieldHints?.languageHint || t("languageHint")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </MoreFields>
       </div>
     </div>
   )

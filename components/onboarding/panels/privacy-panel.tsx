@@ -119,7 +119,7 @@ export function PrivacyPanel({ form, content }: PrivacyPanelProps) {
                         </div>
                         <div className="space-y-1">
                           <div className={cn("flex items-center gap-2")}>
-                            <h4 className="font-medium">{option.label}</h4>
+                            <h4 className="font-body text-base font-semibold text-ccm-midnight">{option.label}</h4>
                             {profileVisibility === option.value && (
                               <div className="w-2 h-2 bg-primary rounded-full" />
                             )}

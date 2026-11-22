@@ -188,16 +188,14 @@ export const defaultOnboardingValues: OnboardingFormData = {
   }
 }
 
-// Helper to get fields for each step for validation
-export const getStepFieldNames = (step: number): (keyof OnboardingFormData)[] => {
-  switch (step) {
-    case 0: return [] // Welcome
-    case 1: return ["basicInfo"]
-    case 2: return ["workInfo"]
-    case 3: return ["aboutYou"] // All optional — only the length limits
-    case 4: return [] // Recent work is optional - no validation needed
-    case 5: return ["privacy"]
-    case 6: return ["basicInfo", "workInfo", "aboutYou", "privacy"] // Review - validate every step
+/** The parts of the form a step asks for, by step id. Finishing validates them all. */
+export const getStepFieldNames = (stepId: string): (keyof OnboardingFormData)[] => {
+  switch (stepId) {
+    case "basicInfo": return ["basicInfo"]
+    case "workInfo": return ["workInfo"]
+    case "aboutYou": return ["aboutYou"] // All optional — only the length limits
+    case "recentWork": return [] // Recent work is optional - no validation needed
+    case "privacy": return ["privacy"]
     default: return []
   }
 }

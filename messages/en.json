@@ -1900,7 +1900,9 @@
         "languages": "Languages you speak",
         "languagesHint": "Pick any that apply, or add another.",
         "languagesOther": "Another language",
-        "languagesAdd": "Add"
+        "languagesAdd": "Add",
+        "moreAboutYou": "More about you",
+        "moreAboutYouHint": "Optional: pronouns, languages, a short bio, age group"
       },
       "workInfo": {
         "title": "Work Information",
@@ -1955,7 +1957,9 @@
         "addLink": "Add Link",
         "linkedinPlaceholder": "https://linkedin.com/in/username",
         "workTypeFallback": "Work type {key}",
-        "expertiseFallback": "Expertise {key}"
+        "expertiseFallback": "Expertise {key}",
+        "moreAboutWork": "Links and more about your work",
+        "moreAboutWorkHint": "Optional: a few words on your work, LinkedIn, your website"
       },
       "aboutYou": {
         "title": "About you",
@@ -2185,6 +2189,23 @@
         "link": "Please enter a valid URL",
         "startDate": "Start date is required"
       }
+    },
+    "rail": {
+      "you": "You",
+      "work": "Your work",
+      "care": "What you care about",
+      "recentWork": "Recent work",
+      "privacy": "Who sees you"
+    },
+    "skipForNow": "Skip for now",
+    "welcomeName": "Welcome, {name}.",
+    "welcomeNoName": "Welcome.",
+    "welcomeLine": "A few short steps, and people working on the same things can find you. You can change any of it later.",
+    "preview": {
+      "title": "Your card",
+      "lede": "How members will see you. It fills in as you go.",
+      "yourName": "Your name",
+      "aboutPlaceholder": "A line about you shows here."
     }
   },
   "news": {
