@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CREATE_CARDS, newestUnpublished, unpublishedRows } from "@/payload/components/unpublished";
+import { CREATE_CARDS, newestUnpublished, unpublishedRows, unpublishedSummary } from "@/payload/components/unpublished";
 
 describe("the admin home's \"Not published yet\" list (2026-11-20)", () => {
   it("keeps the items whose newest version is a draft", () => {
@@ -38,6 +38,29 @@ describe("the admin home's \"Not published yet\" list (2026-11-20)", () => {
     const b = unpublishedRows([{ id: "b", title: "B", _status: "draft", updatedAt: "2026-11-03T00:00:00.000Z" }], "readerDocuments");
     const c = unpublishedRows([{ id: "c", name: "C", _status: "draft", updatedAt: "2026-11-02T00:00:00.000Z" }], "projects");
     expect(newestUnpublished([...a, ...b, ...c], 2).map((r) => r.label)).toEqual(["B", "C"]);
+  });
+
+  it("counts every unpublished item, not only the ones it read (2026-11-22)", () => {
+    const pages = Array.from({ length: 25 }, (_, i) =>
+      unpublishedRows([{ id: `p${i}`, title: `Page ${i}`, _status: "draft", updatedAt: `2026-11-${String(1 + (i % 20)).padStart(2, "0")}T00:00:00.000Z` }], "pages"),
+    ).flat();
+    const docs = unpublishedRows([{ id: "d1", title: "Report", _status: "draft", updatedAt: "2026-11-21T00:00:00.000Z" }], "readerDocuments");
+    const summary = unpublishedSummary(
+      [
+        { rows: pages, totalDocs: 40 },
+        { rows: docs, totalDocs: 1 },
+      ],
+      8,
+    );
+    expect(summary.total).toBe(41);
+    expect(summary.rows).toHaveLength(8);
+    expect(summary.rows[0].label).toBe("Report");
+  });
+
+  it("never counts fewer than it lists, when a count is missing", () => {
+    const rows = unpublishedRows([{ id: "a", title: "A", _status: "draft", updatedAt: "2026-11-01T00:00:00.000Z" }], "pages");
+    expect(unpublishedSummary([{ rows }], 8).total).toBe(1);
+    expect(unpublishedSummary([{ rows, totalDocs: 0 }], 8).total).toBe(1);
   });
 });
 

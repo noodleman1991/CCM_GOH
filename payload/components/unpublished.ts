@@ -55,3 +55,16 @@ export function unpublishedRows(docs: Row[], kind: UnpublishedKind, published: R
 export function newestUnpublished(rows: UnpublishedRow[], n: number): UnpublishedRow[] {
   return [...rows].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0)).slice(0, n);
 }
+
+/**
+ * The list and its count across every kind (2026-11-22). Each kind is read a
+ * page at a time, so the count comes from each read's total, never from the
+ * rows read; a missing or short total still counts what was listed.
+ */
+export function unpublishedSummary(
+  lists: ReadonlyArray<{ rows: UnpublishedRow[]; totalDocs?: number }>,
+  n: number,
+): { rows: UnpublishedRow[]; total: number } {
+  const total = lists.reduce((sum, { rows, totalDocs }) => sum + Math.max(totalDocs ?? 0, rows.length), 0);
+  return { rows: newestUnpublished(lists.flatMap((l) => l.rows), n), total };
+}

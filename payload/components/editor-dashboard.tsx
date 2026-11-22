@@ -4,7 +4,7 @@ import config from "@payload-config";
 import { MODERATED_COLLECTIONS, MODERATION_WORKFLOWS } from "@/payload/moderation/workflows";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
-import { CREATE_CARDS, UNPUBLISHED_KINDS, newestUnpublished, unpublishedRows, type UnpublishedKind, type UnpublishedRow } from "./unpublished";
+import { CREATE_CARDS, UNPUBLISHED_KINDS, unpublishedRows, unpublishedSummary, type UnpublishedKind, type UnpublishedRow } from "./unpublished";
 
 /**
  * The first thing an editor sees in /admin (editor-experience spec §3.6):
@@ -77,16 +77,15 @@ async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>):
             depth: 0,
             overrideAccess: true,
           })
-          .catch(() => ({ docs: [] })),
+          .catch(() => ({ docs: [], totalDocs: 0 })),
         payload
           .find({ collection: kind, where: { _status: { equals: "published" } }, select: { _status: true } as never, pagination: false, depth: 0, overrideAccess: true })
           .catch(() => ({ docs: [] })),
       ]);
-      return unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id))));
+      return { rows: unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id)))), totalDocs: drafts.totalDocs };
     }),
   );
-  const all = lists.flat();
-  return { rows: newestUnpublished(all, 8), total: all.length };
+  return unpublishedSummary(lists, 8);
 }
 
 /**
