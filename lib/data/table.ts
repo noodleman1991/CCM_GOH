@@ -10,7 +10,7 @@ import { DIGITS, readNumber } from "./number-text";
 export interface TableData {
   header: string[];
   rows: string[][];
-  /** Per column: every non-empty body cell is a number. */
+  /** Per column: every body cell is a number, or empty, or a no-data mark like "n/a". */
   numeric: boolean[];
 }
 
@@ -39,6 +39,9 @@ function splitCsv(line: string): string[] {
   return cells;
 }
 
+/** A whole line that is one "quoted" cell, as CSV writes "Gazi, Kenya". */
+const unquote = (line: string) => (/^".*"$/.test(line) ? line.slice(1, -1).replace(/""/g, '"') : line);
+
 /** Prefix ("$"), the number, suffix ("%") kept apart; how the number reads is number-text's job. */
 const NUMBER = new RegExp(String.raw`^([^\d\-−.]*?)(${DIGITS}|[-−]?\.\d+)([^\d]*)$`);
 
@@ -56,11 +59,23 @@ export function parseNumber(cell: string): number | null {
   return numberParts(cell)?.value ?? null;
 }
 
+/**
+ * What statistics tables put where a number is missing (2026-11-22): "n/a",
+ * French "n/d", Spanish "s/d", a dash, "..". A gap like an empty cell, so one
+ * of them doesn't turn a column of numbers into text.
+ */
+const NO_DATA = /^(?:n\/?a|n\.a\.|n\/?d|n\.d\.|s\/?d|s\.d\.|[-–—]|\.{2,3}|…)$/i;
+const isGap = (cell: string) => cell === "" || NO_DATA.test(cell);
+
 export function parseTable(raw: string): TableData {
   const lines = (raw ?? "").split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (lines.length === 0) return EMPTY;
   const tabbed = lines.some((line) => line.includes("\t"));
-  let grid = lines.map((line) => (tabbed ? line.split("\t") : splitCsv(line)).map((cell) => cell.trim()));
+  // One column copied from a spreadsheet has no tabs; its header row has no
+  // commas either, so "1,204" and "3,5" below it are numbers, not two cells.
+  const oneColumn = !tabbed && splitCsv(lines[0]).length === 1;
+  const cellsOf = (line: string) => (tabbed ? line.split("\t") : oneColumn ? [unquote(line.trim())] : splitCsv(line));
+  let grid = lines.map((line) => cellsOf(line).map((cell) => cell.trim()));
 
   // A spreadsheet copy often ends each line with an empty cell: drop columns empty everywhere at the end.
   let width = Math.max(...grid.map((row) => row.length));
@@ -70,7 +85,7 @@ export function parseTable(raw: string): TableData {
 
   const [header, ...rows] = grid;
   const numeric = header.map((_, c) => {
-    const cells = rows.map((row) => row[c]).filter((cell) => cell !== "");
+    const cells = rows.map((row) => row[c]).filter((cell) => !isGap(cell));
     return cells.length > 0 && cells.every((cell) => parseNumber(cell) !== null);
   });
   return { header, rows, numeric };

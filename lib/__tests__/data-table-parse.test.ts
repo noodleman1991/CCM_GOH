@@ -34,9 +34,28 @@ describe("parseTable — what editors paste from a spreadsheet", () => {
     expect(parseTable("  \n \n")).toEqual({ header: [], rows: [], numeric: [] });
   });
 
-  it("treats a column of numbers with gaps and 'n/a' as text when any cell is not a number", () => {
-    const t = parseTable("k\tv\nx\t1\ny\tn/a");
-    expect(t.numeric).toEqual([false, false]);
+  it("treats a column with a word among its numbers as text", () => {
+    expect(parseTable("k\tv\nx\t1\ny\tabout ten").numeric).toEqual([false, false]);
+  });
+
+  it("reads 'n/a', dashes and other no-data marks as gaps, not as text (2026-11-22)", () => {
+    for (const mark of ["n/a", "N/A", "NA", "n.a.", "n/d", "s/d", "—", "–", "-", "..", "…"]) {
+      expect(parseTable(`k\tv\nx\t1\ny\t${mark}`).numeric, mark).toEqual([false, true]);
+    }
+  });
+
+  it("still needs one real number to call a column numeric", () => {
+    expect(parseTable("k\tv\nx\tn/a\ny\t—").numeric).toEqual([false, false]);
+  });
+
+  it("reads a one-column paste whole, commas and all (2026-11-22)", () => {
+    expect(parseTable("People\n1,204\n3,5\n18")).toEqual({ header: ["People"], rows: [["1,204"], ["3,5"], ["18"]], numeric: [true] });
+    expect(parseTable("Place\nGazi, Kenya\nVanga").rows).toEqual([["Gazi, Kenya"], ["Vanga"]]);
+  });
+
+  it("still reads CSV when the first row has commas", () => {
+    expect(parseTable("Place,People\nGazi,1204").header).toEqual(["Place", "People"]);
+    expect(parseTable('Place\n"Gazi, Kenya"').rows).toEqual([["Gazi, Kenya"]]);
   });
 
   it("treats a column with empty cells but otherwise numbers as numeric", () => {
