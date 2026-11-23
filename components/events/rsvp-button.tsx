@@ -12,16 +12,21 @@ import { setRsvp, clearRsvp, myRsvp } from "@/lib/actions/rsvp";
  * RSVP toggle for an event. GOING ⇄ none, optimistic, reverts + toasts on
  * failure. Self-resolves the current status on mount (ISR-safe) when
  * `initialGoing` isn't provided.
+ *
+ * `primary`: on the event's own page RSVP is the main action, so it is the
+ * filled button until you are going; on cards it stays a quiet outline.
  */
 export function RsvpButton({
   eventId,
   initialGoing,
   size = "sm",
+  primary = false,
   className,
 }: {
   eventId: string;
   initialGoing?: boolean;
   size?: "sm" | "default";
+  primary?: boolean;
   className?: string;
 }) {
   const t = useTranslations("events");
@@ -55,7 +60,7 @@ export function RsvpButton({
     <Button
       type="button"
       size={size}
-      variant={going ? "secondary" : "outline"}
+      variant={going ? "secondary" : primary ? "default" : "outline"}
       onClick={toggle}
       disabled={pending}
       aria-pressed={going}

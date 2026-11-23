@@ -16,6 +16,9 @@ import { siteUrl } from "@/lib/seo/site-url"
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
 import { BackLink } from "@/components/ui/back-link";
 import { LocalWhen } from "@/components/events/local-when";
+import { ReadingLayout } from "@/components/reading/reading-layout";
+import { extractToc } from "@/lib/portable-text-headings";
+import { textDirection } from "@/lib/reading/text-direction";
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +66,19 @@ export default async function EventPage({
   // eslint-disable-next-line react-hooks/purity -- async server component (force-dynamic): rendered once per request, so reading the clock here is stable for the render
   const isPast = start ? start.getTime() < Date.now() : false;
 
+  const body = Array.isArray(event.body) && event.body.length > 0 ? event.body : null;
+
   const modeLabel =
     event.mode === "online" ? t("modeOnline") : event.mode === "in_person" ? t("modeInPerson") : event.mode === "hybrid" ? t("modeHybrid") : null;
 
   return (
-    <div className="container max-w-3xl space-y-8 py-8">
+    <ReadingLayout
+      toc={body ? extractToc(body as never) : []}
+      after={
+        /* Community discussion — the same moderated engine as every content page */
+        event._id ? <CommentIsland targetType="event" targetId={event._id} /> : undefined
+      }
+    >
       <BackLink href="/events" label={t("suggest.back")} />
       <StaffEditLink collection="events" id={String(event._id ?? "")} from={`/${locale}/events/${slug}`} />
       <JsonLd
@@ -92,8 +103,8 @@ export default async function EventPage({
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="font-heading text-2xl font-semibold text-balance text-white sm:text-3xl">
-              <bdi>{event.title}</bdi>
+            <h1 dir={textDirection(event.title)} className="text-start font-heading text-2xl font-semibold text-balance text-white sm:text-3xl">
+              {event.title}
             </h1>
             {event.startAt && (
               <p className="mt-1.5 min-h-5 text-sm text-ccm-sky">
@@ -124,7 +135,7 @@ export default async function EventPage({
 
       {/* CTA row — RSVP (or the organiser's website) is the primary until the event passes */}
       <div className="flex flex-wrap items-center gap-2.5">
-        {!isPast && rsvp && <RsvpButton eventId={event._id} />}
+        {!isPast && rsvp && <RsvpButton eventId={event._id} size="default" primary className="min-h-[44px] rounded-full" />}
         {!isPast && external && website && (
           <Button asChild className="min-h-[44px] gap-1.5 rounded-full">
             <a href={website} target="_blank" rel="noopener">
@@ -155,16 +166,18 @@ export default async function EventPage({
         {rsvp && <span className="text-sm text-muted-foreground">{t("goingCount", { count: going })}</span>}
       </div>
 
-      {/* dir="auto": a description in another language than the page keeps its own direction. */}
+      {/* A description in another language than the page keeps its own direction. */}
       {event.description && (
-        <p dir="auto" className="text-lg leading-relaxed text-foreground/90">
+        <p dir={textDirection(event.description)} className="text-start text-lg leading-relaxed text-foreground/90">
           {event.description}
         </p>
       )}
 
       {/* Editorial body — same blocks as every content page (X1 renderer) */}
-      {Array.isArray(event.body) && event.body.length > 0 && (
-        <PortableTextRenderer value={event.body as never} locale={locale} />
+      {body && (
+        <article className="min-w-0 text-base md:text-lg leading-relaxed">
+          <PortableTextRenderer value={body as never} locale={locale} />
+        </article>
       )}
 
       {/* Organiser view: who's coming */}
@@ -191,9 +204,6 @@ export default async function EventPage({
         </section>
       )}
 
-      {/* Community discussion — the same moderated engine as every content page */}
-      {event._id && <CommentIsland targetType="event" targetId={event._id} />}
-
       {event.relatedCollaboration && (
         <p className="text-sm text-muted-foreground">
           {t("partOf")}{" "}
@@ -202,6 +212,6 @@ export default async function EventPage({
           </Link>
         </p>
       )}
-    </div>
+    </ReadingLayout>
   );
 }

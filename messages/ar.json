@@ -2268,7 +2268,7 @@
     },
     "siteBadge": "CCM",
     "featuredBadge": "مميز",
-    "minRead": "{minutes} دقيقة قراءة",
+    "minRead": "{minutes, plural, one {دقيقة واحدة للقراءة} two {دقيقتان للقراءة} few {# دقائق للقراءة} other {# دقيقة للقراءة}}",
     "regionEmpty": {
       "title": "لا توجد مستجدات في {region} بعد.",
       "description": "تابع هذه المنطقة لتصلك الأخبار عند نشر أي جديد.",
