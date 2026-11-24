@@ -89,3 +89,13 @@ describe("drafts and submissions side by side on the admin home (2026-11-24)", (
     expect(html).not.toContain("0 drafts");
   });
 });
+
+describe("when the admin home couldn't read what's pending (2026-11-24)", () => {
+  it("says it couldn't check, never that nothing is waiting", () => {
+    const html = renderToStaticMarkup(<PendingPanels drafts={null} review={null} />);
+    expect(html).toContain("Couldn’t check drafts just now");
+    expect(html).toContain("Couldn’t check what’s waiting for review just now");
+    expect(html).not.toContain("Nothing waiting");
+    expect(html).toContain('href="/en/moderation"');
+  });
+});

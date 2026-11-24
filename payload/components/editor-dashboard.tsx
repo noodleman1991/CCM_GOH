@@ -3,7 +3,8 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
-import { CREATE_CARDS, UNPUBLISHED_KINDS, draftsSummary, unpublishedRows, type DraftsSummary, type UnpublishedKind } from "./unpublished";
+import { CREATE_CARDS } from "./unpublished";
+import { notPublishedYet } from "./not-published-yet";
 import { waitingForReview } from "./waiting-for-review";
 import { PendingPanels } from "./pending-panels";
 import { ago } from "./ago";
@@ -42,39 +43,6 @@ async function recentChanges(payload: Awaited<ReturnType<typeof getPayload>>): P
     ...(homepage?.updatedAt ? [{ kind: "Homepage", label: "Homepage", href: "/admin/globals/homepage", updatedAt: str(homepage.updatedAt) }] : []),
   ];
   return latestChanges(changes.filter((c) => c.updatedAt), 8);
-}
-
-/**
- * Pages, projects, project pages and reader documents whose newest version is
- * a draft — the "review before it goes live" list. `draft: true` reads each
- * one's newest version, all of them (drafts run to tens), so the counts are
- * exact; the second read says which already have a live one.
- */
-async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>): Promise<DraftsSummary> {
-  const lists = await Promise.all(
-    (Object.keys(UNPUBLISHED_KINDS) as UnpublishedKind[]).map(async (kind) => {
-      const [drafts, live] = await Promise.all([
-        payload
-          .find({
-            collection: kind,
-            where: { _status: { equals: "draft" } },
-            select: { [UNPUBLISHED_KINDS[kind].name]: true, _status: true, updatedAt: true } as never,
-            sort: "-updatedAt",
-            pagination: false,
-            draft: true,
-            locale: "en",
-            depth: 0,
-            overrideAccess: true,
-          })
-          .catch(() => ({ docs: [] })),
-        payload
-          .find({ collection: kind, where: { _status: { equals: "published" } }, select: { _status: true } as never, pagination: false, depth: 0, overrideAccess: true })
-          .catch(() => ({ docs: [] })),
-      ]);
-      return { kind, rows: unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id)))) };
-    }),
-  );
-  return draftsSummary(lists, 5);
 }
 
 /**

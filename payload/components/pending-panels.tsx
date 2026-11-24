@@ -29,11 +29,13 @@ function Counts({ entries }: { entries: ReadonlyArray<{ label: string; count: nu
   );
 }
 
-function DraftsPanel({ drafts }: { drafts: DraftsSummary }) {
+function DraftsPanel({ drafts }: { drafts: DraftsSummary | null }) {
   return (
     <section className="ccm-card" aria-labelledby="ccm-drafts">
       <h2 id="ccm-drafts">Drafts</h2>
-      {drafts.total === 0 ? (
+      {drafts === null ? (
+        <p style={note}>Couldn’t check drafts just now. Refresh the page to try again.</p>
+      ) : drafts.total === 0 ? (
         <p style={note}>Nothing waiting to be published. Visitors see the newest version of every page, project and reader document.</p>
       ) : (
         <>
@@ -66,11 +68,13 @@ function DraftsPanel({ drafts }: { drafts: DraftsSummary }) {
   );
 }
 
-function ReviewPanel({ review }: { review: ReviewSummary }) {
+function ReviewPanel({ review }: { review: ReviewSummary | null }) {
   return (
     <section className="ccm-card" aria-labelledby="ccm-review">
       <h2 id="ccm-review">Waiting for review</h2>
-      {review.total === 0 ? (
+      {review === null ? (
+        <p style={note}>Couldn’t check what’s waiting for review just now. Refresh the page, or open the moderation page below.</p>
+      ) : review.total === 0 ? (
         <p style={note}>
           Nothing waiting for review. New submissions from members appear here.
           {review.sentBack > 0 ? ` ${count(review.sentBack, "submission is", "submissions are")} back with members for changes.` : ""}
@@ -102,7 +106,8 @@ function ReviewPanel({ review }: { review: ReviewSummary }) {
   );
 }
 
-export function PendingPanels({ drafts, review }: { drafts: DraftsSummary; review: ReviewSummary }) {
+/** A null summary means its read failed: that panel says it couldn’t check. */
+export function PendingPanels({ drafts, review }: { drafts: DraftsSummary | null; review: ReviewSummary | null }) {
   return (
     <div className="ccm-pending">
       <DraftsPanel drafts={drafts} />

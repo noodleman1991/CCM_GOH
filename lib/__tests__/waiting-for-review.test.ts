@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { waitingForReview } from "@/payload/components/waiting-for-review";
 
 /**
@@ -35,10 +35,27 @@ const payload = {
 describe("what the admin home counts as waiting for review (review fix 2026-11-24)", () => {
   it("goes by each submission's newest version, as the moderation page does", async () => {
     const review = await waitingForReview(payload as never, NOW);
-    const caseStudies = review.byType.find((t) => t.collection === "caseStudies");
+    expect(review).not.toBeNull();
+    const caseStudies = review?.byType.find((t) => t.collection === "caseStudies");
     expect(caseStudies?.count).toBe(1);
-    expect(review.total).toBe(1);
-    expect(review.sentBack).toBe(1);
-    expect(review.rows.map((r) => r.label)).toEqual(["waiting"]);
+    expect(review?.total).toBe(1);
+    expect(review?.sentBack).toBe(1);
+    expect(review?.rows.map((r) => r.label)).toEqual(["waiting"]);
+  });
+});
+
+describe("when a read fails (2026-11-24)", () => {
+  it("says so instead of showing nothing waiting, and logs why", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failing = {
+      ...payload,
+      find: async (args: Args) => {
+        if (args.collection === "events") throw new Error("relation \"events\" does not exist");
+        return payload.find(args);
+      },
+    };
+    await expect(waitingForReview(failing as never, NOW)).resolves.toBeNull();
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining("[admin home]"), expect.any(Error));
+    logged.mockRestore();
   });
 });
