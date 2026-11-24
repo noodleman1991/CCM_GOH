@@ -37,7 +37,12 @@ export function ProjectCard({ project, stage, years }: { project: ProjectSummary
         <span className="font-heading text-lg font-semibold leading-snug text-balance text-ccm-midnight">
           <bdi>{project.name}</bdi>
         </span>
-        {project.summary && <span className="text-[13.5px] leading-relaxed text-muted-foreground line-clamp-3">{project.summary}</span>}
+        {/* <bdi>: an English summary on an Arabic page keeps its full stop at its end. */}
+        {project.summary && (
+          <span className="text-[13.5px] leading-relaxed text-muted-foreground line-clamp-3">
+            <bdi>{project.summary}</bdi>
+          </span>
+        )}
       </span>
     </Link>
   );
