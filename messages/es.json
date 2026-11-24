@@ -39,7 +39,7 @@
     "sectionExplore": "Explorar",
     "sectionConnect": "Colaborar",
     "news": "Noticias",
-    "livedExperiences": "Experiencias Vividas",
+    "livedExperiences": "Experiencias vividas",
     "about": "Acerca de",
     "feedback": "Comentarios",
     "search": "Buscar",
@@ -87,7 +87,7 @@
     "userNotifications": "Notificaciones",
     "userSettings": "Ajustes",
     "atlas": "Atlas",
-    "researchOutputs": "Resultados de investigación"
+    "researchOutputs": "Productos de investigación"
   },
   "navUser": {
     "account": "Cuenta",
@@ -1476,9 +1476,9 @@
     "formatVideo": "Vídeo",
     "formatAudio": "Audio",
     "formatWritten": "Escrito",
-    "title": "Experiencias Vividas",
+    "title": "Experiencias vividas",
     "description": "La experiencia vivida es una fuente fundamental de conocimientos que se deben tener en cuenta a la hora de abordar las consecuencias del cambio climático para la salud mental. Escuchar y aprender de las distintas personas y comunidades que se ven directamente afectadas por los desafíos interrelacionados del cambio climático y la salud mental es fundamental para generar investigaciones y acciones de impacto. Es importante destacar que las experiencias vividas ayudan a todos los esfuerzos en esta intersección para generar soluciones factibles para y con los grupos más afectados, lo que conduce a una investigación y una acción más inclusivas. Las historias que se muestran a continuación, y las ideas que contienen, reflejan un compromiso de ir más allá de la tokenización y de valorar y elevar la contribución de las experiencias vividas a este campo en crecimiento.",
-    "pageTitle": "Experiencias Vividas",
+    "pageTitle": "Experiencias vividas",
     "pageDescription": "Mira y aprende de historias personales sobre el impacto climático de comunidades de todo el mundo",
     "searchPlaceholder": "Buscar experiencias vividas...",
     "filters": "Filtros",
@@ -2793,7 +2793,7 @@
     "createNew": "Crear un borrador",
     "linkExisting": "Vincular un borrador existente",
     "pickType": "Elige un tipo",
-    "empty": "Aún no hay resultados. Añade el estudio de caso, la experiencia vivida o el resultado de investigación en el que trabaja este espacio.",
+    "empty": "Aún no hay resultados. Añade el estudio de caso, la experiencia vivida o el producto de investigación en el que trabaja este espacio.",
     "statusDraft": "Borrador",
     "statusPending": "En revisión",
     "statusRevision": "Necesita cambios",
@@ -3238,7 +3238,7 @@
       "stories": "Experiencias vividas (historias)",
       "story-submit": "Enviar una historia",
       "case-studies": "Estudios de caso",
-      "research-outputs": "Resultados de investigación",
+      "research-outputs": "Productos de investigación",
       "communities": "Comunidades",
       "collaborations": "Colaboraciones / espacios de trabajo",
       "events": "Eventos",
@@ -3327,7 +3327,7 @@
         "caseStudies": "Estudio de caso",
         "events": "Evento",
         "livedExperiences": "Experiencia vivida",
-        "researchOutputs": "Resultado de investigación",
+        "researchOutputs": "Producto de investigación",
         "comment": "Comentario"
       },
       "stopSuggesting": "Impedir que esta persona sugiera eventos",
@@ -3683,10 +3683,10 @@
       "pitch": "Cuenten lo que pasó en un lugar: a quién afectó, qué se hizo por la salud mental de la gente y qué pueden aprender otras personas.",
       "example": "Después de las inundaciones: cómo un pueblo cuidó de sus jóvenes",
       "docTitle": "Nuestro estudio de caso",
-      "note": "Si alguien les contó experiencias dolorosas, pidan permiso antes de citarle y dejen fuera todo lo que pueda identificar a quien no haya dado su acuerdo.",
+      "note": "Si alguien les contó experiencias dolorosas, pidan permiso antes de citar sus palabras y dejen fuera todo lo que pueda identificar a quien no haya dado su consentimiento.",
       "stages": {
         "s1": "Reunir lo que pasó",
-        "s2": "Escribirlo juntos",
+        "s2": "Escribirlo en equipo",
         "s3": "Revisarlo con quienes aparecen",
         "s4": "Enviarlo al hub"
       },
@@ -3707,14 +3707,14 @@
         },
         "s3": {
           "heading": "Qué pasó",
-          "hint": "El evento o cambio climático, y cómo afectó la salud mental de la gente."
+          "hint": "El fenómeno o el cambio en el clima, y cómo afectó la salud mental de la gente."
         },
         "s4": {
           "heading": "Qué se hizo",
           "hint": "El apoyo, proyecto o respuesta, y quién lo dirigió."
         },
         "s5": {
-          "heading": "Qué pueden aprender otros",
+          "heading": "Qué pueden aprender otras personas",
           "hint": "Qué funcionó, qué no y qué le dirían a alguien que quiera intentarlo en otro lugar."
         },
         "s6": {
@@ -3725,10 +3725,10 @@
       "whenReady": "Cuando esté listo, abran Resultados y empiecen el estudio de caso. Cada sección de aquí se puede pegar directamente en el formulario."
     },
     "researchOutput": {
-      "title": "Un resultado de investigación",
-      "pitch": "Preparen un informe, una caja de herramientas, una nota o una guía, con los archivos para descargar y una breve lectura en la página.",
+      "title": "Un producto de investigación",
+      "pitch": "Preparen un informe, una caja de herramientas, una nota informativa o una guía, con los archivos para descargar y una breve lectura en la página.",
       "example": "La salud mental en los planes de calor de las ciudades: guía para gobiernos locales",
-      "docTitle": "Nuestro resultado de investigación",
+      "docTitle": "Nuestro producto de investigación",
       "stages": {
         "s1": "Definir el alcance",
         "s2": "Redactar",
@@ -3744,7 +3744,7 @@
       "sections": {
         "s1": {
           "heading": "Para quién es",
-          "hint": "Las personas lectoras que tienen en mente y qué harán con él."
+          "hint": "Quiénes lo leerán y qué harán con él."
         },
         "s2": {
           "heading": "Qué abarca",
@@ -3752,7 +3752,7 @@
         },
         "s3": {
           "heading": "Hallazgos clave",
-          "hint": "Las tres a cinco ideas que deben llevarse."
+          "hint": "Las tres a cinco ideas con las que deben quedarse quienes lo lean."
         },
         "s4": {
           "heading": "Archivos",
@@ -3763,7 +3763,7 @@
           "hint": "Dónde se aplica y los temas de clima y salud mental que trata."
         }
       },
-      "whenReady": "Cuando esté listo, abran Resultados y empiecen el resultado de investigación. Adjunten allí los archivos y peguen el resumen desde aquí."
+      "whenReady": "Cuando esté listo, abran Resultados y empiecen el producto de investigación. Adjunten allí los archivos y peguen el resumen desde aquí."
     },
     "livedExperience": {
       "title": "Un relato de experiencia vivida",
@@ -3772,7 +3772,7 @@
       "docTitle": "Nuestra historia",
       "note": "La historia pertenece a quien la cuenta. Esa persona decide qué se comparte, puede cambiar de opinión en cualquier momento y nada se envía sin su sí. Tengan a mano servicios de apoyo por si hablar de ello resulta difícil.",
       "stages": {
-        "s1": "Acordarlo juntos",
+        "s1": "Ponerse de acuerdo",
         "s2": "Grabar",
         "s3": "Escribirlo",
         "s4": "Su sí final"
@@ -3811,7 +3811,7 @@
     },
     "event": {
       "title": "Un evento",
-      "pitch": "Planeen juntos un seminario web, un taller o un encuentro, y publíquenlo en el hub para que la gente lo encuentre y se una.",
+      "pitch": "Planeen en equipo un seminario web, un taller o un encuentro, y publíquenlo en el hub para que la gente lo encuentre y se una.",
       "example": "Duelo climático y agotamiento: una tarde para personas organizadoras",
       "docTitle": "Nuestro evento",
       "note": "Hablar de clima y salud mental puede pesar. Acuerden quién cuidará de las personas durante el evento y tengan a mano servicios de apoyo.",
@@ -3841,7 +3841,7 @@
           "hint": "Fecha, hora y zona horaria; en línea o presencial; el enlace o el lugar."
         },
         "s4": {
-          "heading": "Ponentes y anfitriones",
+          "heading": "Ponentes y equipo anfitrión",
           "hint": "Quién habla, quién presenta y quién cuida de las personas."
         },
         "s5": {

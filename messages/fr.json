@@ -39,7 +39,7 @@
     "sectionExplore": "Explorer",
     "sectionConnect": "Collaborer",
     "news": "Actualités",
-    "livedExperiences": "Expériences Vécues",
+    "livedExperiences": "Expériences vécues",
     "about": "À Propos",
     "feedback": "Commentaires",
     "search": "Rechercher",
@@ -1476,9 +1476,9 @@
     "formatVideo": "Vidéo",
     "formatAudio": "Audio",
     "formatWritten": "Écrit",
-    "title": "Expériences Vécues",
+    "title": "Expériences vécues",
     "description": "L’expérience vécue est une source fondamentale d’expertise à exploiter pour aborder les conséquences du changement climatique sur la santé mentale. Écouter et apprendre de diverses personnes et communautés directement touchées par les défis interdépendants du changement climatique et de la santé mentale est fondamental pour créer des recherches et des actions efficaces. Il est important de noter que les expériences vécues aident tous les efforts à cette intersection à générer des solutions réalisables pour et avec les groupes les plus touchés, conduisant à une recherche et une action plus inclusives. Les histoires présentées ci-dessous, et les idées qu’elles contiennent, reflètent un engagement à aller au-delà de la tokenisation et à valoriser et valoriser la contribution des expériences vécues à ce domaine en pleine croissance.",
-    "pageTitle": "Expériences Vécues",
+    "pageTitle": "Expériences vécues",
     "pageDescription": "Regardez et apprenez des histoires personnelles sur l'impact climatique des communautés du monde entier",
     "searchPlaceholder": "Rechercher des expériences vécues...",
     "filters": "Filtres",
@@ -3676,7 +3676,7 @@
   },
   "collabStarters": {
     "doc": {
-      "tip": "Astuce : tapez / pour ajouter des titres, des tableaux et plus, sélectionnez du texte pour le commenter et tapez @ pour inviter quelqu'un."
+      "tip": "Astuce : tapez / pour ajouter des titres, des tableaux et plus encore, sélectionnez du texte pour le commenter et tapez @ pour inviter quelqu'un."
     },
     "caseStudy": {
       "title": "Une étude de cas",
@@ -3707,7 +3707,7 @@
         },
         "s3": {
           "heading": "Ce qui s’est passé",
-          "hint": "L’événement ou le changement climatique, et ses effets sur la santé mentale des gens."
+          "hint": "L’événement ou le changement lié au climat, et ses effets sur la santé mentale des gens."
         },
         "s4": {
           "heading": "Ce qui a été fait",
@@ -3736,7 +3736,7 @@
         "s4": "Publier"
       },
       "tasks": {
-        "t1": "Convenir à qui elle s’adresse et de ce qu’elle couvre",
+        "t1": "Convenir du public visé et de ce qu’elle couvre",
         "t2": "Rédiger les principaux résultats à retenir",
         "t3": "Demander à quelqu’un d’extérieur au groupe de la relire",
         "t4": "Préparer les fichiers et la soumettre depuis Productions"
@@ -3804,7 +3804,7 @@
       "checklistHeading": "Avant de soumettre",
       "checklist": {
         "c1": "La personne a vu la version finale",
-        "c2": "Elle sait qu’elle peut demander à le retirer",
+        "c2": "Elle sait qu’elle peut en demander le retrait",
         "c3": "Tout ce qui pourrait identifier d’autres personnes a été retiré ou convenu"
       },
       "whenReady": "Une fois son accord donné, ouvrez Productions et commencez le récit d’expérience vécue. Collez le lien de la vidéo et les sections ci-dessus."
@@ -3812,7 +3812,7 @@
     "event": {
       "title": "Un événement",
       "pitch": "Préparez ensemble un webinaire, un atelier ou une rencontre, et publiez-le sur le hub pour que les gens le trouvent et y participent.",
-      "example": "Deuil climatique et épuisement : une soirée pour les militants",
+      "example": "Deuil climatique et épuisement : une soirée pour celles et ceux qui s’engagent",
       "docTitle": "Notre événement",
       "note": "Parler de climat et de santé mentale peut être lourd. Convenez de qui prendra soin des participants pendant l’événement, et ayez des services de soutien à proposer.",
       "stages": {
