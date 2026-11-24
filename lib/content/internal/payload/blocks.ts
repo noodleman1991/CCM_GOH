@@ -1110,7 +1110,15 @@ function communityCarouselBlock(row: Row): Row {
 function atlasEmbedBlock(row: Row): Row | undefined {
   const region = regionOrNull(row.region);
   if (!region) return undefined;
-  return groqObject({ _key: blockKey(row), _type: "atlas-embed", region, showBreakdown: row.showBreakdown !== false });
+  return groqObject({
+    _key: blockKey(row),
+    _type: "atlas-embed",
+    region,
+    showBreakdown: row.showBreakdown !== false,
+    heading: text(row.heading) ?? null,
+    intro: text(row.intro) ?? null,
+    linkLabel: text(row.linkLabel) ?? null,
+  });
 }
 
 // ---------------------------------------------------------------------------

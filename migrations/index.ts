@@ -32,6 +32,7 @@ import * as migration_20261120_210655_reader_documents from './20261120_210655_r
 import * as migration_20261120_220000_report_section from './20261120_220000_report_section';
 import * as migration_20261120_222500_chapter_first_versions from './20261120_222500_chapter_first_versions';
 import * as migration_20261124_131405_community_directory from './20261124_131405_community_directory';
+import * as migration_20261124_165628_atlas_embed_text from './20261124_165628_atlas_embed_text';
 
 export const migrations = [
   {
@@ -202,6 +203,11 @@ export const migrations = [
   {
     up: migration_20261124_131405_community_directory.up,
     down: migration_20261124_131405_community_directory.down,
-    name: '20261124_131405_community_directory'
+    name: '20261124_131405_community_directory',
+  },
+  {
+    up: migration_20261124_165628_atlas_embed_text.up,
+    down: migration_20261124_165628_atlas_embed_text.down,
+    name: '20261124_165628_atlas_embed_text'
   },
 ];

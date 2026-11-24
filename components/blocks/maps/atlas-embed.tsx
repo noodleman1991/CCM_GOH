@@ -10,14 +10,21 @@ import { getCommunityOptions, getThemeOptions } from '@/lib/maps/themes'
 
 /**
  * Server wrapper for the region-scoped atlas (spec A4). The country breakdown
- * is fetched by the client explorer's pins call; this wrapper only frames it.
+ * is fetched by the client explorer's pins call; this wrapper only frames it,
+ * under the editor's heading, intro and link text (standard words when empty).
  */
 export default async function AtlasEmbedBlock({
   region,
   showBreakdown,
+  heading,
+  intro,
+  linkLabel,
 }: {
   region?: string
   showBreakdown?: boolean
+  heading?: string | null
+  intro?: string | null
+  linkLabel?: string | null
 }) {
   if (!region || !isRegionCode(region)) return null
   const t = await getTranslations('atlas')
@@ -29,12 +36,12 @@ export default async function AtlasEmbedBlock({
           container, so the embed's edge matches every sibling block (B2.5). */}
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeader title={t('embedTitle')} />
+          <SectionHeader title={heading || t('embedTitle')} subtitle={intro || undefined} />
           <Link
             href={`/atlas?region=${region}`}
             className="font-heading text-sm font-semibold text-primary"
           >
-            {t('openFullAtlas')}
+            {linkLabel || t('openFullAtlas')}
             <ArrowRight className="ms-1 inline size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
         </div>
