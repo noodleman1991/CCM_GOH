@@ -49,9 +49,11 @@ describe("the admin home's \"Waiting for review\" panel (2026-11-24)", () => {
     );
     expect(summary).toMatchObject({ total: 2, sentBack: 3 });
     expect(summary.byType).toEqual([
-      { collection: "caseStudies", label: "Case studies", count: 2, href: "/admin/collections/caseStudies?where[moderationStatus][equals]=pending" },
-      { collection: "events", label: "Events", count: 0, href: null },
+      { collection: "caseStudies", text: "2 case studies", count: 2, href: "/admin/collections/caseStudies?where[moderationStatus][equals]=pending" },
+      { collection: "events", text: "0 events", count: 0, href: null },
     ]);
+    const one = reviewSummary([{ collection: "researchOutputs", pending: 1, revision: 0, rows: [] }], 5);
+    expect(one.byType[0].text).toBe("1 research output");
   });
 
   it("lists the longest-waiting first, across types", () => {

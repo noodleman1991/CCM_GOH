@@ -60,8 +60,8 @@ export type ReviewSummary = {
   total: number;
   /** Submissions sent back to members for changes: waiting on them, not on editors. */
   sentBack: number;
-  /** Each type read, in the order given; `href` opens that type's waiting list, or is null when none wait. */
-  byType: Array<{ collection: ModeratedCollection; label: string; count: number; href: string | null }>;
+  /** Each type read, in the order given, said as "2 case studies"; `href` opens that type's waiting list, or is null when none wait. */
+  byType: Array<{ collection: ModeratedCollection; text: string; count: number; href: string | null }>;
   /** The longest-waiting `n`, oldest first. */
   rows: ReviewRow[];
 };
@@ -79,7 +79,7 @@ export function reviewSummary(
     sentBack: lists.reduce((sum, l) => sum + l.revision, 0),
     byType: lists.map(({ collection, pending }) => ({
       collection,
-      label: REVIEW_KINDS[collection].plural,
+      text: `${pending} ${(pending === 1 ? REVIEW_KINDS[collection].kind : REVIEW_KINDS[collection].plural).toLowerCase()}`,
       count: pending,
       href: pending > 0 ? `/admin/collections/${collection}?where[moderationStatus][equals]=pending` : null,
     })),

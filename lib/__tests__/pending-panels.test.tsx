@@ -55,14 +55,14 @@ describe("drafts and submissions side by side on the admin home (2026-11-24)", (
     expect(html).toContain("6 drafts");
     expect(html).toContain("2 never published");
     expect(html).toContain("4 with changes not live");
-    expect(html).toContain('<a href="/admin/collections/pages?where[_status][equals]=draft">Pages 6</a>');
-    expect(html).toContain("Project pages 0");
-    expect(html).not.toMatch(/<a[^>]*>Project pages 0<\/a>/);
+    expect(html).toContain('<a href="/admin/collections/pages?where[_status][equals]=draft">6 pages</a>');
+    expect(html).toContain("0 project pages");
+    expect(html).not.toMatch(/<a[^>]*>0 project pages<\/a>/);
     expect(html).toContain("7 submissions");
     // The sent-back ones are not among the 7, so the line must not read as "3 of the 7" (review fix).
     expect(html).toContain("3 more back with members for changes");
     expect(html).not.toContain("sent back to members");
-    expect(html).toContain('<a href="/admin/collections/researchOutputs?where[moderationStatus][equals]=pending">Research outputs 7</a>');
+    expect(html).toContain('<a href="/admin/collections/researchOutputs?where[moderationStatus][equals]=pending">7 research outputs</a>');
   });
 
   it("says 1 draft and 1 submission", () => {
@@ -80,6 +80,20 @@ describe("drafts and submissions side by side on the admin home (2026-11-24)", (
     expect(itemWith(html, "Heat and sleep")).toContain("#78350F");
     expect(itemWith(html, "Lagos floods")).toContain("sent in 2 days ago");
     expect(itemWith(html, "Lagos floods")).not.toContain("#78350F");
+  });
+
+  it("leaves a zero out of both totals lines", () => {
+    const allLive = render(drafts(3, 3), review(2, 0, [{ title: "A", days: 1 }]));
+    expect(allLive).toContain("3 with changes not live");
+    expect(allLive).not.toContain("never published");
+    expect(allLive).not.toContain("back with members");
+    const noneLive = render(drafts(3, 0));
+    expect(noneLive).toContain("3 never published");
+    expect(noneLive).not.toContain("with changes not live");
+  });
+
+  it("says where the decision buttons are", () => {
+    expect(render()).toContain("Approve, Request Revision and Reject are at the top of each submission");
   });
 
   it("reads as good news when nothing is pending", () => {

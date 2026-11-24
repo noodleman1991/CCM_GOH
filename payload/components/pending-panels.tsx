@@ -19,11 +19,12 @@ const overdue: React.CSSProperties = { padding: "0.05rem 0.4rem", borderRadius: 
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function Counts({ entries }: { entries: ReadonlyArray<{ label: string; count: number; href: string | null }> }) {
+/** "6 pages · 0 project pages …": a count with items links to them; a zero stays quiet. */
+function Counts({ entries }: { entries: ReadonlyArray<{ text: string; href: string | null }> }) {
   return (
     <ul style={counts}>
       {entries.map((e) => (
-        <li key={e.label}>{e.href ? <Link href={e.href}>{`${e.label} ${e.count}`}</Link> : <span style={quiet}>{`${e.label} ${e.count}`}</span>}</li>
+        <li key={e.text}>{e.href ? <Link href={e.href}>{e.text}</Link> : <span style={quiet}>{e.text}</span>}</li>
       ))}
     </ul>
   );
@@ -41,7 +42,9 @@ function DraftsPanel({ drafts }: { drafts: DraftsSummary | null }) {
         <>
           <p style={note}>Saved but not published: visitors don&apos;t see these until someone opens one and presses Publish.</p>
           <p style={totals}>
-            <strong>{count(drafts.total, "draft", "drafts")}</strong> · {drafts.neverPublished} never published · {drafts.changesNotLive} with changes not live
+            <strong>{count(drafts.total, "draft", "drafts")}</strong>
+            {drafts.neverPublished > 0 ? ` · ${drafts.neverPublished} never published` : ""}
+            {drafts.changesNotLive > 0 ? ` · ${drafts.changesNotLive} with changes not live` : ""}
           </p>
           <Counts entries={drafts.byKind} />
           <ul style={items}>
@@ -97,6 +100,7 @@ function ReviewPanel({ review }: { review: ReviewSummary | null }) {
               </li>
             ))}
           </ul>
+          <p style={note}>Open one to decide: Approve, Request Revision and Reject are at the top of each submission.</p>
         </>
       )}
       <p style={note}>

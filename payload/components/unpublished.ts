@@ -60,8 +60,8 @@ export type DraftsSummary = {
   total: number;
   neverPublished: number;
   changesNotLive: number;
-  /** Every kind, in UNPUBLISHED_KINDS order; `href` opens that kind's drafts, or is null when there are none. */
-  byKind: Array<{ kind: UnpublishedKind; label: string; count: number; href: string | null }>;
+  /** Every kind, in UNPUBLISHED_KINDS order, said as "3 pages"; `href` opens that kind's drafts, or is null when there are none. */
+  byKind: Array<{ kind: UnpublishedKind; text: string; count: number; href: string | null }>;
   /** The newest `n`, newest first. */
   rows: UnpublishedRow[];
 };
@@ -75,7 +75,8 @@ export function draftsSummary(lists: ReadonlyArray<{ kind: UnpublishedKind; rows
   const neverPublished = all.filter((r) => r.neverPublished).length;
   const byKind = (Object.keys(UNPUBLISHED_KINDS) as UnpublishedKind[]).map((kind) => {
     const count = lists.filter((l) => l.kind === kind).reduce((sum, l) => sum + l.rows.length, 0);
-    return { kind, label: UNPUBLISHED_KINDS[kind].plural, count, href: count > 0 ? `/admin/collections/${kind}?where[_status][equals]=draft` : null };
+    const { kind: one, plural } = UNPUBLISHED_KINDS[kind];
+    return { kind, text: `${count} ${(count === 1 ? one : plural).toLowerCase()}`, count, href: count > 0 ? `/admin/collections/${kind}?where[_status][equals]=draft` : null };
   });
   return { total: all.length, neverPublished, changesNotLive: all.length - neverPublished, byKind, rows: newestUnpublished(all, n) };
 }

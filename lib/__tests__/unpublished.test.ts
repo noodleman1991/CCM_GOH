@@ -60,9 +60,12 @@ describe("the admin home's \"Not published yet\" list (2026-11-20)", () => {
       5,
     );
     expect(summary.byKind.map((k) => k.kind)).toEqual(["pages", "projects", "projectPages", "readerDocuments"]);
-    expect(summary.byKind[0]).toEqual({ kind: "pages", label: "Pages", count: 3, href: "/admin/collections/pages?where[_status][equals]=draft" });
-    expect(summary.byKind[2]).toEqual({ kind: "projectPages", label: "Project pages", count: 0, href: null });
-    expect(summary.byKind[3].label).toBe("Reader documents");
+    // Said the way people count: "3 pages", "1 project" (2026-11-24).
+    expect(summary.byKind[0]).toEqual({ kind: "pages", text: "3 pages", count: 3, href: "/admin/collections/pages?where[_status][equals]=draft" });
+    expect(summary.byKind[2]).toEqual({ kind: "projectPages", text: "0 project pages", count: 0, href: null });
+    expect(summary.byKind[3].text).toBe("0 reader documents");
+    const one = draftsSummary([{ kind: "projects", rows: draft("x1", "projects", "2026-11-01T00:00:00.000Z") }], 5);
+    expect(one.byKind[1].text).toBe("1 project");
   });
 
   it("lists the newest n across kinds", () => {
