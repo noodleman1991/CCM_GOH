@@ -53,6 +53,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { pdfFallbackFonts } from "@/lib/pdf/fallback-fonts";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { loadAnnotations, saveAnnotationChanges } from "@/lib/actions/collaboration-annotations";
 import {
@@ -137,9 +138,14 @@ export default function PdfViewer({
   viewer?: Viewer;
 }) {
   const t = useTranslations("pdfReview");
-  // Our own copy of the engine (scripts/vendor/copy-pdfium.mjs): the default
-  // CDN is blocked by the CSP. Absolute, because the worker runs from a blob: URL.
-  const { engine, isLoading, error: engineError } = usePdfiumEngine({ wasmUrl: `${window.location.origin}${PDFIUM_WASM_PATH}` });
+  // Our own copies of the engine and its fallback fonts (scripts/vendor/copy-pdfium.mjs):
+  // the default CDN is blocked by the CSP. Absolute, because the worker runs from a blob: URL.
+  // Memoised: the engine restarts whenever the font config changes identity.
+  const fontFallback = useMemo(() => pdfFallbackFonts(window.location.origin), []);
+  const { engine, isLoading, error: engineError } = usePdfiumEngine({
+    wasmUrl: `${window.location.origin}${PDFIUM_WASM_PATH}`,
+    fontFallback,
+  });
 
   const plugins = useMemo(
     () => [
