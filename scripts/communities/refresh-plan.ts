@@ -900,7 +900,7 @@ export const COMMUNITIES_INDEX = {
     en: "Seven regional communities and three communities of shared experience, connecting researchers, practitioners and people with lived experience of climate change and mental health.",
     es: "Siete comunidades regionales y tres comunidades de experiencia compartida que conectan a investigadores, profesionales y personas con experiencia vivida del cambio climático y la salud mental.",
     fr: "Sept communautés régionales et trois communautés d'expérience partagée qui relient chercheurs, praticiens et personnes ayant une expérience vécue du changement climatique et de la santé mentale.",
-    ar: "سبعة مجتمعات إقليمية وثلاثة مجتمعات للتجربة المشتركة تربط الباحثين والممارسين وأصحاب التجارب المعيشة مع تغيّر المناخ والصحة النفسية.",
+    ar: "سبعة مجتمعات إقليمية وثلاثة مجتمعات للتجربة المشتركة تربط الباحثين والممارسين وأصحاب التجارب المعاشة مع تغيّر المناخ والصحة النفسية.",
   } satisfies LocaleMap,
   sections: (l: Locale): Row[] => [
     {
@@ -917,7 +917,7 @@ export const COMMUNITIES_INDEX = {
           en: "Seven regional communities connect researchers, practitioners and people with lived experience across the world. Communities of shared experience bring together Indigenous communities, young people, and small farmers and fisher peoples.",
           es: "Siete comunidades regionales conectan a investigadores, profesionales y personas con experiencia vivida en todo el mundo. Las comunidades de experiencia compartida reúnen a comunidades indígenas, jóvenes, y pequeños agricultores y pescadores.",
           fr: "Sept communautés régionales relient chercheurs, praticiens et personnes ayant une expérience vécue dans le monde entier. Les communautés d'expérience partagée rassemblent des communautés autochtones, des jeunes, ainsi que des petits agriculteurs et des pêcheurs.",
-          ar: "تربط سبعة مجتمعات إقليمية الباحثين والممارسين وأصحاب التجارب المعيشة حول العالم. وتجمع مجتمعات التجربة المشتركة مجتمعات الشعوب الأصلية والشباب وصغار المزارعين والصيادين.",
+          ar: "تربط سبعة مجتمعات إقليمية الباحثين والممارسين وأصحاب التجارب المعاشة حول العالم. وتجمع مجتمعات التجربة المشتركة مجتمعات الشعوب الأصلية والشباب وصغار المزارعين والصيادين.",
         }[l],
         {
           en: "Join one to share what you're seeing and learn from people facing it too.",
