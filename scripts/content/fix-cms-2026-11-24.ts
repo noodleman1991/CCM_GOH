@@ -4,7 +4,9 @@
  *  1. Tags: the 27 tags that only had an English name ("Research", "Fishing",
  *     "Migration" …) get their Spanish, French and Arabic names, so they stop
  *     showing in English on the other languages' pages. A stray space at the
- *     end of an English name is tidied.
+ *     end of an English name is tidied. Spanish and French tag names that
+ *     capitalised Every Word take those languages' own capitals (first word
+ *     and proper nouns only).
  *  2. The Global Research and Action Agenda (and its summary slide deck) take
  *     the Arabic and French title its reader document and the site's own text
  *     use, so the reader's breadcrumb shows one step instead of two.
@@ -21,7 +23,8 @@
  *   … --production [--execute | --revert=<backup> --execute]                   # PRODUCTION (user only)
  *
  * Rules: a name or title is written only when it is still what this script
- * expects to replace (empty, an English copy, or the exact old wording) — an
+ * expects to replace (empty, an English copy, an earlier name from this script,
+ * or the exact old wording) — an
  * editor's own change is never overwritten, only listed. A revert puts the
  * names and titles back; redrawn charts stay redrawn (their data is unchanged).
  */
@@ -34,36 +37,91 @@ type Locale = "en" | Lang;
 const LANGS: Lang[] = ["es", "fr", "ar"];
 const LOCALES: Locale[] = ["en", ...LANGS];
 
-/** English name as stored → its names in Spanish, French and Arabic. */
+/** English name as stored → its names in Spanish, French and Arabic. Spanish
+ *  and French capitalise the first word only, as both languages do. */
 const TAGS: Record<string, { en: string; es: string; fr: string; ar: string }> = {
-  "air-quality": { en: "Air Quality", es: "Calidad del Aire", fr: "Qualité de l'Air", ar: "جودة الهواء" },
-  "climate-anxiety": { en: "Climate Anxiety", es: "Ansiedad Climática", fr: "Anxiété Climatique", ar: "القلق المناخي" },
-  "communities-talking": { en: "Communities Talking", es: "Comunidades en Diálogo", fr: "Paroles de Communautés", ar: "المجتمعات تتحدث" },
-  "damaged-infrastructure": { en: "Damage to Infrastructure", es: "Daños a la Infraestructura", fr: "Dégâts aux Infrastructures", ar: "الأضرار في البنية التحتية" },
-  deforestation: { en: "Deforestation", es: "Deforestación", fr: "Déforestation", ar: "إزالة الغابات" },
-  "economic-stress": { en: "Economic Stress", es: "Estrés Económico", fr: "Stress Économique", ar: "الضغوط الاقتصادية" },
-  education: { en: "Education", es: "Educación", fr: "Éducation", ar: "التعليم" },
-  fishing: { en: "Fishing", es: "Pesca", fr: "Pêche", ar: "صيد الأسماك" },
-  "gender-and-climate": { en: "Gender and Climate", es: "Género y Clima", fr: "Genre et Climat", ar: "النوع الاجتماعي والمناخ" },
-  "healthcare-systems": { en: "Healthcare Systems", es: "Sistemas de Salud", fr: "Systèmes de Santé", ar: "أنظمة الرعاية الصحية" },
-  "impact-on-agriculture": { en: "Impact on Agriculture", es: "Impacto en la Agricultura", fr: "Impact sur l'Agriculture", ar: "التأثير على الزراعة" },
-  "increased-spread-of-disease": { en: "Increased Spread of Disease", es: "Mayor Propagación de Enfermedades", fr: "Propagation Accrue des Maladies", ar: "زيادة انتشار الأمراض" },
-  injustice: { en: "Injustice", es: "Injusticia", fr: "Injustice", ar: "الظلم" },
-  "isolated-communities": { en: "Isolated Communities", es: "Comunidades Aisladas", fr: "Communautés Isolées", ar: "المجتمعات المعزولة" },
-  "lack-of-support": { en: "Lack of Support", es: "Falta de Apoyo", fr: "Manque de Soutien", ar: "نقص الدعم" },
-  "loss-of-life": { en: "Loss of Life", es: "Pérdida de Vidas", fr: "Pertes Humaines", ar: "الخسائر في الأرواح" },
-  "media-coverage": { en: "Media Coverage", es: "Cobertura Mediática", fr: "Couverture Médiatique", ar: "التغطية الإعلامية" },
-  migration: { en: "Migration", es: "Migración", fr: "Migration", ar: "الهجرة" },
-  "organic-farming": { en: "Organic Farming", es: "Agricultura Ecológica", fr: "Agriculture Biologique", ar: "الزراعة العضوية" },
-  "problem-solving": { en: "Problem Solving", es: "Resolución de Problemas", fr: "Résolution de Problèmes", ar: "حل المشكلات" },
-  // "البحث" alone is also the site's word for "Search".
-  research: { en: "Research", es: "Investigación", fr: "Recherche", ar: "البحث العلمي" },
-  "rising-temperatures": { en: "Rising Temperatures", es: "Aumento de las Temperaturas", fr: "Hausse des Températures", ar: "ارتفاع درجات الحرارة" },
-  storms: { en: "Storms", es: "Tormentas", fr: "Tempêtes", ar: "العواصف" },
-  "sustainable-living": { en: "Sustainable Living", es: "Vida Sostenible", fr: "Mode de Vie Durable", ar: "العيش المستدام" },
-  typhoons: { en: "Typhoons", es: "Tifones", fr: "Typhons", ar: "الأعاصير" },
-  "unpredictable-weather-patterns": { en: "Unpredictable Weather Patterns", es: "Patrones Climáticos Impredecibles", fr: "Conditions Météo Imprévisibles", ar: "أنماط الطقس غير المتوقعة" },
-  "water-access": { en: "Water Access", es: "Acceso al Agua", fr: "Accès à l'Eau", ar: "الوصول إلى المياه" },
+  "air-quality": { en: "Air Quality", es: "Calidad del aire", fr: "Qualité de l'air", ar: "جودة الهواء" },
+  "climate-anxiety": { en: "Climate Anxiety", es: "Ansiedad climática", fr: "Anxiété climatique", ar: "القلق المناخي" },
+  "communities-talking": { en: "Communities Talking", es: "Voces de las comunidades", fr: "Voix des communautés", ar: "أصوات المجتمعات" },
+  "damaged-infrastructure": { en: "Damage to Infrastructure", es: "Daños a la infraestructura", fr: "Dégâts aux infrastructures", ar: "تضرر البنية التحتية" },
+  "deforestation": { en: "Deforestation", es: "Deforestación", fr: "Déforestation", ar: "إزالة الغابات" },
+  "economic-stress": { en: "Economic Stress", es: "Estrés económico", fr: "Stress économique", ar: "الضغوط الاقتصادية" },
+  "education": { en: "Education", es: "Educación", fr: "Éducation", ar: "التعليم" },
+  "fishing": { en: "Fishing", es: "Pesca", fr: "Pêche", ar: "صيد الأسماك" },
+  "gender-and-climate": { en: "Gender and Climate", es: "Género y clima", fr: "Genre et climat", ar: "النوع الاجتماعي والمناخ" },
+  "healthcare-systems": { en: "Healthcare Systems", es: "Sistemas de salud", fr: "Systèmes de santé", ar: "أنظمة الرعاية الصحية" },
+  "impact-on-agriculture": { en: "Impact on Agriculture", es: "Impacto en la agricultura", fr: "Impact sur l'agriculture", ar: "التأثير على الزراعة" },
+  "increased-spread-of-disease": { en: "Increased Spread of Disease", es: "Mayor propagación de enfermedades", fr: "Propagation accrue des maladies", ar: "زيادة انتشار الأمراض" },
+  "injustice": { en: "Injustice", es: "Injusticia", fr: "Injustice", ar: "انعدام العدالة" },
+  "isolated-communities": { en: "Isolated Communities", es: "Comunidades aisladas", fr: "Communautés isolées", ar: "المجتمعات المعزولة" },
+  "lack-of-support": { en: "Lack of Support", es: "Falta de apoyo", fr: "Manque de soutien", ar: "نقص الدعم" },
+  "loss-of-life": { en: "Loss of Life", es: "Pérdida de vidas", fr: "Pertes humaines", ar: "الخسائر في الأرواح" },
+  "media-coverage": { en: "Media Coverage", es: "Cobertura mediática", fr: "Couverture médiatique", ar: "التغطية الإعلامية" },
+  "migration": { en: "Migration", es: "Migración", fr: "Migration", ar: "الهجرة" },
+  "organic-farming": { en: "Organic Farming", es: "Agricultura orgánica", fr: "Agriculture biologique", ar: "الزراعة العضوية" },
+  "problem-solving": { en: "Problem Solving", es: "Resolución de problemas", fr: "Résolution de problèmes", ar: "حل المشكلات" },
+  "research": { en: "Research", es: "Investigación", fr: "Recherche", ar: "البحث العلمي" },
+  "rising-temperatures": { en: "Rising Temperatures", es: "Aumento de las temperaturas", fr: "Hausse des températures", ar: "ارتفاع درجات الحرارة" },
+  "storms": { en: "Storms", es: "Tormentas", fr: "Tempêtes", ar: "العواصف" },
+  "sustainable-living": { en: "Sustainable Living", es: "Vida sostenible", fr: "Mode de vie durable", ar: "العيش المستدام" },
+  "typhoons": { en: "Typhoons", es: "Tifones", fr: "Typhons", ar: "الأعاصير المدارية" },
+  "unpredictable-weather-patterns": { en: "Unpredictable Weather Patterns", es: "Patrones climáticos impredecibles", fr: "Conditions météorologiques imprévisibles", ar: "أنماط الطقس غير المتوقعة" },
+  "water-access": { en: "Water Access", es: "Acceso al agua", fr: "Accès à l'eau", ar: "الوصول إلى المياه" },
+};
+
+/** The names this script first gave (dev only, 2026-11-24): replaced by the
+ *  ones above wherever they are still in place. */
+const EARLIER: Record<string, Partial<Record<Lang, string>>> = {
+  "air-quality": { es: "Calidad del Aire", fr: "Qualité de l'Air" },
+  "climate-anxiety": { es: "Ansiedad Climática", fr: "Anxiété Climatique" },
+  "communities-talking": { es: "Comunidades en Diálogo", fr: "Paroles de Communautés", ar: "المجتمعات تتحدث" },
+  "damaged-infrastructure": { es: "Daños a la Infraestructura", fr: "Dégâts aux Infrastructures", ar: "الأضرار في البنية التحتية" },
+  "economic-stress": { es: "Estrés Económico", fr: "Stress Économique" },
+  "gender-and-climate": { es: "Género y Clima", fr: "Genre et Climat" },
+  "healthcare-systems": { es: "Sistemas de Salud", fr: "Systèmes de Santé" },
+  "impact-on-agriculture": { es: "Impacto en la Agricultura", fr: "Impact sur l'Agriculture" },
+  "increased-spread-of-disease": { es: "Mayor Propagación de Enfermedades", fr: "Propagation Accrue des Maladies" },
+  "injustice": { ar: "الظلم" },
+  "isolated-communities": { es: "Comunidades Aisladas", fr: "Communautés Isolées" },
+  "lack-of-support": { es: "Falta de Apoyo", fr: "Manque de Soutien" },
+  "loss-of-life": { es: "Pérdida de Vidas", fr: "Pertes Humaines" },
+  "media-coverage": { es: "Cobertura Mediática", fr: "Couverture Médiatique" },
+  "organic-farming": { es: "Agricultura Ecológica", fr: "Agriculture Biologique" },
+  "problem-solving": { es: "Resolución de Problemas", fr: "Résolution de Problèmes" },
+  "rising-temperatures": { es: "Aumento de las Temperaturas", fr: "Hausse des Températures" },
+  "sustainable-living": { es: "Vida Sostenible", fr: "Mode de Vie Durable" },
+  "typhoons": { ar: "الأعاصير" },
+  "unpredictable-weather-patterns": { es: "Patrones Climáticos Impredecibles", fr: "Conditions Météo Imprévisibles" },
+  "water-access": { es: "Acceso al Agua", fr: "Accès à l'Eau" },
+};
+
+/** Tags already translated before: capital letters as Spanish and French use
+ *  them (official UN region names in Spanish keep theirs), plus two wordings —
+ *  "Ecoansiedad" is the standard spelling and "agobio" the everyday word. */
+const RENAMES: Record<string, Partial<Record<Lang, { from: string; to: string }>>> = {
+  "climate-justice": { es: { from: "Justicia Climática", to: "Justicia climática" }, fr: { from: "Justice Climatique", to: "Justice climatique" } },
+  "community-action": { es: { from: "Acción Comunitaria", to: "Acción comunitaria" }, fr: { from: "Action Communautaire", to: "Action communautaire" } },
+  "connection-to-nature": { es: { from: "Conexión con la Naturaleza", to: "Conexión con la naturaleza" }, fr: { from: "Connexion à la Nature", to: "Connexion à la nature" } },
+  "extreme-weather": { es: { from: "Clima Extremo", to: "Clima extremo" }, fr: { from: "Conditions Météorologiques Extrêmes", to: "Conditions météorologiques extrêmes" } },
+  "food-insecurity": { es: { from: "Inseguridad Alimentaria", to: "Inseguridad alimentaria" }, fr: { from: "Insécurité Alimentaire", to: "Insécurité alimentaire" } },
+  "heatwaves": { es: { from: "olas de calor", to: "Olas de calor" }, fr: { from: "vagues de chaleur", to: "Vagues de chaleur" } },
+  "intergenerational-impact": { es: { from: "Impacto Intergeneracional", to: "Impacto intergeneracional" }, fr: { from: "Impact Intergénérationnel", to: "Impact intergénérationnel" } },
+  "mental-health-support": { es: { from: "Apoyo de Salud Mental", to: "Apoyo en salud mental" }, fr: { from: "Soutien en Santé Mentale", to: "Soutien en santé mentale" } },
+  "sea-level-rise": { es: { from: "Aumento del Nivel del Mar", to: "Aumento del nivel del mar" }, fr: { from: "Élévation du Niveau de la Mer", to: "Élévation du niveau de la mer" } },
+  "traditional-knowledge": { es: { from: "Conocimiento Tradicional", to: "Conocimiento tradicional" }, fr: { from: "Savoirs Traditionnels", to: "Savoirs traditionnels" } },
+  "wildfires": { es: { from: "Incendios Forestales", to: "Incendios forestales" }, fr: { from: "Feux de Forêt", to: "Feux de forêt" } },
+  "central-southern-asia": { fr: { from: "Asie Centrale et du Sud", to: "Asie centrale et du Sud" } },
+  "latin-america-caribbean": { fr: { from: "Amérique Latine et Caraïbes", to: "Amérique latine et Caraïbes" } },
+  "northern-africa-western-asia": { fr: { from: "Afrique du Nord et Asie Occidentale", to: "Afrique du Nord et Asie occidentale" } },
+  "sub-saharan-africa": { fr: { from: "Afrique Subsaharienne", to: "Afrique subsaharienne" } },
+  "indigenous-communities": { es: { from: "Comunidades Indígenas", to: "Comunidades indígenas" }, fr: { from: "Communautés Autochtones", to: "Communautés autochtones" } },
+  "rural-communities": { es: { from: "Comunidades Rurales", to: "Comunidades rurales" }, fr: { from: "Communautés Rurales", to: "Communautés rurales" } },
+  "urban-communities": { es: { from: "Comunidades Urbanas", to: "Comunidades urbanas" }, fr: { from: "Communautés Urbaines", to: "Communautés urbaines" } },
+  "vulnerable-populations": { es: { from: "Poblaciones Vulnerables", to: "Poblaciones vulnerables" }, fr: { from: "Populations Vulnérables", to: "Populations vulnérables" } },
+  "climate-grief": { es: { from: "Duelo Climático", to: "Duelo climático" }, fr: { from: "Deuil Climatique", to: "Deuil climatique" } },
+  "coping-strategies": { es: { from: "Estrategias de Afrontamiento", to: "Estrategias de afrontamiento" }, fr: { from: "Stratégies d'Adaptation", to: "Stratégies d'adaptation" } },
+  "eco-anxiety": { es: { from: "Eco-Ansiedad", to: "Ecoansiedad" }, fr: { from: "Éco-Anxiété", to: "Éco-anxiété" } },
+  "stress-overwhelm": { es: { from: "Estrés y Abrumamiento", to: "Estrés y agobio" }, fr: { from: "Stress et Surcharge", to: "Stress et surcharge" } },
 };
 
 /** Research output slug → title changes (only from the exact old wording). */
@@ -124,10 +182,31 @@ function planTags(rows: Row[], skipped: string[]): Write[] {
       writes.push({ kind: "collection", slug: "tags", id: String(row.id), locale: "en", data: { label: names.en, ...statusOf(row) }, what: `tidy English “${names.en}”` });
     }
     for (const lang of LANGS) {
+      const now = str(label[lang]);
       // Already this name (French "Injustice", "Migration" are the English word).
-      if (str(label[lang]) === names[lang]) continue;
-      if (!untranslated(label[lang], label.en)) continue;
-      writes.push({ kind: "collection", slug: "tags", id: String(row.id), locale: lang, data: { label: names[lang], ...statusOf(row) }, what: `${names.en} → ${names[lang]}` });
+      if (now === names[lang]) continue;
+      if (!untranslated(label[lang], label.en) && now !== EARLIER[value]?.[lang]) {
+        skipped.push(`tag ${value} (${lang}): name is now “${now}” — left alone`);
+        continue;
+      }
+      writes.push({ kind: "collection", slug: "tags", id: String(row.id), locale: lang, data: { label: names[lang], ...statusOf(row) }, what: `${now || names.en} → ${names[lang]}` });
+    }
+  }
+  for (const [value, changes] of Object.entries(RENAMES)) {
+    const row = byValue.get(value);
+    if (!row) {
+      skipped.push(`tag ${value}: not in this database`);
+      continue;
+    }
+    const label = arms(row, "label");
+    for (const [lang, change] of Object.entries(changes) as [Lang, { from: string; to: string }][]) {
+      const now = str(label[lang]);
+      if (now === change.to) continue;
+      if (now !== change.from) {
+        skipped.push(`tag ${value} (${lang}): name is now “${now}” — left alone`);
+        continue;
+      }
+      writes.push({ kind: "collection", slug: "tags", id: String(row.id), locale: lang, data: { label: change.to, ...statusOf(row) }, what: `${now} → ${change.to}` });
     }
   }
   return writes;
