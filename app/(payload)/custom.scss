@@ -528,3 +528,14 @@
   &__primary { background: var(--ccm-sea); color: #fff; &:hover:not(:disabled) { background: var(--ccm-midnight); } }
   &__secondary { background: transparent; color: var(--theme-text); &:hover:not(:disabled) { background: var(--theme-elevation-100); } }
 }
+
+/* ------------------------------------------- admin home: what's still pending */
+/* Drafts and submissions waiting for review, side by side (2026-11-24);
+   one column when the admin is narrower than two panels. */
+.ccm-pending {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  > .ccm-card { margin-bottom: 0; }
+}

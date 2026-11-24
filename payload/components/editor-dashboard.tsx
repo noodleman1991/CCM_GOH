@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { MODERATED_COLLECTIONS, MODERATION_WORKFLOWS } from "@/payload/moderation/workflows";
+import { MODERATED_COLLECTIONS } from "@/payload/moderation/workflows";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
 import { CREATE_CARDS, UNPUBLISHED_KINDS, draftsSummary, unpublishedRows, type DraftsSummary, type UnpublishedKind } from "./unpublished";
+import { reviewRows, reviewSummary, type ReviewSummary } from "./pending-review";
+import { PendingPanels } from "./pending-panels";
+import { ago } from "./ago";
 
 /**
  * The first thing an editor sees in /admin (editor-experience spec §3.6):
- * what they can create, what isn't published yet (2026-11-20), shortcuts to
- * what they edit most, what is waiting for a decision, and the latest
- * changes. Payload's own collection grid follows below.
+ * what they can create, what is still pending, side by side: the team's drafts
+ * and what members sent in for review (2026-11-24), shortcuts to what they
+ * edit most, and the latest changes. Payload's own collection grid follows below.
  *
  * Styles: the hub's card / shortcut / button classes in app/(payload)/custom.scss.
  *
@@ -18,22 +21,8 @@ import { CREATE_CARDS, UNPUBLISHED_KINDS, draftsSummary, unpublishedRows, type D
  * may read through the Local API. It imports pure modules only — see
  * payload-admin-client-import-gotcha.
  */
-const LABELS: Record<string, string> = {
-  caseStudies: "Case studies",
-  events: "Events",
-  livedExperiences: "Lived experiences",
-  researchOutputs: "Research outputs",
-};
-
 const heading: React.CSSProperties = { margin: "0 0 0.75rem", font: "700 1.15rem/1.2 var(--ccm-font-heading)", color: "var(--ccm-midnight)" };
 const hint: React.CSSProperties = { display: "block", marginTop: "0.3rem", font: "400 0.85rem/1.35 var(--ccm-font-body)", opacity: 0.75 };
-const list: React.CSSProperties = { display: "flex", flexWrap: "wrap", gap: "0.75rem 2rem", margin: "0.75rem 0 0", padding: 0, listStyle: "none" };
-
-const DAY = 24 * 60 * 60 * 1000;
-const ago = (iso: string) => {
-  const days = Math.round((new Date(iso).getTime() - Date.now()) / DAY);
-  return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(days, "day");
-};
 
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -86,7 +75,44 @@ async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>):
       return { kind, rows: unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id)))) };
     }),
   );
-  return draftsSummary(lists, 8);
+  return draftsSummary(lists, 5);
+}
+
+/**
+ * What members sent in that still needs a decision, per type, with the
+ * longest-waiting few (2026-11-24).
+ */
+async function waitingForReview(payload: Awaited<ReturnType<typeof getPayload>>): Promise<ReviewSummary> {
+  const now = Date.now();
+  const lists = await Promise.all(
+    MODERATED_COLLECTIONS.map(async (collection) => {
+      const [[pending, revision], waitingLongest] = await Promise.all([
+        Promise.all(
+          (["pending", "revision"] as const).map((status) =>
+            payload
+              .count({ collection, where: { moderationStatus: { equals: status } }, overrideAccess: true })
+              .then((r) => r.totalDocs)
+              .catch(() => 0),
+          ),
+        ),
+        // The longest-waiting few; titles in every language, so a member's own language shows.
+        payload
+          .find({
+            collection,
+            where: { moderationStatus: { equals: "pending" } },
+            select: { title: true, createdAt: true } as never,
+            sort: "createdAt",
+            limit: 5,
+            locale: "all",
+            depth: 0,
+            overrideAccess: true,
+          })
+          .catch(() => ({ docs: [] })),
+      ]);
+      return { collection, pending, revision, rows: reviewRows(waitingLongest.docs as Row[], collection, now) };
+    }),
+  );
+  return reviewSummary(lists, 5);
 }
 
 /**
@@ -170,31 +196,17 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
   if (user?.role === "community_editor") return user.clerkId ? <LeadHome clerkId={user.clerkId} /> : null;
 
   const payload = await getPayload({ config });
-  const [rows, changes, untagged, unpublished] = await Promise.all([
-    Promise.all(
-      MODERATED_COLLECTIONS.map(async (collection) => {
-        const [pending, revision] = await Promise.all(
-          (["pending", "revision"] as const).map((status) =>
-            payload
-              .count({ collection, where: { moderationStatus: { equals: status } }, overrideAccess: true })
-              .then((r) => r.totalDocs)
-              .catch(() => 0),
-          ),
-        );
-        return { collection, pending, revision };
-      }),
-    ),
+  const [review, changes, untagged, unpublished] = await Promise.all([
+    waitingForReview(payload),
     recentChanges(payload),
     needsTags(payload),
     notPublishedYet(payload),
   ]);
-  const waiting = rows.reduce((n, r) => n + r.pending, 0);
 
   const shortcuts = [
     { href: "/admin/globals/homepage", label: "Edit the homepage" },
     { href: "/admin/collections/pages", label: "Pages" },
     { href: "/admin/collections/regionalCommunities", label: "Communities" },
-    { href: "/en/moderation", label: `Waiting for review (${waiting})` },
   ];
 
   return (
@@ -212,34 +224,7 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
         ))}
       </div>
 
-      <div className="ccm-card">
-        <h2>{unpublished.total === 0 ? "Everything is published" : "Not published yet"}</h2>
-        <p style={{ margin: "0.5rem 0 0", opacity: 0.8, fontSize: "0.9rem" }}>
-          {unpublished.total === 0
-            ? "Pages, projects and reader documents: visitors see the newest version of each."
-            : "Drafts of pages, projects and reader documents. Visitors don't see them until someone opens one and presses Publish."}
-        </p>
-        {unpublished.rows.length > 0 && (
-          <ul style={{ margin: "0.75rem 0 0", padding: 0, listStyle: "none", display: "grid", gap: "0.4rem" }}>
-            {unpublished.rows.map((r) => (
-              <li key={r.href}>
-                <span style={{ opacity: 0.7 }}>{r.kind} · </span>
-                <Link href={r.href}>{r.label}</Link>
-                <span style={{ opacity: 0.7 }}>
-                  {" "}
-                  — {r.neverPublished ? "not live yet" : "changes not live yet"}
-                  {r.updatedAt ? `, saved ${ago(r.updatedAt)}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {unpublished.total > unpublished.rows.length && (
-          <p style={{ margin: "0.6rem 0 0", opacity: 0.7, fontSize: "0.9rem" }}>
-            The {unpublished.rows.length} most recent of {unpublished.total}.
-          </p>
-        )}
-      </div>
+      <PendingPanels drafts={unpublished} review={review} />
 
       <div className="ccm-shortcuts">
         {shortcuts.map((s) => (
@@ -248,27 +233,6 @@ export async function EditorDashboard({ user }: { user?: { role?: string | null;
             <span aria-hidden="true">→</span>
           </Link>
         ))}
-      </div>
-
-      <div className="ccm-card">
-        <h2>
-          <Link href="/en/moderation">
-            {waiting === 0 ? "Nothing waiting for review" : `${waiting} submission${waiting === 1 ? "" : "s"} waiting for review`}
-          </Link>
-        </h2>
-        <ul style={list}>
-          {rows.map(({ collection, pending, revision }) => (
-            <li key={collection}>
-              <Link href={`/admin/collections/${collection}?where[moderationStatus][equals]=pending`}>
-                <strong>{LABELS[collection] ?? MODERATION_WORKFLOWS[collection].collection}</strong>: {pending} pending
-              </Link>
-              {revision > 0 ? <span style={{ opacity: 0.7 }}> · {revision} sent back for revision</span> : null}
-            </li>
-          ))}
-        </ul>
-        <p style={{ margin: "0.75rem 0 0", opacity: 0.8, fontSize: "0.9rem" }}>
-          Review everything in one list on the site&apos;s moderation page, or open a submission here — the buttons sit at the top of the document.
-        </p>
       </div>
 
       {untagged.length > 0 && (
