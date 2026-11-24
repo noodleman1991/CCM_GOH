@@ -62,15 +62,27 @@ describe("findCommunity", () => {
 });
 
 describe("listCommunityCards", () => {
-  it("returns each community's CMS tagline in the visitor's language", async () => {
-    q.mockResolvedValue({ docs: [{ slug: "oceania", tagline: "Feux de brousse" }, { slug: "" }, { slug: "asia", tagline: "" }] });
+  it("returns each community's CMS name and tagline in the visitor's language", async () => {
+    q.mockResolvedValue({
+      docs: [
+        { slug: "oceania", name: { en: "Oceania Regional Community", fr: "Communauté régionale d'Océanie" }, tagline: { en: "Bushfires", fr: "Feux de brousse" } },
+        { slug: "" },
+        { slug: "asia", name: { en: "Asia" }, tagline: { en: "Floods" } },
+      ],
+    });
     expect(await listCommunityCards("fr")).toEqual([
-      { slug: "oceania", tagline: "Feux de brousse" },
-      { slug: "asia", tagline: null },
+      { slug: "oceania", name: "Communauté régionale d'Océanie", tagline: "Feux de brousse" },
+      { slug: "asia", name: null, tagline: "Floods" },
     ]);
     const descriptor = q.mock.calls[0][0] as { locale: string; depth: number; select: Record<string, true> };
-    expect(descriptor).toMatchObject({ locale: "fr", depth: 0 });
-    expect(Object.keys(descriptor.select).sort()).toEqual(["slug", "tagline"]);
+    expect(descriptor).toMatchObject({ locale: "all", depth: 0 });
+    expect(Object.keys(descriptor.select).sort()).toEqual(["name", "slug", "tagline"]);
+  });
+
+  it("has no name in a language where the English was only copied over", async () => {
+    q.mockResolvedValue({ docs: [{ slug: "oceania", name: { en: "Oceania Regional Community", ar: "Oceania Regional Community" } }] });
+    expect((await listCommunityCards("ar"))[0].name).toBeNull();
+    expect((await listCommunityCards("en"))[0].name).toBe("Oceania Regional Community");
   });
 
   it("is empty when nothing comes back", async () => {

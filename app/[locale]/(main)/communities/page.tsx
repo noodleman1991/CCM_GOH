@@ -48,8 +48,8 @@ export async function generateMetadata({
  * Every community in one place. The opening is the CMS page at the address
  * "communities" (its sections — a heading, an intro, anything editors add);
  * without one, the standard heading and line. Below it, the regional
- * communities (translated region name + CMS tagline) and the communities of
- * shared experience (CMS name, tagline and picture).
+ * communities and the communities of shared experience, each card with its
+ * CMS name, tagline and (for the latter) picture.
  */
 export default async function CommunitiesIndexPage({
   params,
@@ -114,10 +114,10 @@ export default async function CommunitiesIndexPage({
                 <Card className="flex h-full items-start gap-4 overflow-hidden p-5 transition-shadow hover:shadow-md">
                   <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: REGION_COLOR[code] }} aria-hidden />
                   <span className="min-w-0 flex-1">
-                    {/* The region's translated name, as in the menus (the CMS name is
-                        English-only in every language); the tagline is the CMS's. */}
+                    {/* The CMS name; the menus' translated region name where this
+                        language has none of its own yet. */}
                     <span className="block font-medium leading-snug group-hover:underline">
-                      {tRegions(REGION_I18N_KEY[code])}
+                      {card?.name || tRegions(REGION_I18N_KEY[code])}
                     </span>
                     {card?.tagline && <span className="mt-1 block text-sm text-pretty text-muted-foreground">{card.tagline}</span>}
                   </span>

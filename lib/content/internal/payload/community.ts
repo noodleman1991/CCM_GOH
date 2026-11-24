@@ -45,26 +45,39 @@ function sectionList(record: Row, locale: Locale): unknown[] {
   return Array.isArray(list) ? list : [];
 }
 
-/** A regional community as a card: its CMS tagline, for lists. */
+/** A regional community as a card: its CMS name and tagline, for lists. */
 export interface CommunityCard {
   slug: string;
+  /** Null when this language has no name of its own (empty, or the English copied over). */
+  name: string | null;
   tagline: string | null;
 }
 
-/** Every regional community's tagline in one language (lists and menus). */
+/** The name in this language, unless it is missing or just the English copied over. */
+function ownName(value: unknown, locale: Locale): string | null {
+  if (typeof value === "string") return text(value.trim());
+  if (!isRow(value)) return null;
+  const own = typeof value[locale] === "string" ? (value[locale] as string).trim() : "";
+  const english = typeof value.en === "string" ? value.en.trim() : "";
+  if (!own) return null;
+  return locale === "en" || own !== english ? own : null;
+}
+
+/** Every regional community's name and tagline in one language (lists and menus). */
 export async function listCommunityCards(locale: Locale): Promise<CommunityCard[]> {
   const result = await queryPreviewable<{ docs?: Row[] }>({
     type: "find",
     collection: "regionalCommunities",
-    locale,
+    // Every language, so a name that is only the English copied over can be told apart.
+    locale: "all",
     depth: 0,
-    select: { slug: true, tagline: true },
+    select: { slug: true, name: true, tagline: true },
     limit: 20,
     pagination: false,
   });
   return (result?.docs ?? []).flatMap((doc) => {
     const slug = text(doc.slug);
-    return slug ? [{ slug, tagline: text(doc.tagline) }] : [];
+    return slug ? [{ slug, name: ownName(doc.name, locale), tagline: text(collapseLocales(doc.tagline, locale)) }] : [];
   });
 }
 

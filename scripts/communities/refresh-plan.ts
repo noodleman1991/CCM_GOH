@@ -934,3 +934,54 @@ export const COMMUNITIES_INDEX = {
     },
   ],
 };
+
+/**
+ * Each regional community's name in Spanish, French and Arabic. In the CMS the
+ * English name ("Oceania Regional Community") had been copied into every
+ * language. Wording follows the hub's own: "Comunidad Regional",
+ * "communauté régionale", "المجتمع الإقليمي", and the region names in the menus.
+ * English is left as it is.
+ */
+export const REGION_NAMES: Record<string, { es: string; fr: string; ar: string }> = {
+  "sub-saharan-africa": {
+    es: "Comunidad Regional de África Subsahariana",
+    fr: "Communauté régionale d'Afrique subsaharienne",
+    ar: "المجتمع الإقليمي لأفريقيا جنوب الصحراء",
+  },
+  "northern-africa-and-western-asia": {
+    es: "Comunidad Regional de África del Norte y Asia Occidental",
+    fr: "Communauté régionale d'Afrique du Nord et d'Asie occidentale",
+    ar: "المجتمع الإقليمي لشمال أفريقيا وغرب آسيا",
+  },
+  "central-and-southern-asia": {
+    es: "Comunidad Regional de Asia Central y Meridional",
+    fr: "Communauté régionale d'Asie centrale et méridionale",
+    ar: "المجتمع الإقليمي لآسيا الوسطى والجنوبية",
+  },
+  "eastern-and-south-eastern-asia": {
+    es: "Comunidad Regional de Asia Oriental y Sudoriental",
+    fr: "Communauté régionale d'Asie de l'Est et du Sud-Est",
+    ar: "المجتمع الإقليمي لشرق وجنوب شرق آسيا",
+  },
+  "latin-america-and-the-caribbean": {
+    es: "Comunidad Regional de América Latina y el Caribe",
+    fr: "Communauté régionale d'Amérique latine et des Caraïbes",
+    ar: "المجتمع الإقليمي لأمريكا اللاتينية والكاريبي",
+  },
+  oceania: {
+    es: "Comunidad Regional de Oceanía",
+    fr: "Communauté régionale d'Océanie",
+    ar: "المجتمع الإقليمي لأوقيانوسيا",
+  },
+  "europe-and-northern-america": {
+    es: "Comunidad Regional de Europa y América del Norte",
+    fr: "Communauté régionale d'Europe et d'Amérique du Nord",
+    ar: "المجتمع الإقليمي لأوروبا وأمريكا الشمالية",
+  },
+};
+
+/** True when a name in another language is missing or just the English copied over. */
+export function untranslated(value: string | null | undefined, english: string | null | undefined): boolean {
+  const v = (value ?? "").trim();
+  return v === "" || v === (english ?? "").trim();
+}

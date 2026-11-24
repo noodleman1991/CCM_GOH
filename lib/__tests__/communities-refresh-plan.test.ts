@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMMUNITIES_INDEX, LOCALES, REGION_COPY, REGION_SHARED, planRegion, specialCommunities } from "../../scripts/communities/refresh-plan";
+import { COMMUNITIES_INDEX, LOCALES, REGION_COPY, REGION_NAMES, REGION_SHARED, planRegion, specialCommunities, untranslated } from "../../scripts/communities/refresh-plan";
 import { CHAPTER_KINDS } from "@/lib/content/chapters";
 import { FEED_LAYOUTS, FEED_SORTS } from "@/lib/content/feeds/types";
 import { HEADER_ACCENTS } from "@/payload/blocks/community-header";
@@ -165,5 +165,32 @@ describe("the opening of /communities", () => {
       expect(COMMUNITIES_INDEX.metaTitle[l]).toBeTruthy();
       expect(COMMUNITIES_INDEX.metaDescription[l].length).toBeLessThanOrEqual(220);
     }
+  });
+});
+
+describe("regional community names", () => {
+  it("covers exactly the seven regional communities", () => {
+    expect(Object.keys(REGION_NAMES).sort()).toEqual(Object.keys(RC_SLUG_TO_REGION).sort());
+    expect(Object.keys(REGION_NAMES).sort()).toEqual(Object.keys(REGION_COPY).sort());
+  });
+
+  it("has a distinct name in Spanish, French and Arabic for each", () => {
+    for (const l of ["es", "fr", "ar"] as const) {
+      const names = Object.values(REGION_NAMES).map((n) => n[l]);
+      expect(new Set(names).size).toBe(7);
+      for (const name of names) expect(name.trim().length).toBeGreaterThan(0);
+    }
+    for (const n of Object.values(REGION_NAMES)) {
+      expect(n.es).toMatch(/^Comunidad Regional de /);
+      expect(n.fr).toMatch(/^Communauté régionale d/);
+      expect(n.ar).toMatch(/^المجتمع الإقليمي ل/);
+    }
+  });
+
+  it("only replaces a name that is missing or the English copied over", () => {
+    expect(untranslated(null, "Oceania Regional Community")).toBe(true);
+    expect(untranslated("  ", "Oceania Regional Community")).toBe(true);
+    expect(untranslated("Oceania Regional Community", "Oceania Regional Community")).toBe(true);
+    expect(untranslated("Communauté d'Océanie", "Oceania Regional Community")).toBe(false);
   });
 });

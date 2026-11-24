@@ -10,6 +10,8 @@
  *   --only=stories   stories with no region get one from their country (only empty ones)
  *   --only=special   create the Indigenous communities, Youth and Small farmers &
  *                    fisher peoples pages (skipped if a page with that address exists)
+ *   --only=names     the 7 regional communities' names in Spanish, French and
+ *                    Arabic (only where still empty or the English copied over)
  *   --only=index     the opening of /communities: a CMS page at the address
  *                    "communities" (skipped if it exists unless --replace)
  *   --replace        rewrite those pages if they exist (their whole content is
@@ -25,11 +27,11 @@ import { join } from "node:path";
 import { isoToRegion } from "@/lib/maps/iso-to-region";
 import { REGION_TO_RC_SLUG } from "@/lib/maps/region-codes";
 import { toLocaleData, withIdsFrom } from "../homepage/write";
-import { COMMUNITIES_INDEX, REGION_COPY, inLocale, planRegion, specialCommunities, type Locale } from "./refresh-plan";
+import { COMMUNITIES_INDEX, REGION_COPY, REGION_NAMES, inLocale, planRegion, specialCommunities, untranslated, type Locale } from "./refresh-plan";
 
 type Row = Record<string, unknown>;
 const OTHER_LOCALES = ["es", "fr", "ar"] as const satisfies readonly Locale[];
-const PARTS = ["regions", "stories", "special", "index"] as const;
+const PARTS = ["regions", "stories", "special", "index", "names"] as const;
 type Part = (typeof PARTS)[number];
 
 async function main() {
@@ -133,6 +135,7 @@ async function main() {
       replacedSpecial?: Array<{ id: string; doc: Row }>;
       createdIndex?: string | null;
       replacedIndex?: { id: string; doc: Row } | null;
+      names?: Array<{ id: string; locale: Locale; name: string | null }>;
     };
     console.log(
       `Backup holds ${backup.regions?.length ?? 0} regional pages, ${backup.stories?.length ?? 0} story regions, ${backup.createdSpecial?.length ?? 0} new special pages.`,
@@ -145,6 +148,9 @@ async function main() {
     for (const s of backup.stories ?? []) await payload.update({ collection: "livedExperiences", id: s.id, draft: false, data: { region: null } as never, context });
     for (const id of backup.createdSpecial ?? []) await payload.delete({ collection: "specialCommunities", id, context });
     for (const { id, doc } of backup.replacedSpecial ?? []) await writeSpecial(id, (l) => specialData(doc, l), doc._status === "published");
+    for (const n of backup.names ?? []) {
+      await payload.update({ collection: "regionalCommunities", id: n.id, locale: n.locale, draft: false, data: { name: n.name, _status: "published" } as never, context });
+    }
     if (backup.createdIndex) await payload.delete({ collection: "pages", id: backup.createdIndex, context });
     if (backup.replacedIndex) {
       const { id, doc } = backup.replacedIndex;
@@ -161,7 +167,8 @@ async function main() {
     replacedSpecial: Array<{ id: string; doc: Row }>;
     createdIndex: string | null;
     replacedIndex: { id: string; doc: Row } | null;
-  } = { regions: [], stories: [], createdSpecial: [], replacedSpecial: [], createdIndex: null, replacedIndex: null };
+    names: Array<{ id: string; locale: Locale; name: string | null }>;
+  } = { regions: [], stories: [], createdSpecial: [], replacedSpecial: [], createdIndex: null, replacedIndex: null, names: [] };
   const work: Array<() => Promise<void>> = [];
 
   // ---------------------------------------------------------------- regions
@@ -303,6 +310,43 @@ async function main() {
           });
         }
       });
+    }
+  }
+
+  // ---------------------------------------------------------------- names
+  if (doPart("names")) {
+    console.log("\nRegional community names in Spanish, French and Arabic");
+    for (const [slug, names] of Object.entries(REGION_NAMES)) {
+      const id = `regional-community-${slug}`;
+      const doc = (await payload.findByID({ collection: "regionalCommunities", id, locale: "all", depth: 0, draft: false, disableErrors: true })) as Row | null;
+      if (!doc) {
+        console.log(`  ${slug}: not found, skipped`);
+        continue;
+      }
+      // Never write over an editor's pending draft: only when the newest version is the published one.
+      const { docs: latest } = await payload.findVersions({
+        collection: "regionalCommunities",
+        where: { and: [{ parent: { equals: id } }, { latest: { equals: true } }] },
+        limit: 1,
+        depth: 0,
+      });
+      const latestStatus = (latest[0] as unknown as { version?: { _status?: string } } | undefined)?.version?._status;
+      if (latestStatus && latestStatus !== "published") {
+        console.log(`  ${slug}: has an unpublished draft — left for its editor`);
+        continue;
+      }
+      const current = (doc.name ?? {}) as Partial<Record<Locale, string | null>>;
+      for (const locale of OTHER_LOCALES) {
+        if (!untranslated(current[locale], current.en)) {
+          console.log(`  ${slug} [${locale}]: already translated ("${current[locale]}"), left as is`);
+          continue;
+        }
+        console.log(`  ${slug} [${locale}]: ${names[locale]}`);
+        work.push(async () => {
+          backup.names.push({ id, locale, name: current[locale] ?? null });
+          await payload.update({ collection: "regionalCommunities", id, locale, draft: false, data: { name: names[locale], _status: "published" } as never, context });
+        });
+      }
     }
   }
 

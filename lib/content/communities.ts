@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/content/types";
 
 export type { CommunityCard, CommunityPage };
 
-/** Every regional community's CMS tagline (empty on the Sanity backend or on error). */
+/** Every regional community's CMS name and tagline (empty on the Sanity backend or on error). */
 export async function getCommunityCards(locale: Locale): Promise<CommunityCard[]> {
   if (activeBackend() !== "payload") return [];
   return safe("community-cards", [], () => listCommunityCards(locale));
