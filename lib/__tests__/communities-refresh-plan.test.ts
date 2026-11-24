@@ -147,10 +147,17 @@ describe("the opening of /communities", () => {
     expect(COMMUNITIES_INDEX.slug).toBe("communities");
   });
 
-  it("is one hero with a heading, text and two buttons in every language", () => {
+  it("opens with a hero, then the regional and shared community cards, in every language", () => {
     for (const l of LOCALES) {
       const [hero, ...rest] = COMMUNITIES_INDEX.sections(l);
-      expect(rest).toHaveLength(0);
+      expect(rest.map((s) => [s.blockType, s.group])).toEqual([
+        ["communityDirectory", "regional"],
+        ["communityDirectory", "shared"],
+      ]);
+      for (const s of rest) {
+        expect(typeof s.heading === "string" && s.heading.length > 0).toBe(true);
+        expect(typeof s.intro === "string" && s.intro.length > 0).toBe(true);
+      }
       expect(hero.blockType).toBe("hero1");
       expect(typeof hero.title === "string" && hero.title.length > 0).toBe(true);
       expect(hero.body).toBeTruthy();

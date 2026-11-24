@@ -12,8 +12,10 @@
  *                    fisher peoples pages (skipped if a page with that address exists)
  *   --only=names     the 7 regional communities' names in Spanish, French and
  *                    Arabic (only where still empty or the English copied over)
- *   --only=index     the opening of /communities: a CMS page at the address
- *                    "communities" (skipped if it exists unless --replace)
+ *   --only=index     /communities: the CMS page at the address "communities" —
+ *                    opening + two Community cards sections (skipped if it
+ *                    exists unless --replace; needs migration
+ *                    community_directory)
  *   --replace        rewrite those pages if they exist (their whole content is
  *                    saved to the backup first, and --revert puts it back)
  *   --publish        on production, publish the new pages straight away

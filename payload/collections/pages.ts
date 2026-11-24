@@ -6,6 +6,7 @@ import {
   atlasEmbed,
   carousel1,
   carousel2,
+  communityDirectory,
   contentFeed,
   cta1,
   eventsCalendar,
@@ -32,8 +33,9 @@ import { HOMEPAGE_SECTIONS } from "@/payload/globals/homepage";
 import { cascadeAddress, composeAddress, validateParent } from "@/payload/hooks/page-address";
 import { arrangeForm } from "@/payload/fields/tabs";
 
-/** Regular pages offer the same section library as the homepage (CMS project 4). */
-export const PAGE_SECTIONS = HOMEPAGE_SECTIONS;
+/** Regular pages offer the homepage's section library (CMS project 4), plus
+ *  community cards — the grids that list the communities (e.g. /communities). */
+export const PAGE_SECTIONS = [...HOMEPAGE_SECTIONS, communityDirectory];
 
 /**
  * Mirrors sanity/schemas/documents/page.ts. Verified against production_2

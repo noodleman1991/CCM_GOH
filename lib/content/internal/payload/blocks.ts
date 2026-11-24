@@ -877,6 +877,14 @@ function mapBlock(row: unknown): Row | undefined {
       return contentFeedBlock(row);
     case "communityCarousel":
       return communityCarouselBlock(row);
+    case "communityDirectory":
+      return {
+        _key: blockKey(row),
+        _type: "community-directory",
+        group: row.group === "shared" ? "shared" : "regional",
+        heading: text(row.heading) ?? null,
+        intro: text(row.intro) ?? null,
+      };
     case "communityHeader":
       return groqObject({
         _key: blockKey(row),

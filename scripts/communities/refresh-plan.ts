@@ -888,8 +888,8 @@ export function specialCommunities(refs: SpecialRefs) {
 export type SpecialPlan = ReturnType<typeof specialCommunities>[number];
 
 /**
- * The opening of /communities: a CMS page at the address "communities" whose
- * sections sit above the community cards (the cards themselves come from each
+ * /communities: the CMS page at the address "communities" — an opening, then
+ * two "Community cards" sections (the cards themselves come from each
  * community's own name, tagline and picture). Editors change it under Pages.
  */
 export const COMMUNITIES_INDEX = {
@@ -930,7 +930,35 @@ export const COMMUNITIES_INDEX = {
         { title: { en: "Find people", es: "Encontrar personas", fr: "Trouver des personnes", ar: "ابحث عن أشخاص" }[l], href: "/collaborate?tab=people" },
         { title: { en: "Explore the atlas", es: "Explorar el atlas", fr: "Explorer l'atlas", ar: "استكشف الأطلس" }[l], href: "/atlas", buttonVariant: { variant: "outline" } },
       ],
-      padding: { top: true, bottom: true },
+      // No bottom padding: the Community cards below bring their own spacing.
+      padding: { top: true, bottom: false },
+    },
+    {
+      blockType: "communityDirectory",
+      group: "regional",
+      heading: { en: "Regional communities", es: "Comunidades regionales", fr: "Communautés régionales", ar: "المجتمعات الإقليمية" }[l],
+      intro: {
+        en: "One for each region of the world, where people share what they're seeing and what helps.",
+        es: "Una para cada región del mundo, donde las personas comparten lo que están viviendo y lo que ayuda.",
+        fr: "Une par région du monde, où chacun partage ce qu'il observe et ce qui aide.",
+        ar: "مجتمع لكل منطقة من العالم، يتشارك فيه الناس ما يعيشونه وما يساعدهم.",
+      }[l],
+    },
+    {
+      blockType: "communityDirectory",
+      group: "shared",
+      heading: {
+        en: "Communities of shared experience",
+        es: "Comunidades de experiencia compartida",
+        fr: "Communautés d'expérience partagée",
+        ar: "مجتمعات التجربة المشتركة",
+      }[l],
+      intro: {
+        en: "For people connected by who they are, their stage of life or their livelihood, wherever they live.",
+        es: "Para personas unidas por quiénes son, su etapa de vida o su forma de ganarse la vida, vivan donde vivan.",
+        fr: "Pour les personnes réunies par ce qu'elles sont, leur âge de la vie ou leur métier, où qu'elles vivent.",
+        ar: "لأشخاص تجمعهم هويتهم أو مرحلتهم العمرية أو مصدر رزقهم، أينما عاشوا.",
+      }[l],
     },
   ],
 };

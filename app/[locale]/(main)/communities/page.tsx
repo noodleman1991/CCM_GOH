@@ -1,32 +1,15 @@
 import type { Metadata } from "next";
 import type { ComponentProps } from "react";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { Card } from "@/components/ui/card";
 import Blocks from "@/components/blocks";
-import { ChevronRight } from "lucide-react";
-import {
-  REGION_CODES,
-  REGION_COLOR,
-  REGION_I18N_KEY,
-  REGION_TO_RC_SLUG,
-} from "@/lib/maps/region-codes";
+import CommunityDirectory from "@/components/blocks/community-directory";
 import { getPageBySlug } from "@/lib/content/pages";
-import { getCommunityCards } from "@/lib/content/communities";
-import { getSpecialCommunities } from "@/lib/content/special-communities";
-import { imageUrl } from "@/lib/content/images";
 import { getActor, getViewerUserId, isStaff } from "@/lib/authz";
 import { pageEditHref, sectionEditHref } from "@/lib/cms/edit-links";
 import type { Locale } from "@/lib/content/types";
 
-/** The CMS page (Pages, address "communities") whose sections open this index. */
+/** The CMS page (Pages, address "communities") whose sections make up this index. */
 const INDEX_PAGE_SLUG = "communities";
-
-const WRAP = "mx-auto w-full max-w-6xl px-4 @content-sm/page:px-6 @content-lg/page:px-8";
-const GRID = "grid grid-cols-1 gap-4 @content-md/page:grid-cols-2 @content-lg/page:grid-cols-3";
-const CHEVRON =
-  "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5";
 
 export async function generateMetadata({
   params,
@@ -45,11 +28,11 @@ export async function generateMetadata({
 }
 
 /**
- * Every community in one place. The opening is the CMS page at the address
- * "communities" (its sections — a heading, an intro, anything editors add);
- * without one, the standard heading and line. Below it, the regional
- * communities and the communities of shared experience, each card with its
- * CMS name, tagline and (for the latter) picture.
+ * Every community in one place, built from the CMS page at the address
+ * "communities": its sections, including "Community cards" sections that list
+ * the regional communities and the communities of shared experience. Until
+ * that page has its own Community cards, both standard grids follow its
+ * sections; without the page at all, the standard heading opens it.
  */
 export default async function CommunitiesIndexPage({
   params,
@@ -57,18 +40,14 @@ export default async function CommunitiesIndexPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const pageLocale = locale as Locale;
-  const [t, tRegions, tNav, tSpecial, page, cards, special] = await Promise.all([
+  const [t, tNav, tSpecial, page] = await Promise.all([
     getTranslations({ locale, namespace: "communitiesIndex" }),
-    getTranslations({ locale, namespace: "navigation.regions" }),
     getTranslations({ locale, namespace: "navigation" }),
     getTranslations({ locale, namespace: "specialCommunity" }),
-    getPageBySlug(INDEX_PAGE_SLUG, pageLocale),
-    getCommunityCards(pageLocale),
-    getSpecialCommunities(pageLocale),
+    getPageBySlug(INDEX_PAGE_SLUG, locale as Locale),
   ]);
-  const bySlug = new Map(cards.map((c) => [c.slug, c]));
   const opening = page && page.blocks.length > 0 ? page : null;
+  const hasOwnCards = Boolean(opening?.blocks.some((b) => (b as { _type?: string })._type === "community-directory"));
 
   let blocksEdit: Pick<ComponentProps<typeof Blocks>, "editHref" | "editLabel" | "pageEdit"> = {};
   if (opening?.fromSections && opening.id && isStaff(await getActor())) {
@@ -92,72 +71,18 @@ export default async function CommunitiesIndexPage({
           {...blocksEdit}
         />
       ) : (
-        <div className={`${WRAP} space-y-2 py-8`}>
+        <div className="mx-auto w-full max-w-6xl space-y-2 px-4 py-8 @content-sm/page:px-6 @content-lg/page:px-8">
           <h1 className="font-heading text-3xl font-bold tracking-tight @content-lg/page:text-4xl">{t("pageTitle")}</h1>
           <p className="max-w-2xl text-muted-foreground">{t("pageDescription")}</p>
         </div>
       )}
 
-      <section className={`${WRAP} space-y-4`} aria-label={opening ? undefined : t("pageTitle")} aria-labelledby={opening ? "regional-communities" : undefined}>
-        {/* Without the CMS opening, the standard heading above already says "Regional Communities". */}
-        {opening && (
-          <h2 id="regional-communities" className="font-heading text-2xl font-bold tracking-tight">
-            {tNav("regionalCommunities")}
-          </h2>
-        )}
-        <div className={GRID}>
-          {REGION_CODES.map((code) => {
-            const slug = REGION_TO_RC_SLUG[code];
-            const card = bySlug.get(slug);
-            return (
-              <Link key={code} href={`/communities/${slug}`} className="group">
-                <Card className="flex h-full items-start gap-4 overflow-hidden p-5 transition-shadow hover:shadow-md">
-                  <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: REGION_COLOR[code] }} aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    {/* The CMS name; the menus' translated region name where this
-                        language has none of its own yet. */}
-                    <span className="block font-medium leading-snug group-hover:underline">
-                      {card?.name || tRegions(REGION_I18N_KEY[code])}
-                    </span>
-                    {card?.tagline && <span className="mt-1 block text-sm text-pretty text-muted-foreground">{card.tagline}</span>}
-                  </span>
-                  <ChevronRight className={`mt-1 ${CHEVRON}`} aria-hidden />
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {special.length > 0 && (
-        <section className={`${WRAP} mt-10 space-y-4`} aria-labelledby="shared-experience">
-          <h2 id="shared-experience" className="font-heading text-2xl font-bold tracking-tight">
-            {tSpecial("menu")}
-          </h2>
-          <div className={GRID}>
-            {special.map((c) => {
-              const picture = c.image ? imageUrl(c.image, { width: 200 }) : "";
-              return (
-                <Link key={c.slug} href={`/communities/${c.slug}`} className="group">
-                  <Card className="flex h-full items-start gap-4 overflow-hidden p-5 transition-shadow hover:shadow-md">
-                    {picture ? (
-                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-ccm-sky/30">
-                        <Image src={picture} alt="" fill sizes="64px" className="object-cover" />
-                      </span>
-                    ) : (
-                      <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full bg-ccm-gold" aria-hidden />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium leading-snug group-hover:underline">{c.name}</span>
-                      {c.tagline && <span className="mt-1 block text-sm text-pretty text-muted-foreground">{c.tagline}</span>}
-                    </span>
-                    <ChevronRight className={`mt-1 ${CHEVRON}`} aria-hidden />
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+      {!hasOwnCards && (
+        <>
+          {/* Without the CMS page, the heading above already says "Regional Communities". */}
+          <CommunityDirectory group="regional" heading={opening ? tNav("regionalCommunities") : null} locale={locale} />
+          <CommunityDirectory group="shared" heading={tSpecial("menu")} locale={locale} />
+        </>
       )}
     </div>
   );

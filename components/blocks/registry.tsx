@@ -26,6 +26,7 @@ import FreshContent from "@/components/blocks/fresh-content";
 import SubmitStoryBanner from "@/components/blocks/cta/submit-story-banner";
 import ContentFeed from "@/components/blocks/content-feed";
 import CommunityCarousel from "@/components/blocks/community-carousel/community-carousel";
+import CommunityDirectory from "@/components/blocks/community-directory";
 import CommunityHeader from "@/components/blocks/community-header";
 import CommunityMembers from "@/components/blocks/community-members";
 import TextSection from "@/components/blocks/text-section";
@@ -59,6 +60,7 @@ export const componentMap: Record<string, React.ElementType> = {
     "submit-story-banner": SubmitStoryBanner,
     "content-feed": ContentFeed,
     "community-carousel": CommunityCarousel,
+    "community-directory": CommunityDirectory,
     "community-header": CommunityHeader,
     "community-members": CommunityMembers,
     "text-section": TextSection,
