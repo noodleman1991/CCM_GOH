@@ -2,6 +2,7 @@ import "server-only";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { MODERATED_COLLECTIONS } from "@/payload/moderation/workflows";
+import { countSubmissions } from "@/payload/moderation/count-submissions";
 import { getQueue, getQueueCounts } from "@/lib/comments/moderation-queue";
 import { commentItem, mergeReviewItems, toSubmissionItem, type ReviewItem } from "./review-items";
 
@@ -25,10 +26,9 @@ export async function getReviewQueue(locale: string): Promise<ReviewItem[]> {
 /** How many things wait for a decision — the staff menu's badge. */
 export async function getReviewCount(): Promise<number> {
   const payload = await getPayload({ config });
+  // By each submission's newest version, so the badge agrees with the queue above and the admin home (2026-11-24).
   const counts = await Promise.all(
-    MODERATED_COLLECTIONS.map((collection) =>
-      payload.count({ collection, where: { moderationStatus: { equals: "pending" } }, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0),
-    ),
+    MODERATED_COLLECTIONS.map((collection) => countSubmissions(payload, collection, "pending").catch(() => 0)),
   );
   const comments = await getQueueCounts();
   return counts.reduce((a, b) => a + b, 0) + comments.pending + comments.flagged;
