@@ -48,22 +48,45 @@ export function headingId(block: PTBlock): string {
 }
 
 /**
+ * A heading's words, for comparing it with a title: invisible characters
+ * (imported headings end in a zero-width space), case, a leading "The" and
+ * closing punctuation don't count.
+ */
+function titleWords(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^the /, "")
+    .replace(/[\s:.\u2013\u2014-]+$/, "");
+}
+
+/**
  * Drop a leading heading block whose text matches the document title — the
  * chapter title is already shown as the page <h1>, so this removes the visible
- * "double title". Only the FIRST block, and only when it's a heading that
- * matches; a descriptive first heading (different text) is left intact.
+ * "double title" ("Executive Summary" over "Executive Summary"). Only the
+ * first block with any text (empty lines before it go too), and only when it's
+ * a heading saying the same as the title; a descriptive first heading
+ * ("Background Context: Climate change, …") is left intact.
  */
 export function stripLeadingTitleHeading<T>(
   body: T[] | undefined,
   title: string
 ): T[] {
   if (!Array.isArray(body) || body.length === 0) return body ?? [];
-  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-  const first = body[0] as PTBlock;
+  const at = body.findIndex((b) => {
+    const block = b as PTBlock;
+    return block?._type !== "block" || titleWords(blockPlainText(block)) !== "";
+  });
+  if (at < 0) return body;
+  const first = body[at] as PTBlock;
   const isHeading =
-    first?._type === "block" && ["h2", "h3", "h4"].includes(first.style ?? "");
-  if (isHeading && norm(blockPlainText(first)) === norm(title)) {
-    return body.slice(1);
+    first?._type === "block" && ["h1", "h2", "h3", "h4"].includes(first.style ?? "");
+  const wanted = titleWords(title);
+  if (isHeading && wanted && titleWords(blockPlainText(first)) === wanted) {
+    return body.slice(at + 1);
   }
   return body;
 }
