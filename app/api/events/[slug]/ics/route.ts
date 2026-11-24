@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildEventIcs, fetchEventBySlug } from "@/lib/events";
 
+const LOCALES = new Set(["en", "es", "fr", "ar"]);
+
 /** GET /api/events/[slug]/ics — add-to-calendar download (X6). Public,
- *  approved events only (fetchEventBySlug enforces the moderation gate). */
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+ *  approved events only (fetchEventBySlug enforces the moderation gate).
+ *  `?locale=` (from the event page) gives the entry the page's language when
+ *  the event is translated; anything else falls back to the original. */
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = await fetchEventBySlug(slug);
+  const asked = req.nextUrl.searchParams.get("locale") ?? "en";
+  const event = await fetchEventBySlug(slug, LOCALES.has(asked) ? asked : "en");
   if (!event || !event.startAt || !event.title) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

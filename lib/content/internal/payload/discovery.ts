@@ -1110,11 +1110,23 @@ function placeProjection(value: unknown): Row | null {
 }
 
 /** `APPROVED_EVENTS_QUERY`'s eleven keys. */
-function eventListProjection(row: Row): ContentEvent {
+/**
+ * An event's text in the page's language when it has been translated,
+ * otherwise as it was written: a suggested event is saved under English
+ * whatever language its organiser wrote in, so English is its original; an
+ * event made in the CMS in one other language only shows in that one.
+ */
+function eventText(value: unknown, locale: string): string | null {
+  const arms = localized(value as LocalizedRaw) as Record<string, string> | undefined;
+  if (!arms) return orNull(text(value));
+  return arms[locale] ?? arms.en ?? Object.values(arms)[0] ?? null;
+}
+
+function eventListProjection(row: Row, locale = "en"): ContentEvent {
   return groqObject({
     _id: docId(row),
-    title: orNull(enArm(row.title) ?? text(row.title)),
-    description: orNull(enArm(row.description) ?? text(row.description)),
+    title: eventText(row.title, locale),
+    description: eventText(row.description, locale),
     scope: orNull(text(row.scope)),
     startAt: orNull(isoDate(row.startAt)),
     endAt: orNull(isoDate(row.endAt)),
@@ -1128,23 +1140,30 @@ function eventListProjection(row: Row): ContentEvent {
 
 /** `EVENT_BY_SLUG_QUERY` — the list projection plus `place`, `recordingUrl`,
  *  `relatedCollaboration`, `coverImage` and the rich-text `body`. */
-function eventDetailProjection(row: Row): ContentEvent {
+function eventDetailProjection(row: Row, locale = "en"): ContentEvent {
   // The card fields (who runs it, organiser, community, tags) plus the page's own.
   return groqObject({
-    ...(eventCardProjection(row) as unknown as Row),
+    ...(eventCardProjection(row, locale) as unknown as Row),
     relatedCollaboration: orNull(text(row.relatedCollaboration)),
-    body: eventBody(row.body),
+    body: eventBody(row.body, locale),
   }) as unknown as ContentEvent;
 }
 
-/** `body` is a localized rich text and the GROQ projects it bare, so the arm
- *  the site renders is the default locale's. An unset body is `null` on both
- *  backends, not `[]` — GROQ emits null for a key the document does not set. */
-function eventBody(value: unknown): unknown[] | null {
-  const arm = isRow(value) && !("root" in value) ? value.en : value;
-  if (!arm) return null;
-  const blocks = portableText(arm);
-  return blocks.length > 0 ? blocks : null;
+/** `body` is a localized rich text: the page's language when that version
+ *  has any text, otherwise the one it was written in (as `eventText`). An
+ *  unset body is `null` on both backends, not `[]` — GROQ emits null for a
+ *  key the document does not set. */
+function eventBody(value: unknown, locale = "en"): unknown[] | null {
+  if (!(isRow(value) && !("root" in value))) {
+    const blocks = value ? portableText(value) : [];
+    return blocks.length > 0 ? blocks : null;
+  }
+  for (const arm of [value[locale], value.en, ...Object.values(value)]) {
+    if (!arm) continue;
+    const blocks = portableText(arm);
+    if (blocks.length > 0) return blocks;
+  }
+  return null;
 }
 
 export async function getEvents(filter: EventFilter = {}): Promise<ContentEvent[]> {
@@ -1158,7 +1177,7 @@ export async function getEvents(filter: EventFilter = {}): Promise<ContentEvent[
       depth: DEPTH,
     });
     const row = result.docs[0];
-    return row ? [eventDetailProjection(row)] : [];
+    return row ? [eventDetailProjection(row, filter.locale)] : [];
   }
 
   // Push-down (2026-09-17): the order and the slice are asked of the database
@@ -1185,15 +1204,15 @@ export async function getEvents(filter: EventFilter = {}): Promise<ContentEvent[
       return byCodePoint(docId(a), docId(b));
     })
     .slice(0, filter.limit ?? 50)
-    .map(eventListProjection);
+    .map((row) => eventListProjection(row, filter.locale));
 }
 
 /** An event card for /events: the list projection plus everything a card and its filters need. */
-function eventCardProjection(row: Row): ContentEvent {
+function eventCardProjection(row: Row, locale = "en"): ContentEvent {
   const organiser = isRow(row.organiser) ? row.organiser : null;
   const community = isRow(row.relatedCommunity) ? row.relatedCommunity : null;
   return {
-    ...eventListProjection(row),
+    ...eventListProjection(row, locale),
     place: placeProjection(row.place),
     recordingUrl: orNull(text(row.recordingUrl)),
     coverImage: coverImageProjection(row.coverImage),
@@ -1205,7 +1224,7 @@ function eventCardProjection(row: Row): ContentEvent {
   } as unknown as ContentEvent;
 }
 
-export async function getAllApprovedEvents(): Promise<ContentEvent[]> {
+export async function getAllApprovedEvents(locale = "en"): Promise<ContentEvent[]> {
   const result = await query<Paginated<Row>>({
     type: "find",
     collection: "events",
@@ -1221,7 +1240,7 @@ export async function getAllApprovedEvents(): Promise<ContentEvent[]> {
       relatedCommunity: true, tags: true,
     } as never,
   });
-  return (result?.docs ?? []).map(eventCardProjection);
+  return (result?.docs ?? []).map((row) => eventCardProjection(row, locale));
 }
 
 /**
@@ -1229,7 +1248,7 @@ export async function getAllApprovedEvents(): Promise<ContentEvent[]> {
  * profile (profile spec D3). Cards only, soonest first, past ones included so
  * a profile keeps its history.
  */
-export async function listEventsOrganisedBy(userId: string, limit = 12): Promise<ContentEvent[]> {
+export async function listEventsOrganisedBy(userId: string, limit = 12, locale = "en"): Promise<ContentEvent[]> {
   const result = await query<Paginated<Row>>({
     type: "find",
     collection: "events",
@@ -1244,7 +1263,7 @@ export async function listEventsOrganisedBy(userId: string, limit = 12): Promise
       relatedCommunity: true, tags: true,
     } as never,
   });
-  return (result?.docs ?? []).map(eventCardProjection);
+  return (result?.docs ?? []).map((row) => eventCardProjection(row, locale));
 }
 
 // ---------------------------------------------------------------------------

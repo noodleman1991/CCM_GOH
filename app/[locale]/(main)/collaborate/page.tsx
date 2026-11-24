@@ -79,7 +79,7 @@ export default async function CollaboratePage({ params, searchParams }: Collabor
     getTranslations({ locale, namespace: 'collabSpace' }),
     getTranslations({ locale, namespace: 'events' }),
     getPublicProjects().catch(() => []),
-    getAllApprovedEvents()
+    getAllApprovedEvents(locale)
       .then((all) =>
         all.filter((e) => e.startAt && isUpcoming({ startAt: e.startAt, endAt: e.endAt }, new Date())).slice(0, EVENTS_PREVIEW)
       )

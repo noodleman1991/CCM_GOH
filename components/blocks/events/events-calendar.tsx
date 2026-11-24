@@ -29,7 +29,7 @@ export default async function EventsCalendar({
 }: EventsCalendarProps) {
   const supportedLocale = locale as "en" | "es" | "fr" | "ar";
   const [events, { userId }, t] = await Promise.all([
-    fetchApprovedEvents(),
+    fetchApprovedEvents(50, supportedLocale),
     auth(),
     getTranslations({ locale: supportedLocale, namespace: "events" }),
   ]);

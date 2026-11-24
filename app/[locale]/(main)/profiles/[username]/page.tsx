@@ -111,7 +111,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         getAnsweredPrompts(user.id, locale),
         // Recent work has its own home in Work — only what they shared with the hub here.
         getUserContributions(user.id, locale).then((all) => all.filter((c) => c.kind !== 'recentWork')),
-        listEventsOrganisedBy(user.id).catch(() => []),
+        listEventsOrganisedBy(user.id, 12, locale).catch(() => []),
         listPublicWorkspacesForUser(user.id),
         // How to reach them — only once the two of you are connected (spec C5).
         currentUserId && !isOwnProfile ? areConnected(currentUserId, user.id).catch(() => false) : Promise.resolve(false),

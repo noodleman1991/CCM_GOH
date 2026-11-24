@@ -22,15 +22,15 @@ export type EventListItem = Pick<
  * Approved events, soonest-first. Only `status == "approved"` is public (the
  * moderation gate, mirroring case studies / lived experiences).
  */
-export async function fetchApprovedEvents(limit = 50): Promise<EventListItem[]> {
-  return getEvents({ limit });
+export async function fetchApprovedEvents(limit = 50, locale = "en"): Promise<EventListItem[]> {
+  return getEvents({ limit, locale });
 }
 
 export type EventDetail = ContentEvent;
 
 /** One approved event by slug — the public event page (X6). */
-export async function fetchEventBySlug(slug: string): Promise<EventDetail | null> {
-  const [event] = await getEvents({ slug });
+export async function fetchEventBySlug(slug: string, locale = "en"): Promise<EventDetail | null> {
+  const [event] = await getEvents({ slug, locale });
   return event ?? null;
 }
 

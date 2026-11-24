@@ -760,6 +760,9 @@ export interface EventFilter {
   limit?: number;
   /** Detail mode: one approved event by slug — returns 0 or 1 items. */
   slug?: string;
+  /** The page's language: an event's title, description and page show in it
+   *  when translated, otherwise in the language it was written in. Default "en". */
+  locale?: string;
 }
 
 const APPROVED_EVENTS_QUERY = `*[_type == "event" && status == "approved"] | order(startAt asc)[0...$limit]{
@@ -799,14 +802,14 @@ export async function getEvents(filter: EventFilter = {}): Promise<ContentEvent[
  * runs it, the organiser, the community, the place, tags, recording and
  * picture (events spec §3.5). Payload only — Sanity is not live.
  */
-export async function getAllApprovedEvents(): Promise<ContentEvent[]> {
-  if (onPayload()) return payloadDiscovery.getAllApprovedEvents();
+export async function getAllApprovedEvents(locale = "en"): Promise<ContentEvent[]> {
+  if (onPayload()) return payloadDiscovery.getAllApprovedEvents(locale);
   return [];
 }
 
 /** The approved events a member suggested, newest first — their profile's "Events they organise". */
-export async function listEventsOrganisedBy(userId: string, limit = 12): Promise<ContentEvent[]> {
-  if (onPayload()) return payloadDiscovery.listEventsOrganisedBy(userId, limit);
+export async function listEventsOrganisedBy(userId: string, limit = 12, locale = "en"): Promise<ContentEvent[]> {
+  if (onPayload()) return payloadDiscovery.listEventsOrganisedBy(userId, limit, locale);
   return [];
 }
 

@@ -27,8 +27,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const event = await fetchEventBySlug(slug);
+  const { locale, slug } = await params;
+  const event = await fetchEventBySlug(slug, locale);
   return { title: event?.title ?? "Event", description: event?.description ?? undefined };
 }
 
@@ -48,7 +48,7 @@ export default async function EventPage({
 }) {
   const { locale, slug } = await params;
   const [event, { userId }, t] = await Promise.all([
-    fetchEventBySlug(slug),
+    fetchEventBySlug(slug, locale),
     auth(),
     getTranslations({ locale, namespace: "events" }),
   ]);
@@ -148,7 +148,7 @@ export default async function EventPage({
         {!isPast && (
           <Button asChild variant="outline" className="min-h-[44px] gap-1.5 rounded-full">
             {/* Plain anchor: an API download, not a locale route. */}
-            <a href={`/api/events/${slug}/ics`}>
+            <a href={`/api/events/${slug}/ics?locale=${locale}`}>
               <CalendarPlus className="size-4" aria-hidden />
               {t("addToCalendar")}
             </a>

@@ -42,7 +42,7 @@ export default async function EventsPage({
   const tFilters = await getTranslations({ locale, namespace: "filters" });
   const tRegions = await getTranslations({ locale, namespace: "navigation.regions" });
 
-  const all = await getAllApprovedEvents();
+  const all = await getAllApprovedEvents(locale);
   const items = all.map((e) => eventToFilterable(e, locale));
   const knownTags: FilterTag[] = [...new Map(items.flatMap((i) => i.tags).map((tag) => [tag.slug, tag])).values()];
   const active = parseFilterParams(sp, { tags: knownTags, communitySlugToRegion: COMMUNITY_SLUG_TO_REGION });
