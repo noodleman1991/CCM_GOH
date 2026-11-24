@@ -19,7 +19,9 @@ export const CHAPTER_OPTIONS = [
  * A community-page copy of a section with a "Page menu" setting (CMS project
  * 3, spec §3.3). Only community copies get it, so other pages' storage
  * doesn't change. Standard chapters show in each visitor's language from the
- * site's own messages; Custom takes a label per language.
+ * site's own messages unless the editor writes their own label; Custom needs a
+ * label per language. A standard chapter's link (#case-studies…) never changes,
+ * so it is the one to pick when a button points at the chapter.
  */
 export function withChapter(block: Block): Block {
   const chapter: Field = {
@@ -44,7 +46,11 @@ export function withChapter(block: Block): Block {
           },
           localizedText("label", {
             label: "Menu label",
-            admin: { condition: (_: unknown, sibling: { kind?: string }) => sibling?.kind === "custom" },
+            admin: {
+              condition: (_: unknown, sibling: { kind?: string }) => Boolean(sibling?.kind) && sibling?.kind !== "none",
+              description:
+                "Custom: required. Otherwise optional — leave empty for the standard name in each language, or write your own. The chapter's link (e.g. #case-studies) stays the same either way.",
+            },
           }),
         ],
       },

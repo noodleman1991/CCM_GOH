@@ -26,6 +26,16 @@ describe("groupIntoChapters", () => {
     expect(out[0]).toMatchObject({ id: "our-partners-friends", label: "Our Partners & Friends" });
   });
 
+  it("lets a standard chapter take the editor's own label but keeps its anchor", () => {
+    const [c] = groupIntoChapters([b("a", { kind: "caseStudies", label: "  The work  " })], label);
+    expect(c).toMatchObject({ id: "case-studies", kind: "caseStudies", label: "The work" });
+  });
+
+  it("uses the standard name when a standard chapter's own label is empty", () => {
+    const [c] = groupIntoChapters([b("a", { kind: "caseStudies", label: "   " })], label);
+    expect(c).toMatchObject({ id: "case-studies", label: "L:caseStudies" });
+  });
+
   it("names the Events chapter and anchors it at #events", () => {
     const [c] = groupIntoChapters([b("a", { kind: "events" })], label);
     expect(c).toMatchObject({ id: "events", kind: "events", label: "L:events" });
@@ -58,5 +68,17 @@ describe("withChapter", () => {
     expect(group.fields[0].label).toBe("Show in the page menu as");
     expect(group.fields[1].localized).toBe(true);
     expect(faqs.fields.some((f) => "name" in f && f.name === "chapter")).toBe(false);
+  });
+
+  it("offers the menu label for every chapter, not only Custom", () => {
+    const withIt = withChapter(faqs);
+    const last = withIt.fields[withIt.fields.length - 1] as unknown as {
+      fields: Array<{ fields: Array<{ name: string; admin?: { condition?: (d: unknown, s: { kind?: string }) => boolean } }> }>;
+    };
+    const condition = last.fields[0].fields.find((f) => f.name === "label")!.admin!.condition!;
+    expect(condition({}, { kind: "custom" })).toBe(true);
+    expect(condition({}, { kind: "caseStudies" })).toBe(true);
+    expect(condition({}, { kind: "none" })).toBe(false);
+    expect(condition({}, {})).toBe(false);
   });
 });

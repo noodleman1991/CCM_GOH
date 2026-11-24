@@ -130,6 +130,15 @@ describe("viewAllLink", () => {
     expect(viewAllLink(normalizeFeedSettings({ kinds: ["newsPosts"] }))).toEqual({ href: "/news", labelKey: "viewAll.newsPosts", label: null, siteLink: true });
   });
 
+  it("uses the editor's link text for one kind, keeping the kind's listing", () => {
+    expect(viewAllLink(normalizeFeedSettings({ kinds: ["caseStudies"], viewAll: { show: true, label: "Every project" } }))).toEqual({
+      href: "/research-and-action/case-studies",
+      labelKey: null,
+      label: "Every project",
+      siteLink: true,
+    });
+  });
+
   it("needs both an editor link and label for a mixed feed", () => {
     expect(viewAllLink(normalizeFeedSettings({ kinds: ["newsPosts", "events"] }))).toBeNull();
     expect(

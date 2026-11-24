@@ -60,12 +60,16 @@ export function groupIntoChapters<T extends { chapter?: { kind?: string | null; 
   };
   for (const block of blocks) {
     const kind = block.chapter?.kind ?? null;
-    const custom = kind === "custom" ? (block.chapter?.label ?? "").trim() : "";
+    // The editor's own menu label. A custom chapter needs one; a standard
+    // chapter may have one, and keeps its fixed anchor (#case-studies…) either
+    // way, so buttons that point at it still work in every language.
+    const own = (block.chapter?.label ?? "").trim();
+    const custom = kind === "custom" ? own : "";
     const known = kind !== null && (CHAPTER_KINDS as readonly string[]).includes(kind);
     const starts = known && (kind !== "custom" || custom.length > 0);
     if (starts) {
       const k = kind as ChapterKind;
-      const label = k === "custom" ? custom : labelFor(k as Standard);
+      const label = k === "custom" ? custom : own || labelFor(k as Standard);
       out.push({ id: anchor(k === "custom" ? slugify(custom) : ANCHOR[k as Standard]), kind: k, label, blocks: [block] });
     } else if (out.length === 0) {
       out.push({ id: null, kind: null, label: null, blocks: [block] });

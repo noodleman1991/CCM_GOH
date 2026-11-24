@@ -175,11 +175,14 @@ export const contentFeed: Block = {
       name: "viewAll",
       label: "'View all' link",
       type: "group",
-      admin: { description: "Showing one kind? The link goes to its page automatically. Showing several? Add your own link and text." },
+      admin: { description: "Showing one kind? The link goes to its page automatically, and you can change its text. Showing several? Add your own link and text." },
       fields: [
         { name: "show", label: "Show a View all link", type: "checkbox", defaultValue: true },
         { name: "href", label: "Link (for several kinds)", type: "text" },
-        localizedText("label", { label: "Link text (for several kinds)" }),
+        localizedText("label", {
+          label: "Link text",
+          admin: { description: "Leave empty for the standard words (e.g. “All case studies”). Needed when showing several kinds." },
+        }),
       ],
     },
     {
