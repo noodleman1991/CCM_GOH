@@ -92,8 +92,11 @@ describe("drafts and submissions side by side on the admin home (2026-11-24)", (
     expect(noneLive).not.toContain("with changes not live");
   });
 
-  it("says where the decision buttons are", () => {
-    expect(render()).toContain("Approve, Request Revision and Reject are at the top of each submission");
+  it("says where the decision buttons are, and names the decisions only there", () => {
+    const html = render();
+    expect(html).toContain("Sent in by members, waiting for a decision.");
+    expect(html).toContain("Approve, Request Revision and Reject are at the top of each submission");
+    expect(html).not.toContain("send it back for changes, or reject it");
   });
 
   it("reads as good news when nothing is pending", () => {
