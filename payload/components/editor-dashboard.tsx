@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { MODERATED_COLLECTIONS } from "@/payload/moderation/workflows";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
 import { CREATE_CARDS, UNPUBLISHED_KINDS, draftsSummary, unpublishedRows, type DraftsSummary, type UnpublishedKind } from "./unpublished";
-import { reviewRows, reviewSummary, type ReviewSummary } from "./pending-review";
+import { waitingForReview } from "./waiting-for-review";
 import { PendingPanels } from "./pending-panels";
 import { ago } from "./ago";
 
@@ -76,43 +75,6 @@ async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>):
     }),
   );
   return draftsSummary(lists, 5);
-}
-
-/**
- * What members sent in that still needs a decision, per type, with the
- * longest-waiting few (2026-11-24).
- */
-async function waitingForReview(payload: Awaited<ReturnType<typeof getPayload>>): Promise<ReviewSummary> {
-  const now = Date.now();
-  const lists = await Promise.all(
-    MODERATED_COLLECTIONS.map(async (collection) => {
-      const [[pending, revision], waitingLongest] = await Promise.all([
-        Promise.all(
-          (["pending", "revision"] as const).map((status) =>
-            payload
-              .count({ collection, where: { moderationStatus: { equals: status } }, overrideAccess: true })
-              .then((r) => r.totalDocs)
-              .catch(() => 0),
-          ),
-        ),
-        // The longest-waiting few; titles in every language, so a member's own language shows.
-        payload
-          .find({
-            collection,
-            where: { moderationStatus: { equals: "pending" } },
-            select: { title: true, createdAt: true } as never,
-            sort: "createdAt",
-            limit: 5,
-            locale: "all",
-            depth: 0,
-            overrideAccess: true,
-          })
-          .catch(() => ({ docs: [] })),
-      ]);
-      return { collection, pending, revision, rows: reviewRows(waitingLongest.docs as Row[], collection, now) };
-    }),
-  );
-  return reviewSummary(lists, 5);
 }
 
 /**

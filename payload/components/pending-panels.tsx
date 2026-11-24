@@ -80,7 +80,7 @@ function ReviewPanel({ review }: { review: ReviewSummary }) {
           <p style={note}>Sent in by members. Approve each one, send it back for changes, or reject it.</p>
           <p style={totals}>
             <strong>{count(review.total, "submission", "submissions")}</strong>
-            {review.sentBack > 0 ? ` · ${review.sentBack} sent back to members` : ""}
+            {review.sentBack > 0 ? ` · ${review.sentBack} more back with members for changes` : ""}
           </p>
           <Counts entries={review.byType} />
           <ul style={items}>

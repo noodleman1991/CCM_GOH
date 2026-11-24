@@ -59,7 +59,9 @@ describe("drafts and submissions side by side on the admin home (2026-11-24)", (
     expect(html).toContain("Project pages 0");
     expect(html).not.toMatch(/<a[^>]*>Project pages 0<\/a>/);
     expect(html).toContain("7 submissions");
-    expect(html).toContain("3 sent back to members");
+    // The sent-back ones are not among the 7, so the line must not read as "3 of the 7" (review fix).
+    expect(html).toContain("3 more back with members for changes");
+    expect(html).not.toContain("sent back to members");
     expect(html).toContain('<a href="/admin/collections/researchOutputs?where[moderationStatus][equals]=pending">Research outputs 7</a>');
   });
 
