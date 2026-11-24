@@ -120,8 +120,8 @@ export default function DataTable({
   if (embedded) return <div className="my-8">{figure}</div>;
   return (
     <SectionContainer padding={padding}>
-      {/* The chart's width, so a chart and the table of its numbers line up. */}
-      <div className="mx-auto max-w-4xl">{figure}</div>
+      {/* The chart's width and edge, so a chart and the table of its numbers line up. */}
+      <div className="max-w-4xl">{figure}</div>
     </SectionContainer>
   );
 }

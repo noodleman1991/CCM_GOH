@@ -142,4 +142,17 @@ describe("sections line up with the page's other sections", () => {
   ])("the %s section pads its sides once", (_name, el) => {
     expect(sidePadding(html(el()))).toBe(1);
   });
+
+  // A text column, chart or table centred in the page frame started on its
+  // own edge, in from the page title, numbers and cards around it (2026-11-24).
+  it.each([
+    ["text", () => <TextSection body={body as never} locale="en" />],
+    ["wide text", () => <TextSection body={body as never} width="wide" locale="en" />],
+    ["data table", () => <DataTable data={"Region\tShare\nSSA\t72%"} locale="en" />],
+    ["chart", () => <ChartFigure svg="<svg></svg>" caption="Income lost" locale="en" />],
+  ])("the %s section starts on the page's edge", (_name, el) => {
+    const columns = [...html(el()).matchAll(/class="([^"]*max-w-(?:prose|5xl|4xl)[^"]*)"/g)].map((m) => m[1]);
+    expect(columns.length).toBeGreaterThan(0);
+    for (const c of columns) expect(c.split(/\s+/)).not.toContain("mx-auto");
+  });
 });

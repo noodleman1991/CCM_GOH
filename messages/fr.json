@@ -3375,7 +3375,11 @@
       "community": "Organisation communautaire",
       "foundation": "Fondation",
       "other": "Autre"
-    }
+    },
+    "projects": "Projets",
+    "leads": "Chef de file",
+    "partner": "Partenaire",
+    "nothingYet": "Rien sur la plateforme n’est encore lié à {name}."
   },
   "filters": {
     "search": "Rechercher…",

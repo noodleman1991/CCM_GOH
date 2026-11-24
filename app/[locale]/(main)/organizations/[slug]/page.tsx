@@ -6,6 +6,10 @@ import { ExternalLink, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ContentFeed from "@/components/blocks/content-feed";
 import { getOrganization } from "@/lib/content/organizations";
+import { getProjectsOfOrganization } from "@/lib/content/projects";
+import { ProjectCard } from "@/components/projects/project-card";
+import { stageLabel, yearsLabel } from "@/app/[locale]/(main)/projects/labels";
+import { textDirection } from "@/lib/reading/text-direction";
 import { imageUrl } from "@/lib/content/images";
 import type { Locale } from "@/lib/content/types";
 import { CONTAINER_WIDTH, SECTION_SPACING_Y } from "@/lib/design-tokens";
@@ -40,20 +44,29 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /**
- * An organisation on the hub (CMS project 2): who they are, and everything on
- * the hub linked to them. Partner logos link here.
+ * An organisation on the hub (CMS project 2): who they are, the projects they
+ * lead or partner on, and everything else on the hub linked to them. Partner
+ * logos link here. With nothing linked yet the page says so in one line
+ * instead of ending under the name.
  */
 export default async function OrganizationPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   const org = await getOrganization(slug, locale as Locale);
   if (!org) notFound();
-  const t = await getTranslations({ locale, namespace: "organization" });
+  const [t, tp, projects] = await Promise.all([
+    getTranslations({ locale, namespace: "organization" }),
+    getTranslations({ locale, namespace: "projects" }),
+    getProjectsOfOrganization(org.id, locale as Locale),
+  ]);
   const logo = org.logo ? imageUrl(org.logo, { width: 320 }) : null;
-  const meta = [org.acronym, org.type ? t(`type.${org.type}`) : null].filter(Boolean).join(" · ");
+  // "Other" is what an organisation named in a submission starts as: it says nothing, so it isn't shown.
+  const kind = org.type && org.type !== "other" ? t(`type.${org.type}`) : null;
+  const meta = [org.acronym, kind].filter(Boolean).join(" · ");
+  const section = `mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8 ${CONTAINER_WIDTH.default} ${SECTION_SPACING_Y.md}`;
 
   return (
     <div>
-      <section className={`mx-auto px-4 @content-sm/page:px-6 @content-lg/page:px-8 ${CONTAINER_WIDTH.default} ${SECTION_SPACING_Y.md}`}>
+      <section className={section}>
         <div className="flex flex-col gap-6 @content-sm/page:flex-row @content-sm/page:items-center">
           {logo ? (
             <Image src={logo} alt={org.name} width={160} height={96} className="h-24 w-auto max-w-40 object-contain" />
@@ -71,7 +84,7 @@ export default async function OrganizationPage({ params }: { params: Params }) {
               {org.place && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-4" aria-hidden />
-                  {org.place}
+                  <bdi>{org.place}</bdi>
                 </span>
               )}
               {org.community && (
@@ -89,8 +102,29 @@ export default async function OrganizationPage({ params }: { params: Params }) {
             </div>
           </div>
         </div>
-        {org.description && <p className="mt-6 max-w-prose text-lg text-ccm-midnight/85">{org.description}</p>}
+        {org.description && (
+          <p dir={textDirection(org.description)} className="mt-6 max-w-prose text-start text-lg text-ccm-midnight/85">
+            {org.description}
+          </p>
+        )}
       </section>
+
+      {projects.length > 0 && (
+        <section className={section}>
+          <h2 className="mb-4 font-heading text-xl font-bold text-ccm-midnight @content-sm/page:text-2xl">{t("projects")}</h2>
+          <ul className="grid gap-5 @content-md/page:grid-cols-2 @content-xl/page:grid-cols-3">
+            {projects.map((project) => (
+              <li key={project.id} className="flex">
+                <ProjectCard
+                  project={project}
+                  stage={[project.leads ? t("leads") : t("partner"), stageLabel(tp, project.stage)].filter(Boolean).join(" · ")}
+                  years={yearsLabel(tp, project.startDate, project.endDate)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ContentFeed
         locale={locale}
@@ -102,6 +136,15 @@ export default async function OrganizationPage({ params }: { params: Params }) {
           layout: "grid",
           viewAll: { show: false },
         }}
+        whenEmpty={
+          projects.length === 0 ? (
+            <section className={section}>
+              <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+                {t("nothingYet", { name: org.name })}
+              </p>
+            </section>
+          ) : null
+        }
       />
     </div>
   );

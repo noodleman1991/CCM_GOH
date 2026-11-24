@@ -3375,7 +3375,11 @@
       "community": "منظمة مجتمعية",
       "foundation": "مؤسسة",
       "other": "أخرى"
-    }
+    },
+    "projects": "المشاريع",
+    "leads": "الجهة القائدة",
+    "partner": "شريك",
+    "nothingYet": "لا يوجد على المنصة بعد ما يرتبط بـ {name}."
   },
   "filters": {
     "search": "بحث…",

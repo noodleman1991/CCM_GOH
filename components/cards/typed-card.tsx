@@ -23,10 +23,14 @@ export type TypedCardVariant = "grid" | "row" | "mini" | "lead";
 export function TypedCard({
   item,
   variant = "grid",
+  evenCovers = false,
   className,
 }: {
   item: TypedCardItem;
   variant?: TypedCardVariant;
+  /** Grid cards in a row where some have a picture: every card keeps the
+   *  picture's shape, so the row lines up instead of one card ending short. */
+  evenCovers?: boolean;
   className?: string;
 }) {
   const t = useTranslations("typedCards");
@@ -213,7 +217,8 @@ export function TypedCard({
       {...newTab}
       className={cn("flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-shadow hover:shadow-md", className)}
     >
-      {cover(item.image || item.type === "livedExperience" ? "aspect-video flex-none" : "aspect-[16/5] flex-none")}
+      {/* No picture: a short banner, unless the cards around it have pictures. */}
+      {cover(evenCovers || item.image || item.type === "livedExperience" ? "aspect-video flex-none" : "aspect-[16/5] flex-none")}
       <span className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3">
         {item.type === "event" && dateTile ? (
           <span className="flex items-center gap-2.5">

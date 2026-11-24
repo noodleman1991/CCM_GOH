@@ -12,6 +12,7 @@ import { parseFilterParams } from "@/lib/filters/params";
 import { researchOutputToFilterable } from "@/lib/filters/adapters";
 import { REGION_CODES, REGION_I18N_KEY, REGION_TO_RC_SLUG, type RegionCode } from "@/lib/maps/region-codes";
 import { Link } from "@/i18n/navigation";
+import { versionLabel } from "@/lib/research-outputs/version-label";
 
 const COMMUNITY_SLUG_TO_REGION: Record<string, string> = Object.fromEntries(
   REGION_CODES.map((code) => [REGION_TO_RC_SLUG[code], code]),
@@ -52,10 +53,11 @@ export default async function ResearchOutputsPage({
 }) {
   const { locale } = await params;
   const sp = await searchParams;
-  const [t, tFilters, tRegions, all] = await Promise.all([
+  const [t, tFilters, tRegions, tKinds, all] = await Promise.all([
     getTranslations({ locale, namespace: "researchOutputs" }),
     getTranslations({ locale, namespace: "filters" }),
     getTranslations({ locale, namespace: "navigation.regions" }),
+    getTranslations({ locale, namespace: "researchOutputSubmission.kinds" }),
     getResearchOutputs(),
   ]);
   const everything = all as unknown as OutputRow[];
@@ -67,6 +69,9 @@ export default async function ResearchOutputsPage({
   const options = buildOptions(filterable, active, { locale, regionLabel: (code) => tRegions(REGION_I18N_KEY[code as RegionCode]) });
   const visible = new Set(applyFilters(filterable, active).map((i) => i.id));
   const outputs = everything.filter((o) => visible.has(o._id));
+
+  // "Full report · English", never the stored "full · EN".
+  const kindName = (kind: string) => (tKinds.has(kind as never) ? tKinds(kind as never) : null);
 
   const items: TypedCardItem[] = outputs
     .filter((o) => o.slug)
@@ -80,7 +85,7 @@ export default async function ResearchOutputsPage({
       date: o.publishDate ?? null,
       docs: (o.versions ?? [])
         .slice(0, 3)
-        .map((v) => [v.label || v.kind, v.lang?.toUpperCase()].filter(Boolean).join(" · "))
+        .map((v) => versionLabel(v, kindName, locale))
         .filter(Boolean),
     }));
 
@@ -109,7 +114,7 @@ export default async function ResearchOutputsPage({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((item) => (
-            <TypedCard key={item.id} item={item} variant="grid" />
+            <TypedCard key={item.id} item={item} variant="grid" evenCovers={items.some((i) => i.image)} />
           ))}
         </div>
       )}

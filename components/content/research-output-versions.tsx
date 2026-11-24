@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Download, FileText } from "lucide-react";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { versionLabel } from "@/lib/research-outputs/version-label";
 
 type Version = {
   _key: string;
@@ -17,8 +18,6 @@ type Version = {
   fileName?: string;
 };
 
-const LANG_LABEL: Record<string, string> = { en: "EN", es: "ES", fr: "FR", ar: "AR" };
-
 /**
  * Version × language switcher for a research output's documents (SANITY_SCHEMA §4).
  * Chips pick a version; the panel shows its download (file) — the public face of
@@ -26,14 +25,17 @@ const LANG_LABEL: Record<string, string> = { en: "EN", es: "ES", fr: "FR", ar: "
  */
 export function ResearchOutputVersions({ versions }: { versions: Version[] }) {
   const t = useTranslations("researchOutputs");
+  const tKinds = useTranslations("researchOutputSubmission.kinds");
+  const locale = useLocale();
   const usable = (versions || []).filter((v) => v.fileUrl);
   const [activeKey, setActiveKey] = useState(usable[0]?._key);
 
   const active = useMemo(() => usable.find((v) => v._key === activeKey) || usable[0], [usable, activeKey]);
   if (usable.length === 0) return null;
 
+  // "Full report · English", never the stored "Full (EN)".
   const labelFor = (v: Version) =>
-    v.label || `${v.kind.charAt(0).toUpperCase() + v.kind.slice(1)} (${LANG_LABEL[v.lang] || v.lang.toUpperCase()})`;
+    versionLabel(v, (kind) => (tKinds.has(kind as never) ? tKinds(kind as never) : null), locale);
 
   return (
     <Card className="space-y-4 p-5">

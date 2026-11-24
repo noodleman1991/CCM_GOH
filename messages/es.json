@@ -3375,7 +3375,11 @@
       "community": "Organización comunitaria",
       "foundation": "Fundación",
       "other": "Otra"
-    }
+    },
+    "projects": "Proyectos",
+    "leads": "Líder",
+    "partner": "Socio",
+    "nothingYet": "Todavía no hay nada en la plataforma vinculado a {name}."
   },
   "filters": {
     "search": "Buscar…",

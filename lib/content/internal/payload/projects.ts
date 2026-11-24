@@ -239,6 +239,30 @@ export async function listProjects(locale: Locale): Promise<ProjectSummary[]> {
   return (result?.docs ?? []).map((doc) => summary(doc, locale)).filter((p) => p.slug && p.name);
 }
 
+/** A project an organisation takes part in, and whether it leads it. */
+export interface OrganizationProject extends ProjectSummary {
+  leads: boolean;
+}
+
+/** Published projects an organisation leads or partners on — the ones it leads first, then by name. */
+export async function listProjectsOfOrganization(organizationId: string, locale: Locale): Promise<OrganizationProject[]> {
+  const result = await query<{ docs?: Row[] }>({
+    type: "find",
+    collection: "projects",
+    where: { or: [{ leadOrganization: { equals: organizationId } }, { partnerOrganizations: { in: [organizationId] } }] },
+    sort: "name",
+    locale,
+    depth: 1,
+    select: { slug: true, name: true, description: true, stage: true, startDate: true, endDate: true, logo: true, coverImage: true, leadOrganization: true },
+    limit: 50,
+    pagination: false,
+  });
+  return (result?.docs ?? [])
+    .map((doc) => ({ ...summary(doc, locale), leads: idOf(doc.leadOrganization) === organizationId }))
+    .filter((p) => p.slug && p.name)
+    .sort((a, b) => Number(b.leads) - Number(a.leads));
+}
+
 /** Every published project's address and its published pages' addresses — for the sitemap. */
 export async function projectPaths(): Promise<{ slug: string; pages: string[] }[]> {
   const [projects, pages] = await Promise.all([

@@ -3375,7 +3375,11 @@
       "community": "Community organisation",
       "foundation": "Foundation",
       "other": "Other"
-    }
+    },
+    "projects": "Projects",
+    "leads": "Lead",
+    "partner": "Partner",
+    "nothingYet": "Nothing on the hub is linked to {name} yet."
   },
   "filters": {
     "search": "Search…",

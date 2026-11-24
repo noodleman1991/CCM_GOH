@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, CalendarPlus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -22,6 +23,7 @@ export default async function ContentFeed({
   communityId = null,
   communityRegion = null,
   projectId = null,
+  whenEmpty = null,
 }: {
   _type?: "content-feed";
   _key?: string;
@@ -31,6 +33,8 @@ export default async function ContentFeed({
   communityRegion?: string | null;
   /** The project whose page this is: its items by default (2026-11-20). */
   projectId?: string | null;
+  /** What a page shows in place of a feed with nothing in it (default: nothing). */
+  whenEmpty?: ReactNode;
 }) {
   const pageLocale = LOCALES.includes(locale as FeedContext["locale"]) ? (locale as FeedContext["locale"]) : "en";
   const [{ items }, t] = await Promise.all([
@@ -53,9 +57,11 @@ export default async function ContentFeed({
           all: t("emptyEvents.all"),
         }}
       />
-    ) : null;
+    ) : whenEmpty;
   }
 
+  // Some cards with pictures, some without: give them all the picture's shape.
+  const evenCovers = items.some((i) => i.image);
   const more = viewAllLink(s);
   const moreLabel = more ? (more.labelKey ? t(more.labelKey) : more.label) : null;
   const linkClass =
@@ -118,7 +124,7 @@ export default async function ContentFeed({
               key={`${item.type}:${item.id}`}
               className="w-[86%] flex-none snap-start @content-sm/page:w-[45%] @content-xl/page:w-[31%]"
             >
-              <TypedCard item={item} variant="grid" className="h-full" />
+              <TypedCard item={item} variant="grid" evenCovers={evenCovers} className="h-full" />
             </div>
           ))}
         </div>
@@ -132,7 +138,7 @@ export default async function ContentFeed({
           )}
         >
           {items.map((item) => (
-            <TypedCard key={`${item.type}:${item.id}`} item={item} variant="grid" className="h-full" />
+            <TypedCard key={`${item.type}:${item.id}`} item={item} variant="grid" evenCovers={evenCovers} className="h-full" />
           ))}
         </div>
       )}
