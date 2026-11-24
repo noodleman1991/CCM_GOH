@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CREATE_CARDS, newestUnpublished, unpublishedRows, unpublishedSummary } from "@/payload/components/unpublished";
+import { CREATE_CARDS, draftsSummary, newestUnpublished, unpublishedRows } from "@/payload/components/unpublished";
 
 describe("the admin home's \"Not published yet\" list (2026-11-20)", () => {
   it("keeps the items whose newest version is a draft", () => {
@@ -40,27 +40,42 @@ describe("the admin home's \"Not published yet\" list (2026-11-20)", () => {
     expect(newestUnpublished([...a, ...b, ...c], 2).map((r) => r.label)).toEqual(["B", "C"]);
   });
 
-  it("counts every unpublished item, not only the ones it read (2026-11-22)", () => {
-    const pages = Array.from({ length: 25 }, (_, i) =>
-      unpublishedRows([{ id: `p${i}`, title: `Page ${i}`, _status: "draft", updatedAt: `2026-11-${String(1 + (i % 20)).padStart(2, "0")}T00:00:00.000Z` }], "pages"),
-    ).flat();
-    const docs = unpublishedRows([{ id: "d1", title: "Report", _status: "draft", updatedAt: "2026-11-21T00:00:00.000Z" }], "readerDocuments");
-    const summary = unpublishedSummary(
+  const draft = (id: string, kind: Parameters<typeof unpublishedRows>[1], updatedAt: string, live = false) =>
+    unpublishedRows([{ id, title: id, name: id, _status: "draft", updatedAt }], kind, live ? new Set([id]) : new Set());
+
+  it("counts every draft and splits never published from changes not live (2026-11-24)", () => {
+    const summary = draftsSummary(
       [
-        { rows: pages, totalDocs: 40 },
-        { rows: docs, totalDocs: 1 },
+        { kind: "pages", rows: [...draft("p1", "pages", "2026-11-01T00:00:00.000Z"), ...draft("p2", "pages", "2026-11-02T00:00:00.000Z"), ...draft("p3", "pages", "2026-11-03T00:00:00.000Z", true)] },
+        { kind: "projects", rows: draft("x1", "projects", "2026-11-04T00:00:00.000Z", true) },
       ],
-      8,
+      5,
     );
-    expect(summary.total).toBe(41);
-    expect(summary.rows).toHaveLength(8);
-    expect(summary.rows[0].label).toBe("Report");
+    expect(summary).toMatchObject({ total: 4, neverPublished: 2, changesNotLive: 2 });
   });
 
-  it("never counts fewer than it lists, when a count is missing", () => {
-    const rows = unpublishedRows([{ id: "a", title: "A", _status: "draft", updatedAt: "2026-11-01T00:00:00.000Z" }], "pages");
-    expect(unpublishedSummary([{ rows }], 8).total).toBe(1);
-    expect(unpublishedSummary([{ rows, totalDocs: 0 }], 8).total).toBe(1);
+  it("counts each kind and links to its drafts, in a fixed order", () => {
+    const summary = draftsSummary(
+      [{ kind: "pages", rows: [...draft("p1", "pages", "2026-11-01T00:00:00.000Z"), ...draft("p2", "pages", "2026-11-02T00:00:00.000Z"), ...draft("p3", "pages", "2026-11-03T00:00:00.000Z")] }],
+      5,
+    );
+    expect(summary.byKind.map((k) => k.kind)).toEqual(["pages", "projects", "projectPages", "readerDocuments"]);
+    expect(summary.byKind[0]).toEqual({ kind: "pages", label: "Pages", count: 3, href: "/admin/collections/pages?where[_status][equals]=draft" });
+    expect(summary.byKind[2]).toEqual({ kind: "projectPages", label: "Project pages", count: 0, href: null });
+    expect(summary.byKind[3].label).toBe("Reader documents");
+  });
+
+  it("lists the newest n across kinds", () => {
+    const summary = draftsSummary(
+      [
+        { kind: "pages", rows: draft("old", "pages", "2026-11-01T00:00:00.000Z") },
+        { kind: "readerDocuments", rows: draft("newest", "readerDocuments", "2026-11-09T00:00:00.000Z") },
+        { kind: "projects", rows: draft("middle", "projects", "2026-11-05T00:00:00.000Z") },
+      ],
+      2,
+    );
+    expect(summary.rows.map((r) => r.label)).toEqual(["newest", "middle"]);
+    expect(summary.total).toBe(3);
   });
 });
 

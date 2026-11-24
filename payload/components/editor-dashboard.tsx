@@ -4,7 +4,7 @@ import config from "@payload-config";
 import { MODERATED_COLLECTIONS, MODERATION_WORKFLOWS } from "@/payload/moderation/workflows";
 import { latestChanges, type Change } from "./recent-changes";
 import { countTagGaps, needsTagsRows, type NeedsTagsRow } from "./needs-tags";
-import { CREATE_CARDS, UNPUBLISHED_KINDS, unpublishedRows, unpublishedSummary, type UnpublishedKind, type UnpublishedRow } from "./unpublished";
+import { CREATE_CARDS, UNPUBLISHED_KINDS, draftsSummary, unpublishedRows, type DraftsSummary, type UnpublishedKind } from "./unpublished";
 
 /**
  * The first thing an editor sees in /admin (editor-experience spec §3.6):
@@ -59,9 +59,10 @@ async function recentChanges(payload: Awaited<ReturnType<typeof getPayload>>): P
 /**
  * Pages, projects, project pages and reader documents whose newest version is
  * a draft — the "review before it goes live" list. `draft: true` reads each
- * one's newest version; the second read says which already have a live one.
+ * one's newest version, all of them (drafts run to tens), so the counts are
+ * exact; the second read says which already have a live one.
  */
-async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>): Promise<{ rows: UnpublishedRow[]; total: number }> {
+async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>): Promise<DraftsSummary> {
   const lists = await Promise.all(
     (Object.keys(UNPUBLISHED_KINDS) as UnpublishedKind[]).map(async (kind) => {
       const [drafts, live] = await Promise.all([
@@ -71,21 +72,21 @@ async function notPublishedYet(payload: Awaited<ReturnType<typeof getPayload>>):
             where: { _status: { equals: "draft" } },
             select: { [UNPUBLISHED_KINDS[kind].name]: true, _status: true, updatedAt: true } as never,
             sort: "-updatedAt",
-            limit: 25,
+            pagination: false,
             draft: true,
             locale: "en",
             depth: 0,
             overrideAccess: true,
           })
-          .catch(() => ({ docs: [], totalDocs: 0 })),
+          .catch(() => ({ docs: [] })),
         payload
           .find({ collection: kind, where: { _status: { equals: "published" } }, select: { _status: true } as never, pagination: false, depth: 0, overrideAccess: true })
           .catch(() => ({ docs: [] })),
       ]);
-      return { rows: unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id)))), totalDocs: drafts.totalDocs };
+      return { kind, rows: unpublishedRows(drafts.docs as Row[], kind, new Set((live.docs as Row[]).map((d) => String(d.id)))) };
     }),
   );
-  return unpublishedSummary(lists, 8);
+  return draftsSummary(lists, 8);
 }
 
 /**

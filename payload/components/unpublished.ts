@@ -16,10 +16,10 @@ export const CREATE_CARDS: ReadonlyArray<{ label: string; description: string; h
 
 /** The kinds of content that are reviewed before they go live. */
 export const UNPUBLISHED_KINDS = {
-  pages: { kind: "Page", name: "title", untitled: "Untitled page" },
-  projects: { kind: "Project", name: "name", untitled: "Untitled project" },
-  projectPages: { kind: "Project page", name: "title", untitled: "Untitled project page" },
-  readerDocuments: { kind: "Reader document", name: "title", untitled: "Untitled document" },
+  pages: { kind: "Page", plural: "Pages", name: "title", untitled: "Untitled page" },
+  projects: { kind: "Project", plural: "Projects", name: "name", untitled: "Untitled project" },
+  projectPages: { kind: "Project page", plural: "Project pages", name: "title", untitled: "Untitled project page" },
+  readerDocuments: { kind: "Reader document", plural: "Reader documents", name: "title", untitled: "Untitled document" },
 } as const;
 export type UnpublishedKind = keyof typeof UNPUBLISHED_KINDS;
 
@@ -56,15 +56,26 @@ export function newestUnpublished(rows: UnpublishedRow[], n: number): Unpublishe
   return [...rows].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0)).slice(0, n);
 }
 
+export type DraftsSummary = {
+  total: number;
+  neverPublished: number;
+  changesNotLive: number;
+  /** Every kind, in UNPUBLISHED_KINDS order; `href` opens that kind's drafts, or is null when there are none. */
+  byKind: Array<{ kind: UnpublishedKind; label: string; count: number; href: string | null }>;
+  /** The newest `n`, newest first. */
+  rows: UnpublishedRow[];
+};
+
 /**
- * The list and its count across every kind (2026-11-22). Each kind is read a
- * page at a time, so the count comes from each read's total, never from the
- * rows read; a missing or short total still counts what was listed.
+ * The Drafts panel's numbers (2026-11-24). Each kind's drafts are read in
+ * full, so every count comes from the rows themselves.
  */
-export function unpublishedSummary(
-  lists: ReadonlyArray<{ rows: UnpublishedRow[]; totalDocs?: number }>,
-  n: number,
-): { rows: UnpublishedRow[]; total: number } {
-  const total = lists.reduce((sum, { rows, totalDocs }) => sum + Math.max(totalDocs ?? 0, rows.length), 0);
-  return { rows: newestUnpublished(lists.flatMap((l) => l.rows), n), total };
+export function draftsSummary(lists: ReadonlyArray<{ kind: UnpublishedKind; rows: UnpublishedRow[] }>, n: number): DraftsSummary {
+  const all = lists.flatMap((l) => l.rows);
+  const neverPublished = all.filter((r) => r.neverPublished).length;
+  const byKind = (Object.keys(UNPUBLISHED_KINDS) as UnpublishedKind[]).map((kind) => {
+    const count = lists.filter((l) => l.kind === kind).reduce((sum, l) => sum + l.rows.length, 0);
+    return { kind, label: UNPUBLISHED_KINDS[kind].plural, count, href: count > 0 ? `/admin/collections/${kind}?where[_status][equals]=draft` : null };
+  });
+  return { total: all.length, neverPublished, changesNotLive: all.length - neverPublished, byKind, rows: newestUnpublished(all, n) };
 }
