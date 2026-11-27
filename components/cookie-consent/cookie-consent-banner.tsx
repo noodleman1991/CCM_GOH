@@ -22,7 +22,9 @@ export function CookieConsentBanner() {
     closePreferences,
   } = useCookieConsent()
   const [functional, setFunctional] = useState(false)
-  const [analytics, setAnalytics] = useState(true)
+  // Off until the visitor turns it on: this switch also starts PostHog, and a
+  // pre-ticked box is not valid consent under GDPR/ePrivacy.
+  const [analytics, setAnalytics] = useState(false)
 
   // Sync toggles with current consent when the preferences panel opens —
   // adjust-state-during-render (no effect, no cascading re-render).
