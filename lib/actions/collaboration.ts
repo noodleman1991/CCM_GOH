@@ -67,7 +67,7 @@ export async function createCollaboration(input: z.infer<typeof createSchema>): 
   captureAfterResponse({
     event: "collaboration_created",
     distinctId: actor.id,
-    properties: { visibility: parsed.data.visibility },
+    properties: { visibility: parsed.data.visibility, starter: parsed.data.starter ?? "none" },
   });
 
   revalidatePath("/collaborations");

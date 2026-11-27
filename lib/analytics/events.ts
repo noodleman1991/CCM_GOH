@@ -9,6 +9,8 @@
  * this community disclose mental-health context, and a person-linked event
  * stream is the wrong place for their words.
  */
+import type { StarterId } from "@/lib/collaboration/starters";
+
 export type ContentKind =
   | "case_study"
   | "lived_experience"
@@ -58,7 +60,8 @@ export type AnalyticsEvents = {
   rsvp_set: { event_id: string; status: "GOING" | "INTERESTED" | "NOT_GOING"; previous_status: string | null }; // server
   comment_posted: { target_kind: string; anonymous: boolean; has_mentions: boolean; is_reply: boolean }; // no text
   reaction_added: { target_kind: "comment" | "content"; reaction: string };
-  collaboration_created: { visibility: "MEMBERS" | "PUBLIC" };
+  /** `starter`: the kind of work the workspace was started for ("none" = a blank one). */
+  collaboration_created: { visibility: "MEMBERS" | "PUBLIC"; starter: StarterId | "none" };
   // onboarding funnel
   sign_up_completed: Record<string, never>; // server (Clerk webhook)
   onboarding_step_viewed: {

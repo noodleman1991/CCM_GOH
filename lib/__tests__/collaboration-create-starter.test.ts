@@ -38,6 +38,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 import { createCollaboration } from "@/lib/actions/collaboration";
+import { captureAfterResponse } from "@/lib/analytics/server";
 
 type SeedArg = { stages: string[]; tasks: { stage: number; title: string }[]; doc: { title: string } } | undefined;
 const seedOf = () => (seedWorkspace.mock.calls[0] as unknown as [unknown, string, string, SeedArg])[3];
@@ -62,6 +63,15 @@ describe("createCollaboration with an idea to start from", () => {
   it("uses the general seed without an idea", async () => {
     await createCollaboration({ title: "Plain", visibility: "MEMBERS" });
     expect(seedOf()).toBeUndefined();
+  });
+
+  it("says in analytics which kind of work the workspace started for", async () => {
+    await createCollaboration({ title: "Story", visibility: "MEMBERS", starter: "livedExperience" });
+    await createCollaboration({ title: "Plain", visibility: "PUBLIC" });
+    expect(vi.mocked(captureAfterResponse).mock.calls.map(([e]) => e.properties)).toEqual([
+      { visibility: "MEMBERS", starter: "livedExperience" },
+      { visibility: "PUBLIC", starter: "none" },
+    ]);
   });
 
   it("refuses an unknown idea before creating anything", async () => {
