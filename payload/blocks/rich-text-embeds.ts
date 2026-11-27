@@ -203,48 +203,68 @@ export const richTextStoryChart: Block = {
       admin: {
         rows: 5,
         description:
-          "Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below, draws the chart and empties this box.",
+          "Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the categories and series below, draws the chart and empties this box.",
       },
     },
     {
+      // Charts made before series existed keep their one list of rows (still
+      // drawn). Shown only on those charts, so new ones see Categories + Series.
       name: "data",
       type: "array",
-      label: "Data rows (single series — legacy)",
+      label: "Rows (older charts)",
+      labels: { singular: "Row", plural: "Rows" },
+      admin: {
+        condition: (_, sibling) => Array.isArray(sibling?.data) && sibling.data.length > 0,
+        description: "This chart was made with one list of names and numbers. It is still drawn from these rows; pasting data above replaces them.",
+      },
       fields: [
-        { name: "label", type: "text" },
-        { name: "value", type: "number" },
+        { name: "label", type: "text", label: "Name" },
+        { name: "value", type: "number", label: "Number" },
       ],
     },
-    { name: "labels", type: "text", hasMany: true, label: "Category labels" },
+    {
+      name: "labels",
+      type: "text",
+      hasMany: true,
+      label: "Categories",
+      admin: { description: "The names along the bottom (or around the pie), in order." },
+    },
     {
       name: "series",
       type: "array",
+      label: "Series",
+      labels: { singular: "Series", plural: "Series" },
+      admin: { description: "One line or set of bars each. Its numbers go in the same order as the categories." },
       fields: [
-        { name: "name", type: "text" },
-        { name: "values", type: "number", hasMany: true },
-        { name: "highlight", type: "checkbox", defaultValue: false },
+        { name: "name", type: "text", label: "Name" },
+        { name: "values", type: "number", hasMany: true, label: "Numbers" },
+        { name: "highlight", type: "checkbox", defaultValue: false, label: "Make it stand out" },
       ],
     },
     {
       name: "annotations",
       type: "array",
+      label: "Notes on the chart",
+      labels: { singular: "Note", plural: "Notes" },
       fields: [
-        { name: "atLabel", type: "text" },
-        { name: "text", type: "text", maxLength: 80 },
+        { name: "atLabel", type: "text", label: "At which category" },
+        { name: "text", type: "text", maxLength: 80, label: "Note" },
       ],
     },
     {
       name: "threshold",
       type: "group",
+      label: "Reference line",
+      admin: { description: "Optional: a line across the chart at one value, such as a target or an average." },
       fields: [
-        { name: "value", type: "number" },
-        { name: "label", type: "text" },
+        { name: "value", type: "number", label: "At" },
+        { name: "label", type: "text", label: "Label" },
       ],
     },
-    { name: "caption", type: "textarea" },
-    { name: "source", type: "text" },
-    { name: "sourceUrl", type: "text" },
-    { name: "alt", type: "textarea", admin: { description: "What the chart shows, for screen readers." } },
+    { name: "caption", type: "textarea", label: "Caption" },
+    { name: "source", type: "text", label: "Source" },
+    { name: "sourceUrl", type: "text", label: "Source link" },
+    { name: "alt", type: "textarea", label: "Description for screen readers", admin: { description: "What the chart shows, in a sentence or two." } },
     {
       name: "renderedSvg",
       type: "textarea",
@@ -255,9 +275,13 @@ export const richTextStoryChart: Block = {
     {
       name: "renderStatus",
       type: "select",
-      options: ["ok", "failed"],
+      label: "Drawn?",
+      options: [
+        { label: "Drawn", value: "ok" },
+        { label: "Couldn't be drawn", value: "failed" },
+      ],
       hooks: { beforeChange: [renderStatusHook] },
-      admin: { readOnly: true, description: '"failed" means the chart couldn\'t be drawn from the data, so the page leaves it out. Check the data rows.' },
+      admin: { readOnly: true, description: "\"Couldn't be drawn\" means the page leaves the chart out: check the categories and numbers." },
     },
   ],
 };
