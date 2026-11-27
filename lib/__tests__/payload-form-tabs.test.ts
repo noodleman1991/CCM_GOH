@@ -20,6 +20,11 @@ const STORED_BEFORE: Record<string, string[]> = {
   agendas: ["id", "sanityUpdatedAt", "title", "slug", "subtitle", "description", "coverImage", "files", "agendaType", "publishDate", "year", "organizations", "regionalCommunities", "tags", "projects", "totalDownloadCount", "featured", "accessLevel", "orderRank"],
 };
 
+/** Fields added on purpose after the move into tabs. */
+const ADDED_SINCE: Record<string, string[]> = {
+  pages: ["lastEditedBy"], // who saved it last, for the admin home's drafts list (2026-11-27)
+};
+
 const FORMS: Record<string, CollectionConfig> = {
   pages: Pages,
   newsPosts: NewsPosts,
@@ -48,7 +53,7 @@ function visible(fields: Field[]): AnyField[] {
 describe("tabbed forms (2026-11-20)", () => {
   it.each(entries)("%s keeps every field it stores — tabs move no data", (slug, config) => {
     const stored = flattenTopLevelFields(config.fields as never).map((f) => (f as { name?: string }).name).filter(Boolean);
-    expect([...stored].sort()).toEqual([...STORED_BEFORE[slug]].sort());
+    expect([...stored].sort()).toEqual([...STORED_BEFORE[slug], ...(ADDED_SINCE[slug] ?? [])].sort());
   });
 
   it.each(entries)("%s opens on its main tab, in unnamed tabs", (slug, config) => {
