@@ -24,10 +24,10 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { TablePreview as TablePreview_9498771f97955af229fd72f021958a12 } from '@/payload/components/table-preview'
-import { ChartDataPreview as ChartDataPreview_790a0111b6bb91f490dbe6275948dc35 } from '@/payload/components/chart-data-preview'
 import { SectionRowLabel as SectionRowLabel_a3836b4cc6000e04c6e944bb5c15f7a7 } from '@/payload/components/section-row-label'
 import { FeedPreview as FeedPreview_b30692c4dc1487013c633e1aa29d8f29 } from '@/payload/components/feed-preview'
 import { SectionFocus as SectionFocus_c928c5604af8f6bcfb1f70f4325f8de9 } from '@/payload/components/section-focus'
+import { ChartDataPreview as ChartDataPreview_790a0111b6bb91f490dbe6275948dc35 } from '@/payload/components/chart-data-preview'
 import { LeadPicker as LeadPicker_72ace8e6e197fc51142c6f19a5458a61 } from '@/payload/components/lead-picker'
 import { ModerationActions as ModerationActions_57f9ce9aedc9389a0e52a58f32510b64 } from '@/payload/components/moderation-actions'
 import { EnvironmentBanner as EnvironmentBanner_d11ece56180bfd6ba58eb0bed4d7de47 } from '@/payload/components/environment-banner'
@@ -71,10 +71,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/components/table-preview#TablePreview": TablePreview_9498771f97955af229fd72f021958a12,
-  "@/payload/components/chart-data-preview#ChartDataPreview": ChartDataPreview_790a0111b6bb91f490dbe6275948dc35,
   "@/payload/components/section-row-label#SectionRowLabel": SectionRowLabel_a3836b4cc6000e04c6e944bb5c15f7a7,
   "@/payload/components/feed-preview#FeedPreview": FeedPreview_b30692c4dc1487013c633e1aa29d8f29,
   "@/payload/components/section-focus#SectionFocus": SectionFocus_c928c5604af8f6bcfb1f70f4325f8de9,
+  "@/payload/components/chart-data-preview#ChartDataPreview": ChartDataPreview_790a0111b6bb91f490dbe6275948dc35,
   "@/payload/components/lead-picker#LeadPicker": LeadPicker_72ace8e6e197fc51142c6f19a5458a61,
   "@/payload/components/moderation-actions#ModerationActions": ModerationActions_57f9ce9aedc9389a0e52a58f32510b64,
   "@/payload/components/environment-banner#EnvironmentBanner": EnvironmentBanner_d11ece56180bfd6ba58eb0bed4d7de47,

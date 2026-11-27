@@ -278,6 +278,7 @@ export interface Page {
         | FormNewsletterBlock
         | LogoCloud1Block
         | Carousel2Block
+        | CommunityDirectoryBlock
       )[]
     | null;
   sectionsByLanguage?:
@@ -307,6 +308,7 @@ export interface Page {
         | FormNewsletterBlock
         | LogoCloud1Block
         | Carousel2Block
+        | CommunityDirectoryBlock
       )[]
     | null;
   meta_title?: string | null;
@@ -1289,6 +1291,9 @@ export interface CommunityHeaderBlock {
           | 'custom'
         )
       | null;
+    /**
+     * Custom: required. Otherwise optional — leave empty for the standard name in each language, or write your own. The chapter's link (e.g. #case-studies) stays the same either way.
+     */
     label?: string | null;
   };
   id?: string | null;
@@ -1641,11 +1646,14 @@ export interface ContentFeedBlock {
   count?: number | null;
   layout?: ('spotlight' | 'grid' | 'carousel' | 'list') | null;
   /**
-   * Showing one kind? The link goes to its page automatically. Showing several? Add your own link and text.
+   * Showing one kind? The link goes to its page automatically, and you can change its text. Showing several? Add your own link and text.
    */
   viewAll?: {
     show?: boolean | null;
     href?: string | null;
+    /**
+     * Leave empty for the standard words (e.g. “All case studies”). Needed when showing several kinds.
+     */
     label?: string | null;
   };
   /**
@@ -2461,6 +2469,15 @@ export interface CommunityCarouselBlock {
 export interface AtlasEmbedBlock {
   region: 'ssa' | 'nawa' | 'csa' | 'esea' | 'lac' | 'oce' | 'enam';
   showBreakdown?: boolean | null;
+  /**
+   * Leave empty for the standard “Explore this region”.
+   */
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * The link to the full atlas. Leave empty for the standard “Open the full Atlas”.
+   */
+  linkLabel?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'atlasEmbed';
@@ -3206,6 +3223,9 @@ export interface CommunityMembersBlock {
           | 'custom'
         )
       | null;
+    /**
+     * Custom: required. Otherwise optional — leave empty for the standard name in each language, or write your own. The chapter's link (e.g. #case-studies) stays the same either way.
+     */
     label?: string | null;
   };
   id?: string | null;
@@ -3241,6 +3261,21 @@ export interface GridNewsBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'gridNews';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommunityDirectoryBlock".
+ */
+export interface CommunityDirectoryBlock {
+  /**
+   * Names, taglines and pictures come from each community's own page in the CMS.
+   */
+  group: 'regional' | 'shared';
+  heading?: string | null;
+  intro?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'communityDirectory';
 }
 /**
  * Communities of shared experience — Indigenous communities, Youth, Small farmers & fisher peoples: their details and their pages.
@@ -4282,6 +4317,7 @@ export interface PagesSelect<T extends boolean = true> {
         formNewsletter?: T | FormNewsletterBlockSelect<T>;
         logoCloud1?: T | LogoCloud1BlockSelect<T>;
         carousel2?: T | Carousel2BlockSelect<T>;
+        communityDirectory?: T | CommunityDirectoryBlockSelect<T>;
       };
   sectionsByLanguage?:
     | T
@@ -4311,6 +4347,7 @@ export interface PagesSelect<T extends boolean = true> {
         formNewsletter?: T | FormNewsletterBlockSelect<T>;
         logoCloud1?: T | LogoCloud1BlockSelect<T>;
         carousel2?: T | Carousel2BlockSelect<T>;
+        communityDirectory?: T | CommunityDirectoryBlockSelect<T>;
       };
   meta_title?: T;
   meta_description?: T;
@@ -4923,6 +4960,9 @@ export interface RegionMapBlockSelect<T extends boolean = true> {
 export interface AtlasEmbedBlockSelect<T extends boolean = true> {
   region?: T;
   showBreakdown?: T;
+  heading?: T;
+  intro?: T;
+  linkLabel?: T;
   id?: T;
   blockName?: T;
 }
@@ -5124,6 +5164,17 @@ export interface CommunityCarouselBlockSelect<T extends boolean = true> {
       };
   autoplay?: T;
   speed?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommunityDirectoryBlock_select".
+ */
+export interface CommunityDirectoryBlockSelect<T extends boolean = true> {
+  group?: T;
+  heading?: T;
+  intro?: T;
   id?: T;
   blockName?: T;
 }
