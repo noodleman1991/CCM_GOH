@@ -17,6 +17,8 @@ import { PeopleSection } from "@/components/forms/case-study/people-section";
 import { WhereSection, type CommunityOption } from "@/components/forms/case-study/where-section";
 import { ReviewStep } from "@/components/forms/case-study/review-step";
 import { DraftStatusLine, SubmitActions } from "@/components/forms/case-study/submit-bar";
+import { useSubmissionStarted } from "@/lib/analytics/use-submission-started";
+import { track } from "@/lib/analytics/events";
 import { clearLocalDraft, localDraftKey, readLocalDraft, useCaseStudyDraft, type LocalDraft } from "@/components/forms/case-study/use-case-study-draft";
 import { emptyValues, fromStored, hasAnything, setAt, type CaseStudyValues } from "@/components/forms/case-study/values";
 import { useFormErrors } from "@/components/forms/errors/use-form-errors";
@@ -132,6 +134,30 @@ export default function ImprovedCaseStudyForm({
   const draft = useCaseStudyDraft({
     values, hydrated, worthSaving: Boolean(draftId || editId || hasAnything(values)), locale, draftId, setDraftId, editId,
   });
+
+  // Analytics (Slice 11). `submission_draft_saved` fires when a NEW draft gets
+  // its server id — the first save, not each autosave. A draft reopened from
+  // the dashboard already has an id at hydration and stays silent.
+  const markStarted = useSubmissionStarted("case_study", Boolean(editId));
+  const draftIdAtHydration = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!hydrated) return;
+    if (draftIdAtHydration.current === undefined) {
+      draftIdAtHydration.current = draftId;
+      return;
+    }
+    if (draftId && !draftIdAtHydration.current && !editId) {
+      draftIdAtHydration.current = draftId;
+      const required = items.filter((i) => i.severity === "required");
+      void track("submission_draft_saved", {
+        kind: "case_study",
+        required_done: required.filter((i) => i.done).length,
+        required_total: required.length,
+      });
+    }
+    // `items` is derived from values each render; only the id transition matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, draftId, editId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -273,7 +299,7 @@ export default function ImprovedCaseStudyForm({
   const sectionProps = { values, set, errors, leave, describedBy };
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-10 pb-28 lg:pb-10">
+    <div className="mx-auto flex max-w-6xl gap-10 pb-28 lg:pb-10" onInputCapture={markStarted}>
       <main className="min-w-0 flex-1">
         <header>
           <h1 className="font-heading text-2xl font-bold text-ccm-midnight">{t("title")}</h1>

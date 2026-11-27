@@ -16,6 +16,8 @@ import PortableTextRenderer from "@/components/portable-text-renderer";
 import { JsonLd, articleJsonLd } from "@/lib/seo/json-ld";
 import { FollowButton } from "@/components/follow/follow-button";
 import { siteUrl } from "@/lib/seo/site-url"
+import { ContentViewed } from "@/components/analytics/content-viewed";
+import { contentBackendFor } from "@/lib/content/backend";
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
 import { ReadingLayout } from "@/components/reading/reading-layout";
 import { extractToc } from "@/lib/portable-text-headings";
@@ -93,6 +95,7 @@ export default async function LivedExperiencePage({
       }
     >
       <StaffEditLink collection="livedExperiences" id={String(le._id ?? "")} from={`/${locale}/lived-experiences/${slug}`} />
+      <ContentViewed kind="lived_experience" contentId={String(le._id ?? "")} backend={contentBackendFor("lived-experiences")} />
       <JsonLd
         data={articleJsonLd({
           title: title || "Lived experience",

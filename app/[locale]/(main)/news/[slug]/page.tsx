@@ -20,6 +20,8 @@ import { CommentIsland } from '@/components/comments/comment-island'
 import { JsonLd, articleJsonLd } from '@/lib/seo/json-ld'
 import { FollowButton } from "@/components/follow/follow-button";
 import { absoluteUrl, siteUrl } from "@/lib/seo/site-url"
+import { ContentViewed } from "@/components/analytics/content-viewed";
+import { contentBackendFor } from "@/lib/content/backend";
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
 import { SafeCoverImage } from "@/components/content/safe-cover-image";
 import { ReadingLayout } from "@/components/reading/reading-layout";
@@ -174,6 +176,7 @@ export default async function NewsDetailPage({
       }
     >
       <StaffEditLink collection="newsPosts" id={String(newsPost._id ?? "")} from={`/${locale}/news/${slug}`} />
+      <ContentViewed kind="news" contentId={String(newsPost._id ?? "")} backend={contentBackendFor("news")} />
       <JsonLd
         data={articleJsonLd({
           title,

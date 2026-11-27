@@ -41,7 +41,9 @@ export type AnalyticsEvents = {
   atlas_filter_applied: { facet: "region" | "type" | "when" | "topic"; values_count: number };
   // submissions
   submission_started: { kind: SubmissionKind };
-  submission_draft_saved: { kind: "case_study"; step: number };
+  // First server save of a NEW draft (not every autosave): how far along the
+  // "what's left" checklist the person was when they chose to keep it.
+  submission_draft_saved: { kind: "case_study"; required_done: number; required_total: number };
   submission_submitted: { kind: SubmissionKind; is_resubmission: boolean; has_image: boolean }; // server
   submission_moderated: {
     kind: string;
@@ -84,13 +86,15 @@ export function assertAllowedProperties(event: string, props: Record<string, unk
 }
 
 /**
- * Browser-side capture. A no-op on the server and before consent (the client
- * module returns null until loaded). Returns the completion so tests can
- * await it; callers fire and forget.
+ * Browser-side capture. A no-op on the server and without consent. An event
+ * fired on mount, before the SDK has loaded, waits in the client module's
+ * early queue and is sent only if the visitor's STORED choice already allows
+ * analytics (lib/analytics/client.ts `settleEarlyQueue`). Returns the
+ * completion so tests can await it; callers fire and forget.
  */
 export async function track<E extends AnalyticsEventName>(event: E, props: AnalyticsEvents[E]): Promise<void> {
   if (typeof window === "undefined") return;
   if (process.env.NODE_ENV !== "production") assertAllowedProperties(event, props as Record<string, unknown>);
-  const { getPostHog } = await import("@/lib/analytics/client");
-  getPostHog()?.capture(event, props as Record<string, unknown>);
+  const { captureOrQueue } = await import("@/lib/analytics/client");
+  captureOrQueue(event, props as Record<string, unknown>);
 }

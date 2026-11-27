@@ -16,6 +16,7 @@ import { r2Configured, copyObject, deleteObject, rekeyForVisibility } from "@/li
 import { getCollaborationAccessFor } from "@/lib/collaboration/access-server";
 import { LIMITS } from "@/lib/validation/limits";
 import { lengthProblem } from "@/lib/collaboration/errors";
+import { captureAfterResponse } from "@/lib/analytics/server";
 
 type Result<T = unknown> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -62,6 +63,12 @@ export async function createCollaboration(input: z.infer<typeof createSchema>): 
   } catch {
     // Seeding is convenience-only; the workspace is the source of truth.
   }
+
+  captureAfterResponse({
+    event: "collaboration_created",
+    distinctId: actor.id,
+    properties: { visibility: parsed.data.visibility },
+  });
 
   revalidatePath("/collaborations");
   return { ok: true, id: collab.id };

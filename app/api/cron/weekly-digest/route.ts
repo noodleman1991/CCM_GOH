@@ -3,6 +3,7 @@ import { prisma, safeQuery } from "@/lib/prisma";
 import { sendWeeklyDigestEmail } from "@/lib/notifications/email";
 import { bearerMatches } from "@/lib/auth/bearer";
 import { reportError } from "@/lib/errors/report";
+import { captureServer } from "@/lib/analytics/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -125,5 +126,8 @@ export async function GET(req: NextRequest) {
 
   const summary = { users: byUser.size, sent, skipped, failed };
   console.log("[weekly-digest]", summary);
+  // One anonymous event per run, so traffic spikes can be lined up with sends.
+  // Awaited (captureServer never throws): a cron has no response to hide behind.
+  await captureServer({ event: "weekly_digest_sent", properties: { recipients: sent, failed } });
   return NextResponse.json(summary);
 }

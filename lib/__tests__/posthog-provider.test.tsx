@@ -19,6 +19,7 @@ vi.mock("@/lib/analytics/client", () => ({
   unloadPostHog,
   getPostHog: () => (loadPostHog.mock.calls.length > 0 ? ph : null),
   posthogEnabled: () => true,
+  settleEarlyQueue: vi.fn(),
 }));
 vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth }));
 vi.mock("next-intl", () => ({ useLocale: () => "ar" }));

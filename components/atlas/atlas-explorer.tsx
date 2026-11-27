@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { useTranslations, useLocale } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
+import { track } from '@/lib/analytics/events'
 import { FilterChip } from '@/components/ui/filter-chip'
 import { FilterRow, FilterRowGroup } from '@/components/atlas/atlas-filters'
 import { SearchInput } from '@/components/ui/search-input'
@@ -149,6 +150,33 @@ export function AtlasExplorer({
   // Locked mode (Task 9's embed) has no URL region state — pins must key off
   // the locked region directly rather than the URL-derived `selected`.
   const effectiveRegion = lockedRegion ?? selected
+
+  // Product analytics (Slice 11): `atlas_filter_applied` once per facet that
+  // changed, read off the URL state so chips, map clicks and back/forward all
+  // count alike. Counts only — slugs and the search text never leave. The
+  // first render (a deep link) is a pageview, not a filter, and is skipped.
+  const facetSnapshot = useMemo(
+    () => ({
+      region: { key: selected ?? '', count: selected ? 1 : 0 },
+      type: { key: layers.join(','), count: layers.length },
+      when: { key: when ?? '', count: when ? 1 : 0 },
+      topic: {
+        key: [...tagFilter.themes, '|', ...tagFilter.communities].join(','),
+        count: tagFilter.themes.length + tagFilter.communities.length,
+      },
+    }),
+    [selected, layers, when, tagFilter]
+  )
+  const prevFacetsRef = useRef(facetSnapshot)
+  useEffect(() => {
+    const prev = prevFacetsRef.current
+    prevFacetsRef.current = facetSnapshot
+    for (const facet of ['region', 'type', 'when', 'topic'] as const) {
+      if (prev[facet].key !== facetSnapshot[facet].key) {
+        void track('atlas_filter_applied', { facet, values_count: facetSnapshot[facet].count })
+      }
+    }
+  }, [facetSnapshot])
 
   const [active, setActive] = useState<RegionCode | null>(null)
   const [openCluster, setOpenCluster] = useState<PinCluster | null>(null)

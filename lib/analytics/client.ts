@@ -106,6 +106,37 @@ export function unloadPostHog(): void {
   }
 }
 
+/**
+ * Events fired before the stored consent choice has been read (a component's
+ * mount effect runs before the provider has even looked at localStorage, let
+ * alone loaded the SDK). Held in memory, bounded, and released by
+ * `settleEarlyQueue` exactly once per page load:
+ *  - stored choice already "analytics: yes" → sent once the SDK is up;
+ *  - no choice yet, a decline, or no key   → discarded.
+ * A fresh "Accept" in the banner therefore never releases anything that
+ * happened before the click.
+ */
+const EARLY_QUEUE_MAX = 50;
+let earlyQueue: Array<[string, Record<string, unknown>]> | null = [];
+
+export function captureOrQueue(event: string, props: Record<string, unknown>): void {
+  const live = getPostHog();
+  if (live) return void live.capture(event, props);
+  if (earlyQueue && earlyQueue.length < EARLY_QUEUE_MAX) earlyQueue.push([event, props]);
+}
+
+export function settleEarlyQueue(send: boolean): void {
+  const queued = earlyQueue ?? [];
+  earlyQueue = null;
+  const live = send ? getPostHog() : null;
+  if (live) for (const [event, props] of queued) live.capture(event, props);
+}
+
+/** Test hook: a fresh page load. */
+export function resetEarlyQueueForTests(): void {
+  earlyQueue = [];
+}
+
 /** The live instance, or null when not loaded or opted out. */
 export function getPostHog(): PostHog | null {
   return ph && !ph.has_opted_out_capturing() ? ph : null;

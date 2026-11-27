@@ -20,6 +20,7 @@ import { getDocsChapters, getDocsChapter } from "@/lib/content/system";
 import { ReaderNav } from "@/components/reader/reader-nav";
 import { ReaderToc } from "@/components/reader/reader-toc";
 import { ReaderFootnotes } from "@/components/reader/reader-footnotes";
+import { ReaderAnalytics } from "@/components/reader/reader-analytics";
 import { extractToc, extractFootnotes, stripLeadingTitleHeading } from "@/lib/portable-text-headings";
 import { readerHref } from "@/lib/reader/resolve-path";
 import { locateReader as locate } from "@/lib/reader/locate";
@@ -147,7 +148,8 @@ export default async function ReaderPage({
         {/* Chapter nav — drawer on mobile, sticky sidebar at lg */}
         <ReaderNav chapters={chapters} currentSlug={currentSlug} doc={doc} />
 
-        <article className="min-w-0">
+        <article id="reader-article" className="min-w-0">
+          <ReaderAnalytics targetId="reader-article" contentId={`${doc}/${currentSlug}`} language={locale} />
           <div className="mx-auto max-w-prose">
             <p className="text-xs font-semibold uppercase tracking-wider text-ccm-water">
               {idx + 1}. <bdi>{documentTitle}</bdi>

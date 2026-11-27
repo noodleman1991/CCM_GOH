@@ -7,7 +7,7 @@ import type { PostHog } from "posthog-js";
 import { useCookieConsent } from "@/components/cookie-consent/cookie-consent-provider";
 import { rtlLocales } from "@/i18n/routing";
 import { posthogAllowed } from "@/lib/analytics/consent";
-import { getPostHog, loadPostHog, posthogEnabled, unloadPostHog } from "@/lib/analytics/client";
+import { getPostHog, loadPostHog, posthogEnabled, settleEarlyQueue, unloadPostHog } from "@/lib/analytics/client";
 import { PostHogPageview } from "./posthog-pageview";
 
 /**
@@ -63,6 +63,19 @@ export function PostHogProvider() {
       cancelled = true;
     };
   }, [enabled, allowed, locale, dir]);
+
+  // 1b. The early queue (mount-time events fired before the SDK existed) is
+  // settled on the FIRST decided frame only: released if the stored choice
+  // already allowed analytics, discarded otherwise. Declared after (1) so a
+  // stored "yes" has its load in flight by the time this runs.
+  const decided = consent !== null || !hasConsented;
+  const queueSettled = useRef(false);
+  useEffect(() => {
+    if (queueSettled.current || !decided) return;
+    queueSettled.current = true;
+    if (!enabled || !allowed) return settleEarlyQueue(false);
+    void (loading.current ?? Promise.resolve(null)).then(() => settleEarlyQueue(true));
+  }, [decided, enabled, allowed]);
 
   // 2. identity — after the load above has resolved.
   const prevUser = useRef<string | null>(null);

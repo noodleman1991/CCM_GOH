@@ -21,6 +21,7 @@ import { LIMITS } from "@/lib/validation/limits";
 import { localInputToIso, zoneLabel } from "@/lib/events/local-time";
 import type { EditableEvent } from "@/lib/events/edit";
 import { cn } from "@/lib/utils";
+import { useSubmissionStarted } from "@/lib/analytics/use-submission-started";
 
 type Mode = "online" | "in_person" | "hybrid";
 type Origin = "ccm" | "external";
@@ -118,6 +119,7 @@ export function SuggestForm({
   workspaceId?: string | null;
 }) {
   const t = useTranslations("events.suggest");
+  const markStarted = useSubmissionStarted("event", Boolean(editDoc));
   const tErrors = useTranslations("forms.errors");
   const locale = useLocale();
   const router = useRouter();
@@ -201,7 +203,7 @@ export function SuggestForm({
   const field = (path: string) => ({ id: fieldId(path), onBlur: () => leave(path), ...describedBy(path) });
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onInputCapture={markStarted} onSubmit={submit} noValidate className="space-y-5">
       {editDoc && <ReviewContext status={editDoc.status} reviewNotes={editDoc.reviewNotes} />}
 
       <Section title={t("whatTitle")} hint={t("whatHint")}>

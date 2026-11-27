@@ -27,6 +27,7 @@ const { fake, calls } = vi.hoisted(() => {
     },
     has_opted_out_capturing: () => optedOut,
     reset: rec("reset"),
+    capture: rec("capture"),
     persistence: { clear: rec("persistence.clear") },
     sessionPersistence: { clear: rec("sessionPersistence.clear") },
   };
@@ -88,5 +89,42 @@ describe("unloadPostHog", () => {
     await loadPostHog({ locale: "en", dir: "ltr" });
     expect(calls.opt_in_capturing).toHaveLength(before + 1);
     expect(getPostHog()).not.toBeNull();
+  });
+});
+
+describe("early queue (mount-time events before the SDK has loaded)", () => {
+  // A fresh module per test = a fresh page load: no instance, queue open.
+  const fresh = async () => {
+    vi.resetModules();
+    return import("@/lib/analytics/client");
+  };
+
+  it("releases queued events once a STORED yes has loaded the SDK", async () => {
+    const c = await fresh();
+    c.captureOrQueue("reader_opened", { content_id: "a" });
+    expect(calls.capture ?? []).toHaveLength(0);
+    await c.loadPostHog({ locale: "en", dir: "ltr" });
+    c.settleEarlyQueue(true);
+    expect(calls.capture).toEqual([["reader_opened", { content_id: "a" }]]);
+    c.settleEarlyQueue(true); // once only
+    expect(calls.capture).toHaveLength(1);
+  });
+
+  it("discards them on no choice / decline, and stops queueing after that", async () => {
+    const c = await fresh();
+    c.captureOrQueue("content_viewed", { content_id: "b" });
+    c.settleEarlyQueue(false);
+    c.captureOrQueue("content_viewed", { content_id: "c" }); // e.g. before a fresh Accept
+    await c.loadPostHog({ locale: "en", dir: "ltr" }); // the banner's Accept
+    c.settleEarlyQueue(true);
+    expect(calls.capture ?? []).toHaveLength(0);
+  });
+
+  it("is bounded", async () => {
+    const c = await fresh();
+    for (let i = 0; i < 80; i++) c.captureOrQueue("reader_progress", { i });
+    await c.loadPostHog({ locale: "en", dir: "ltr" });
+    c.settleEarlyQueue(true);
+    expect(calls.capture).toHaveLength(50);
   });
 });

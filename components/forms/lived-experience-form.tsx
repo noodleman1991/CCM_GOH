@@ -36,6 +36,7 @@ import type { z } from "zod"
 import { LIMITS } from "@/lib/validation/limits"
 import { CharCounter } from "@/components/ui/char-counter"
 import { TagSuggestions } from "@/components/forms/tag-suggestions"
+import { useSubmissionStarted } from "@/lib/analytics/use-submission-started"
 
 // Use the schema's INPUT type for the form (fields with .default are optional
 // on input), avoiding the zodResolver input/output generics mismatch.
@@ -57,6 +58,7 @@ export function LivedExperienceForm({
   editDoc?: EditableLivedExperience | null
 }) {
   const t = useTranslations("livedExperienceSubmission")
+  const markStarted = useSubmissionStarted("lived_experience", Boolean(editDoc))
   const locale = useLocale() as "en" | "es" | "fr" | "ar"
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
@@ -182,7 +184,7 @@ export function LivedExperienceForm({
       {editDoc && <ReviewContext status={editDoc.status} reviewNotes={editDoc.reviewNotes} />}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onInputCapture={markStarted} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>{t("story.title")}</CardTitle>

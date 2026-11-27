@@ -20,6 +20,8 @@ import { heading } from '@/lib/design-tokens'
 import { sortedTags, normalizeTagColor } from '@/lib/tags'
 import { siteUrl } from '@/lib/seo/site-url'
 import { OriginalLanguageNote } from '@/components/case-studies/original-language-note'
+import { ContentViewed } from "@/components/analytics/content-viewed";
+import { contentBackendFor } from "@/lib/content/backend";
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
 import { ReadingLayout } from "@/components/reading/reading-layout";
 import { ReaderToc } from "@/components/reader/reader-toc";
@@ -114,6 +116,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
       }
     >
       <StaffEditLink collection="caseStudies" id={String(caseStudy._id ?? "")} from={`/${locale}/research-and-action/case-studies/${slug}`} />
+      <ContentViewed kind="case_study" contentId={String(caseStudy._id ?? "")} backend={contentBackendFor("case-studies")} />
       <JsonLd
         data={articleJsonLd({
           title,

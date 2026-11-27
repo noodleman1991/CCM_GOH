@@ -13,6 +13,8 @@ import { ShareButton } from "@/components/events/share-button";
 import { CommentIsland } from "@/components/comments/comment-island";
 import { JsonLd, eventJsonLd } from "@/lib/seo/json-ld";
 import { siteUrl } from "@/lib/seo/site-url"
+import { ContentViewed } from "@/components/analytics/content-viewed";
+import { contentBackendFor } from "@/lib/content/backend";
 import { StaffEditLink } from "@/components/cms/staff-edit-link";
 import { BackLink } from "@/components/ui/back-link";
 import { LocalWhen } from "@/components/events/local-when";
@@ -81,6 +83,7 @@ export default async function EventPage({
     >
       <BackLink href="/events" label={t("suggest.back")} />
       <StaffEditLink collection="events" id={String(event._id ?? "")} from={`/${locale}/events/${slug}`} />
+      <ContentViewed kind="event" contentId={String(event._id ?? "")} backend={contentBackendFor("discovery")} />
       <JsonLd
         data={eventJsonLd({
           name: event.title,

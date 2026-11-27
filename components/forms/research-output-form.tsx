@@ -34,6 +34,7 @@ import { LIMITS } from "@/lib/validation/limits";
 import { CharCounter } from "@/components/ui/char-counter"
 import { enumLabel } from "@/lib/i18n/labels"
 import { TagSuggestions } from "@/components/forms/tag-suggestions"
+import { useSubmissionStarted } from "@/lib/analytics/use-submission-started"
 
 type Tag = { _id: string; label: Record<string, string>; value?: { current: string } }
 type Community = { _id: string; name: Record<string, string>; slug?: { current: string } }
@@ -56,6 +57,7 @@ export function ResearchOutputForm({
   editDoc?: EditableResearchOutput | null
 }) {
   const t = useTranslations("researchOutputSubmission")
+  const markStarted = useSubmissionStarted("research_output", Boolean(editDoc))
   const locale = useLocale() as "en" | "es" | "fr" | "ar"
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
@@ -167,7 +169,7 @@ export function ResearchOutputForm({
       {editDoc && <ReviewContext status={editDoc.status} reviewNotes={editDoc.reviewNotes} />}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onInputCapture={markStarted} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>{t("about.title")}</CardTitle>

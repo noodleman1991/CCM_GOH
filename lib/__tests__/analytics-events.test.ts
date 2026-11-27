@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "v
 const capture = vi.fn();
 vi.mock("@/lib/analytics/client", () => ({
   getPostHog: () => ({ capture }),
+  captureOrQueue: (event: string, props: unknown) => capture(event, props),
 }));
 
 import { track, type AnalyticsEvents } from "@/lib/analytics/events";

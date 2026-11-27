@@ -143,6 +143,19 @@ function RegionChip({ code }: { code: string }) {
   )
 }
 
+/**
+ * `search_result_clicked` (Slice 11) by delegation on the hit list, so the
+ * cards keep their own markup. Position is 1-based; the id is the Algolia
+ * objectID — never the title.
+ */
+function trackHitClick(e: React.MouseEvent<HTMLElement>, scope: string, ids: string[]) {
+  const target = e.target as Element
+  if (!target.closest('a')) return
+  const i = Array.from(e.currentTarget.children).findIndex((c) => c.contains(target))
+  if (i < 0 || !ids[i]) return
+  void track('search_result_clicked', { scope, position: i + 1, object_id: ids[i] })
+}
+
 function ContentHits({
   type,
   onCount,
@@ -159,9 +172,12 @@ function ContentHits({
   const fmtDate = (ts?: number) =>
     ts ? new Date(ts).toLocaleDateString(locale, { year: 'numeric', month: 'short' }) : null
 
+  const shown = hits.slice(0, PREVIEW_COUNT)
+  const scope = type === 'case-studies' ? 'case_studies' : type
+
   return (
-    <div className="space-y-3">
-      {hits.slice(0, PREVIEW_COUNT).map((raw) => {
+    <div className="space-y-3" onClickCapture={(e) => trackHitClick(e, scope, shown.map((h) => h.objectID))}>
+      {shown.map((raw) => {
         if (type === 'case-studies') {
           const hit = raw as unknown as CaseStudySearchRecord
           const author = hit.authors?.[0]?.name
@@ -221,9 +237,11 @@ function PeopleHits({ onCount }: { onCount: (n: number) => void }) {
 
   const tidy = (s: string) => s.replace(/_/g, ' ').toLowerCase()
 
+  const shown = hits.slice(0, PREVIEW_COUNT)
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {hits.slice(0, PREVIEW_COUNT).map((raw) => {
+    <div className="grid gap-3 sm:grid-cols-2" onClickCapture={(e) => trackHitClick(e, 'users', shown.map((h) => h.objectID))}>
+      {shown.map((raw) => {
         const hit = raw as unknown as UserSearchRecord
         const item: TypedCardItem = {
           type: 'person',
