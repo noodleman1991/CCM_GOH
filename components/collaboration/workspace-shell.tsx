@@ -87,7 +87,16 @@ type CollabProps = {
 type PlanStageProp = {
   id: string;
   title: string;
-  tasks: { id: string; title: string; description: string | null; status: "TODO" | "IN_PROGRESS" | "DONE"; assigneeId: string | null }[];
+  tasks: {
+    id: string;
+    title: string;
+    description: string | null;
+    status: "TODO" | "IN_PROGRESS" | "DONE";
+    assigneeId: string | null;
+    /** "YYYY-MM-DD" or null. */
+    dueDate: string | null;
+    commentCount: number;
+  }[];
 };
 
 type DocProp = { id: string; title: string; content: unknown; updatedAt: string };
@@ -100,6 +109,7 @@ type AttentionProp = {
   detail: string | null;
   tab: string;
   href: string;
+  dueDate?: string | null;
 };
 
 type Confirm = "leave" | "archive" | "visibility" | null;
@@ -416,9 +426,11 @@ export function WorkspaceShell({
               collaborationId={collaboration.id}
               initialStages={planStages}
               canEdit={canEdit}
-              members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name, image: m.image }))}
+              canComment={(canEdit || myRole === "COMMENTER") && !archived}
+              members={collaboration.members.map((m) => ({ userId: m.userId, name: m.name, image: m.image, username: m.username }))}
               viewerId={viewerId}
               openTaskId={focus.task ?? null}
+              focusMessageId={focus.msg ?? null}
               onOpenTask={(taskId) => go("plan", taskId ? { task: taskId } : {}, { replace: !taskId })}
             />
           )}

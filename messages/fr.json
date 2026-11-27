@@ -325,7 +325,8 @@
       "THREAD_REPLY": "Nouvelle réponse dans une discussion",
       "MEMBER_JOINED": "Un nouveau membre a rejoint",
       "FOLLOWED_PUBLISH": "Nouveauté de quelqu'un que vous suivez",
-      "EVENT_REMINDER": "Rappel d'événement"
+      "EVENT_REMINDER": "Rappel d'événement",
+      "TASK_COMMENT": "Commentaire sur votre tâche"
     },
     "contributions": {
       "title": "Mes contributions",
@@ -416,7 +417,11 @@
       "findEvent": "Trouver un événement",
       "shareWork": "Partager votre travail",
       "findPeople": "Trouver des personnes",
-      "newTab": "(s'ouvre dans un nouvel onglet)"
+      "newTab": "(s'ouvre dans un nouvel onglet)",
+      "taskDueToday": "Pour aujourd'hui",
+      "taskDueTomorrow": "Pour demain",
+      "taskOverdue": "En retard",
+      "taskDue": "Échéance : {date}"
     },
     "events": {
       "going": "Vous y allez",
@@ -602,7 +607,7 @@
     "deleteTask": "Supprimer la tâche",
     "stageComplete": "Étape terminée",
     "dragTask": "Glisser pour réordonner",
-    "subtitle": "Les étapes sont les grandes phases de votre projet. Faites glisser les tâches de l'une à l'autre, et ouvrez-en une pour l'attribuer, ajouter des notes ou la marquer comme faite.",
+    "subtitle": "Les étapes sont les grandes phases de votre projet. Faites glisser les tâches de l'une à l'autre, et ouvrez-en une pour l'attribuer, lui donner une échéance, ajouter des notes, en discuter ou la marquer comme faite.",
     "emptyTitle": "Aucune étape pour le moment",
     "emptyBody": "Ajoutez votre première étape (p. ex. Exploration, Rédaction, Relecture) pour commencer à suivre le travail.",
     "unassigned": "Non attribué",
@@ -636,7 +641,7 @@
     "cancel": "Annuler",
     "taskGoneTitle": "Tâche introuvable",
     "taskGone": "Elle a peut-être été supprimée, ou le lien vient d'un autre espace de travail.",
-    "panelDescription": "Détails de la tâche : statut, responsable, étape et notes.",
+    "panelDescription": "Détails de la tâche : statut, responsable, étape, échéance, notes et commentaires.",
     "statusLabel": "Statut",
     "assigneeLabel": "Responsable",
     "assignToMe": "Me l'attribuer",
@@ -645,13 +650,27 @@
     "linkCopied": "Lien copié",
     "linkCopyFailed": "Impossible de copier le lien.",
     "deleteTaskTitle": "Supprimer cette tâche ?",
-    "deleteTaskBody": "« {title} » et ses notes disparaîtront pour toute l'équipe. Action irréversible.",
+    "deleteTaskBody": "« {title} », ses notes et ses commentaires disparaîtront pour toute l'équipe. Action irréversible.",
     "notesLabel": "Notes",
     "notesSaving": "Enregistrement…",
     "notesSaved": "Enregistré",
     "notesPlaceholder": "Détails, liens, à quoi ressemble « fait »…",
     "notesHint": "S'enregistre quand vous cliquez ailleurs. @utilisateur prévient un membre de l'équipe.",
-    "noNotes": "Pas encore de notes."
+    "noNotes": "Pas encore de notes.",
+    "dueLabel": "Échéance",
+    "commentsLabel": "Commentaires",
+    "commentCount": "{count, plural, one {# commentaire} other {# commentaires}}",
+    "due": {
+      "today": "Pour aujourd'hui",
+      "tomorrow": "Pour demain",
+      "overdue": "En retard · {date}",
+      "title": "Échéance : {date}",
+      "none": "Pas de date",
+      "pickToday": "Aujourd'hui",
+      "pickTomorrow": "Demain",
+      "pickNextWeek": "Semaine prochaine",
+      "clear": "Effacer"
+    }
   },
   "follow": {
     "follow": "Suivre",
@@ -704,10 +723,12 @@
       "rsvpGoing": "Vous participez à « {title} » — {when}",
       "contactAcceptedConnected": "a accepté votre demande — vous trouverez son e-mail sur son profil",
       "outcome": "{status, select, approved {« {title} » est publié} revision {« {title} » a besoin de quelques modifications} rejected {« {title} » n'a pas été retenu} other {« {title} » a été mis à jour}}",
-      "newEventInRegion": "Nouvel événement en {region} : « {title} »"
+      "newEventInRegion": "Nouvel événement en {region} : « {title} »",
+      "taskDue": "« {title} » est à rendre le {day}"
     },
     "unreadCount": "{count, plural, one {# notification non lue} other {# notifications non lues}}",
-    "view": "Voir"
+    "view": "Voir",
+    "taskComment": "a commenté une tâche à laquelle vous participez"
   },
   "dates": {
     "today": "Aujourd'hui",
@@ -3548,7 +3569,16 @@
     "cancelReply": "Annuler la réponse",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
-    "composerHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne · @ pour mentionner"
+    "composerHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne · @ pour mentionner",
+    "task": {
+      "messages": "Commentaires",
+      "emptyTitle": "Pas encore de commentaires.",
+      "emptyBody": "Posez une question, donnez des nouvelles ou dites ce qui bloque.",
+      "emptyBodyReadOnly": "Quand l'équipe parlera de cette tâche, les commentaires apparaîtront ici.",
+      "readOnly": "Vous pouvez lire les commentaires. Demandez à un·e responsable de l'espace l'accès commentaire pour participer.",
+      "placeholder": "Écrire un commentaire…",
+      "unavailable": "Ces commentaires ne sont pas disponibles."
+    }
   },
   "threads": {
     "subtitle": "Les fils sont des conversations sur un seul sujet : une décision, le point hebdomadaire, ce que vous avez entendu sur le terrain.",

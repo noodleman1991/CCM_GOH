@@ -5,7 +5,8 @@ import { redirect } from "@/i18n/navigation";
 import { getCollaborationAccessFor } from "@/lib/collaboration/access-server";
 import { auth } from "@clerk/nextjs/server";
 import { getTranslations, getLocale } from "next-intl/server";
-import { getCollaboration, getPlan, getDocs, getOutputs, refreshOutputStatuses, getActivity } from "@/lib/collaboration/service";
+import { getCollaboration, getPlan, getDocs, getOutputs, refreshOutputStatuses, getActivity, getTaskCommentCounts } from "@/lib/collaboration/service";
+import { toDueDay } from "@/lib/collaboration/due";
 import { getActor, isStaff } from "@/lib/authz";
 import { r2Configured } from "@/lib/r2";
 import { WorkspaceShell } from "@/components/collaboration/workspace-shell";
@@ -91,11 +92,20 @@ export default async function CollaborationDetailPage({
   after(() => refreshOutputStatuses(id));
   const attention = await getWorkspaceAttention(id, actor?.id ?? null, outputs);
 
+  const commentCounts = await getTaskCommentCounts(plan?.stages.flatMap((s) => s.tasks.map((t) => t.id)) ?? []);
   const planStages =
     plan?.stages.map((s) => ({
       id: s.id,
       title: s.title,
-      tasks: s.tasks.map((t) => ({ id: t.id, title: t.title, description: t.description, status: t.status, assigneeId: t.assignee?.id ?? null })),
+      tasks: s.tasks.map((t) => ({
+        id: t.id,
+        title: t.title,
+        description: t.description,
+        status: t.status,
+        assigneeId: t.assignee?.id ?? null,
+        dueDate: toDueDay(t.dueDate),
+        commentCount: commentCounts.get(t.id) ?? 0,
+      })),
     })) ?? [];
 
   const docs = docsRows.map((d) => ({

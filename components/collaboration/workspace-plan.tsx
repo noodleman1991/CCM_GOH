@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   Plus,
@@ -17,6 +17,8 @@ import {
   AlignLeft,
   Link2,
   UserRound,
+  CalendarDays,
+  MessageSquare,
 } from "lucide-react";
 import {
   DndContext,
@@ -61,14 +63,42 @@ import {
   reorderStages,
   assignTask,
   setTaskDescription,
+  setTaskDueDate,
 } from "@/lib/actions/plans";
+import { useBrowserTimeZone } from "@/components/events/local-when";
+import { addDays, dueState, formatDueDay, todayIn, type DueState } from "@/lib/collaboration/due";
 import { WorkspaceEmptyState } from "./workspace-empty-state";
 import { ConfirmDialog } from "./confirm-dialog";
+import { ThreadChat } from "./thread-chat";
 
 type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
-type Task = { id: string; title: string; description: string | null; status: TaskStatus; assigneeId: string | null };
+type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  assigneeId: string | null;
+  /** A calendar day, "YYYY-MM-DD", or null. */
+  dueDate: string | null;
+  commentCount: number;
+};
 type Stage = { id: string; title: string; tasks: Task[] };
-type Member = { userId: string; name: string; image?: string | null };
+type Member = { userId: string; name: string; image?: string | null; username?: string | null };
+
+/** Today on the viewer's own calendar — null until the browser says its zone
+ *  (the server can't know it), so the first paint shows plain dates. */
+function useToday(): string | null {
+  const zone = useBrowserTimeZone();
+  return zone ? todayIn(zone) : null;
+}
+
+const DUE_TONE: Record<DueState, string> = {
+  overdue: "bg-destructive/10 font-medium text-destructive",
+  today: "bg-ccm-amber/15 font-medium text-ccm-midnight",
+  tomorrow: "bg-ccm-amber/15 font-medium text-ccm-midnight",
+  soon: "text-muted-foreground",
+  later: "text-muted-foreground",
+};
 
 const STATUSES: TaskStatus[] = ["TODO", "IN_PROGRESS", "DONE"];
 const STATUS_ICON = { TODO: Circle, IN_PROGRESS: CircleDot, DONE: CheckCircle2 } as const;
@@ -85,8 +115,9 @@ const STAGE_TITLE_MAX = LIMITS.collaboration.stage;
 
 /**
  * The workspace plan: stages are the steps of the project, tasks move between
- * them. Cards stay calm (title, done circle, who's on it); everything else
- * lives in the task panel, which has its own link (?tab=plan&task=…).
+ * them. Cards stay calm (title, done circle, when it's due, who's on it, how
+ * many comments); everything else — notes, the date, the conversation — lives
+ * in the task panel, which has its own link (?tab=plan&task=…).
  * Editors drag by the handle, so tapping a card opens it and the board still
  * scrolls on phones. Viewers see the same board read-only.
  */
@@ -94,21 +125,28 @@ export function WorkspacePlan({
   collaborationId,
   initialStages,
   canEdit,
+  canComment = false,
   members = [],
   viewerId = null,
   openTaskId = null,
+  focusMessageId = null,
   onOpenTask,
 }: {
   collaborationId: string;
   initialStages: Stage[];
   canEdit: boolean;
+  /** May post task comments (commenters too, not just editors). */
+  canComment?: boolean;
   members?: Member[];
   viewerId?: string | null;
   /** ?task=… — the task whose panel is open. */
   openTaskId?: string | null;
+  /** ?msg=… — a comment in that task to scroll to. */
+  focusMessageId?: string | null;
   onOpenTask?: (taskId: string | null) => void;
 }) {
   const t = useTranslations("plan");
+  const today = useToday();
   const [stages, setStages] = useState<Stage[]>(initialStages);
   const [filter, setFilter] = useState<"all" | "mine">("all");
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -192,7 +230,13 @@ export function WorkspacePlan({
     setStages((s) =>
       s.map((st) =>
         st.id === stageId
-          ? { ...st, tasks: [...st.tasks, { id: res.taskId, title, description: null, status: "TODO", assigneeId: null }] }
+          ? {
+              ...st,
+              tasks: [
+                ...st.tasks,
+                { id: res.taskId, title, description: null, status: "TODO", assigneeId: null, dueDate: null, commentCount: 0 },
+              ],
+            }
           : st
       )
     );
@@ -212,6 +256,14 @@ export function WorkspacePlan({
     optimistic(
       () => patchTask(task.id, { assigneeId }),
       () => assignTask(collaborationId, task.id, assigneeId)
+    );
+  };
+
+  const onDue = (task: Task, dueDate: string | null) => {
+    if (!canEdit || task.dueDate === dueDate) return;
+    optimistic(
+      () => patchTask(task.id, { dueDate }),
+      () => setTaskDueDate(collaborationId, task.id, dueDate)
     );
   };
 
@@ -521,9 +573,16 @@ export function WorkspacePlan({
         members={members}
         viewerId={isMember ? viewerId : null}
         canEdit={canEdit}
+        canComment={canComment && isMember}
+        focusMessageId={focusMessageId}
+        today={today}
         onClose={() => onOpenTask?.(null)}
         onStatus={onStatus}
         onAssign={onAssign}
+        onDue={onDue}
+        onCommentCount={(taskId, commentCount) => {
+          if (allTasks.find((tk) => tk.id === taskId)?.commentCount !== commentCount) patchTask(taskId, { commentCount });
+        }}
         onRename={onRenameTask}
         onDescribe={onDescribe}
         onMove={onMoveToStage}
@@ -576,6 +635,7 @@ function TaskCardView({
   const t = useTranslations("plan");
   const Icon = STATUS_ICON[task.status];
   const done = task.status === "DONE";
+  const showMeta = !!task.description || task.status === "IN_PROGRESS" || !!assignee || !!task.dueDate || task.commentCount > 0;
   return (
     <div
       className={cn(
@@ -590,20 +650,65 @@ function TaskCardView({
             <bdi>{task.title}</bdi>
           </p>
         )}
-        {(task.description || task.status === "IN_PROGRESS" || assignee) && (
-          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        {showMeta && (
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             {task.status === "IN_PROGRESS" && (
               <span className="rounded-full bg-ccm-amber/15 px-2 py-0.5 font-medium text-ccm-midnight">
                 {t("status.IN_PROGRESS")}
               </span>
             )}
+            {task.dueDate && <DueChip day={task.dueDate} done={done} />}
             {task.description && <AlignLeft className="size-3.5" aria-label={t("hasNotes")} />}
+            {task.commentCount > 0 && (
+              <span className="inline-flex items-center gap-0.5" aria-label={t("commentCount", { count: task.commentCount })}>
+                <MessageSquare className="size-3.5" aria-hidden />
+                <span aria-hidden>{task.commentCount}</span>
+              </span>
+            )}
             {assignee && <AssigneeAvatar member={assignee} className="ms-auto" />}
           </div>
         )}
       </div>
       {handle}
     </div>
+  );
+}
+
+/** "Tomorrow", "Overdue · 2 Dec", "9 Dec" — how close, in words, on the viewer's calendar. */
+function DueChip({
+  day,
+  done,
+  className,
+  relativeOnly = false,
+}: {
+  day: string;
+  done: boolean;
+  className?: string;
+  /** Beside a date box: only say what the box can't (today, tomorrow, overdue). */
+  relativeOnly?: boolean;
+}) {
+  const t = useTranslations("plan");
+  const locale = useLocale();
+  const today = useToday();
+  const state = today && !done ? dueState(day, today) : null;
+  if (relativeOnly && state !== "today" && state !== "tomorrow" && state !== "overdue") return null;
+  const date = formatDueDay(day, locale, { year: !!today && day.slice(0, 4) !== today.slice(0, 4) });
+  const words =
+    state === "today" ? t("due.today") : state === "tomorrow" ? t("due.tomorrow") : state === "overdue" ? t("due.overdue", { date }) : date;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5",
+        state ? DUE_TONE[state] : "text-muted-foreground",
+        done && "line-through",
+        className
+      )}
+      title={t("due.title", { date: formatDueDay(day, locale, { weekday: true, year: true }) })}
+    >
+      <CalendarDays className="size-3.5" aria-hidden />
+      <span className="sr-only">{t("dueLabel")}: </span>
+      <time dateTime={day}>{words}</time>
+    </span>
   );
 }
 
@@ -836,9 +941,14 @@ function TaskPanel({
   members,
   viewerId,
   canEdit,
+  canComment,
+  focusMessageId,
+  today,
   onClose,
   onStatus,
   onAssign,
+  onDue,
+  onCommentCount,
   onRename,
   onDescribe,
   onMove,
@@ -852,9 +962,14 @@ function TaskPanel({
   members: Member[];
   viewerId: string | null;
   canEdit: boolean;
+  canComment: boolean;
+  focusMessageId: string | null;
+  today: string | null;
   onClose: () => void;
   onStatus: (task: Task, status: TaskStatus) => void;
   onAssign: (task: Task, assigneeId: string | null) => void;
+  onDue: (task: Task, dueDate: string | null) => void;
+  onCommentCount: (taskId: string, count: number) => void;
   onRename: (taskId: string, title: string) => Promise<void>;
   onDescribe: (taskId: string, description: string) => Promise<boolean>;
   onMove: (task: Task, stageId: string) => void;
@@ -979,6 +1094,17 @@ function TaskPanel({
                   <bdi>{stage?.title}</bdi>
                 )}
               </dd>
+
+              <dt className={cn("text-muted-foreground", canEdit && "self-start pt-2")}>{t("dueLabel")}</dt>
+              <dd className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                {canEdit ? (
+                  <DuePicker task={task} today={today} onDue={(day) => onDue(task, day)} />
+                ) : task.dueDate ? (
+                  <DueChip day={task.dueDate} done={task.status === "DONE"} className="-ms-1.5 text-sm" />
+                ) : (
+                  <span className="text-muted-foreground">{t("due.none")}</span>
+                )}
+              </dd>
             </dl>
 
             <TaskNotes
@@ -987,6 +1113,25 @@ function TaskPanel({
               canEdit={canEdit}
               onSave={(v) => onDescribe(task.id, v)}
             />
+
+            <section aria-labelledby={`task-comments-${task.id}`} className="space-y-2 border-t px-6 pb-2 pt-6">
+              <h3 id={`task-comments-${task.id}`} className="text-sm font-semibold text-ccm-midnight">
+                {t("commentsLabel")}
+                {task.commentCount > 0 && <span className="ms-1.5 font-normal text-muted-foreground">{task.commentCount}</span>}
+              </h3>
+              <ThreadChat
+                key={task.id}
+                collaborationId={collaborationId}
+                threadId={task.id}
+                targetType="collaborationTask"
+                compact
+                viewerId={viewerId}
+                members={members}
+                canPost={canComment}
+                focusMessageId={focusMessageId}
+                onCount={(n) => onCommentCount(task.id, n)}
+              />
+            </section>
 
             <div className="mt-auto flex items-center justify-between gap-2 border-t p-4">
               <Button
@@ -1026,6 +1171,46 @@ function TaskPanel({
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** A date box (the phone's own date picker), quick picks while it's empty, Clear once set. */
+function DuePicker({ task, today, onDue }: { task: Task; today: string | null; onDue: (day: string | null) => void }) {
+  const t = useTranslations("plan");
+  const picks: [string, string][] = today
+    ? [
+        [t("due.pickToday"), today],
+        [t("due.pickTomorrow"), addDays(today, 1)],
+        [t("due.pickNextWeek"), addDays(today, 7)],
+      ]
+    : [];
+  // Two calm lines: the date (and how close it is), then the quick choices.
+  return (
+    <div className="flex w-full flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="date"
+          value={task.dueDate ?? ""}
+          onChange={(e) => onDue(e.target.value || null)}
+          aria-label={t("dueLabel")}
+          className="h-9 w-44 max-w-full rounded-md border bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ccm-water/40"
+        />
+        {task.dueDate && <DueChip day={task.dueDate} done={task.status === "DONE"} relativeOnly />}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4">
+        {task.dueDate ? (
+          <Button variant="link" size="sm" className="h-auto px-0" onClick={() => onDue(null)}>
+            {t("due.clear")}
+          </Button>
+        ) : (
+          picks.map(([label, day]) => (
+            <Button key={label} variant="link" size="sm" className="h-auto px-0" onClick={() => onDue(day)}>
+              {label}
+            </Button>
+          ))
+        )}
+      </div>
+    </div>
   );
 }
 

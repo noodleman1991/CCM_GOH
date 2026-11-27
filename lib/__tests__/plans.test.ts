@@ -14,6 +14,7 @@ const db = vi.hoisted(() => {
     planStage: Record<string, MockFn>;
     task: Record<string, MockFn>;
     collaborationMember: Record<string, MockFn>;
+    comment: Record<string, MockFn>;
     $transaction: MockFn;
   } = {
     plan: { upsert: vi.fn(async () => ({ id: "p1", _count: { stages: 0 } })) },
@@ -37,6 +38,7 @@ const db = vi.hoisted(() => {
       findMany: vi.fn(async () => []),
     },
     collaborationMember: { findUnique: vi.fn(async () => ({ userId: "u2" })) },
+    comment: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
   };
   return d;
@@ -45,7 +47,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 const emitMock = vi.hoisted(() => vi.fn(async (_e: unknown) => {}));
 vi.mock("@/lib/notifications/emit", () => ({ emitLifecycle: (e: unknown) => emitMock(e) }));
 
-import { addStage, addTask, cycleTaskStatus, deleteTask, reorderTasks, reorderStages, assignTask, renameStage, setTaskStatus } from "@/lib/actions/plans";
+import { addStage, addTask, cycleTaskStatus, deleteTask, reorderTasks, reorderStages, assignTask, renameStage, setTaskStatus, setTaskDueDate } from "@/lib/actions/plans";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -114,6 +116,48 @@ describe("deleteTask", () => {
     expect(db.task.deleteMany).toHaveBeenCalledWith({
       where: { id: "tk1", stage: { plan: { collaborationId: "c1" } } },
     });
+    // Its comments go with it (they hang off the task by id only).
+    expect(db.comment.deleteMany).toHaveBeenCalledWith({
+      where: { targetType: "collaborationTask", targetId: { in: ["tk1"] } },
+    });
+  });
+
+  it("leaves comments alone when the task isn't in this workspace", async () => {
+    db.task.deleteMany.mockResolvedValueOnce({ count: 0 });
+    db.comment.deleteMany.mockClear();
+    const res = await deleteTask("c1", "tk-elsewhere");
+    expect(res.ok).toBe(false);
+    expect(db.comment.deleteMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("setTaskDueDate", () => {
+  it("stores a calendar day, scoped to the workspace", async () => {
+    const res = await setTaskDueDate("c1", "tk1", "2026-12-03");
+    expect(res.ok).toBe(true);
+    expect(db.task.updateMany).toHaveBeenLastCalledWith({
+      where: { id: "tk1", stage: { plan: { collaborationId: "c1" } } },
+      data: { dueDate: new Date("2026-12-03T00:00:00.000Z") },
+    });
+  });
+
+  it("clears with null", async () => {
+    const res = await setTaskDueDate("c1", "tk1", null);
+    expect(res.ok).toBe(true);
+    expect(db.task.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({ data: { dueDate: null } }));
+  });
+
+  it("refuses a day that doesn't exist, without writing", async () => {
+    db.task.updateMany.mockClear();
+    const res = await setTaskDueDate("c1", "tk1", "2026-02-31");
+    expect(res.ok).toBe(false);
+    expect(db.task.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("is not found for a task in another workspace", async () => {
+    db.task.updateMany.mockResolvedValueOnce({ count: 0 });
+    const res = await setTaskDueDate("c1", "task-from-c2", "2026-12-03");
+    expect(res.ok).toBe(false);
   });
 });
 

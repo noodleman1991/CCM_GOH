@@ -1,4 +1,5 @@
 import type { NotificationType } from "@/generated/prisma";
+import { structuredSnippet } from "./structured";
 
 /**
  * Pure payload builders for the lifecycle notification spine (X3).
@@ -62,6 +63,23 @@ export type LifecycleEvent =
       attendeeIds: string[];
       eventId: string;
       eventTitle: string;
+    }
+  | {
+      kind: "task_comment";
+      /** The assignee and earlier commenters (the author is filtered out). */
+      participantIds: string[];
+      actorId: string;
+      collaborationId: string;
+      taskId: string;
+      taskTitle: string;
+    }
+  | {
+      kind: "task_due";
+      assigneeId: string;
+      taskId: string;
+      taskTitle: string;
+      /** The due day, "YYYY-MM-DD" (shown in the reader's language). */
+      dueDay: string;
     };
 
 /** One row per recipient; self-notifications are filtered by createNotification
@@ -123,6 +141,28 @@ export function buildNotifications(event: LifecycleEvent): NotificationRow[] {
         entityId: event.eventId,
         snippet: event.eventTitle,
       }));
+    case "task_comment":
+      return dedupe(event.participantIds)
+        .filter((id) => id !== event.actorId)
+        .map((recipientId) => ({
+          recipientId,
+          type: "TASK_COMMENT",
+          actorId: event.actorId,
+          entityType: "task",
+          entityId: event.taskId,
+          snippet: event.taskTitle,
+        }));
+    case "task_due":
+      return [
+        {
+          recipientId: event.assigneeId,
+          type: "TASK_DUE",
+          entityType: "task",
+          entityId: event.taskId,
+          // No actor: the hub is reminding you, so the feed shows the line itself.
+          snippet: structuredSnippet("taskDue", { title: event.taskTitle, day: event.dueDay }),
+        },
+      ];
   }
 }
 

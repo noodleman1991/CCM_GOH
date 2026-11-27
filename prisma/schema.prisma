@@ -338,6 +338,7 @@ enum CommentTargetType {
   collaborationThread
   collaborationFile
   collaborationDoc
+  collaborationTask
 }
 
 enum CommentStatus {
@@ -615,6 +616,8 @@ enum NotificationType {
   // lib/notifications/emit.ts, feeds bell/inbox/overview/digest).
   TASK_ASSIGNED
   TASK_DUE
+  // Someone commented on a task you're on (assignee / earlier commenters).
+  TASK_COMMENT
   OUTPUT_STATUS
   THREAD_REPLY
   MEMBER_JOINED
@@ -878,11 +881,20 @@ model Task {
   order       Int        @default(0)
   assigneeId  String?
   assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  // A calendar day, not a moment: members sit in many time zones, and "due
+  // on the 3rd" should mean the 3rd for all of them.
+  dueDate     DateTime?  @db.Date
+  // The due date the assignee was last reminded about (TASK_DUE). Moving the
+  // date makes it differ again, so the new date gets its own reminder.
+  dueRemindedFor DateTime? @db.Date
+  // Comments attach via the polymorphic Comment engine
+  // (targetType = collaborationTask, targetId = this id).
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
   @@index([stageId, order])
   @@index([assigneeId, status])
+  @@index([dueDate])
 }
 
 enum TaskStatus {

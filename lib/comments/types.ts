@@ -9,10 +9,27 @@ export const COMMENT_TARGET_TYPES: CommentTargetType[] = [
   "collaborationThread",
   "collaborationFile",
   "collaborationDoc",
+  "collaborationTask",
 ];
 
 export function isCommentTargetType(v: unknown): v is CommentTargetType {
   return typeof v === "string" && (COMMENT_TARGET_TYPES as string[]).includes(v);
+}
+
+/** Targets that live inside a workspace: reading and writing their comments
+ *  is membership-gated, never public. One list, so a new kind can't be
+ *  checked in one place and forgotten in another. */
+export const WORKSPACE_COMMENT_TARGETS = [
+  "collaborationThread",
+  "collaborationFile",
+  "collaborationDoc",
+  "collaborationTask",
+] as const satisfies readonly CommentTargetType[];
+
+export type WorkspaceCommentTarget = (typeof WORKSPACE_COMMENT_TARGETS)[number];
+
+export function isWorkspaceCommentTarget(v: unknown): v is WorkspaceCommentTarget {
+  return typeof v === "string" && (WORKSPACE_COMMENT_TARGETS as readonly string[]).includes(v);
 }
 
 /** The public shape returned to clients — never leaks authorEmail. */

@@ -17,6 +17,7 @@ const TYPE_LINE: Record<string, string> = {
   REQUEST: "requests and invitations",
   TASK_ASSIGNED: "tasks assigned to you",
   TASK_DUE: "task reminders",
+  TASK_COMMENT: "comments on your tasks",
   OUTPUT_STATUS: "output status changes",
   THREAD_REPLY: "thread activity in your workspaces",
   MEMBER_JOINED: "new members in your workspaces",

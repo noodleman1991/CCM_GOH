@@ -10,7 +10,7 @@ import { isCommentTargetValid, collaborationIdForTarget } from "@/lib/comments/t
 import { authorizeCollab } from "@/lib/collaboration/service";
 import { moderateBody } from "@/lib/comments/moderation";
 import { verifyTurnstile, turnstileConfigured } from "@/lib/turnstile";
-import { isCommentTargetType } from "@/lib/comments/types";
+import { isCommentTargetType, isWorkspaceCommentTarget } from "@/lib/comments/types";
 import { sanitizeCommentRich, extractPlainText } from "@/lib/comments/rich";
 import { parseMentions } from "@/lib/comments/mentions";
 import { createNotification } from "@/lib/notifications/service";
@@ -71,8 +71,6 @@ async function fanOutEngagement(params: {
   }
 }
 
-type WorkspaceTarget = "collaborationThread" | "collaborationFile" | "collaborationDoc";
-const WORKSPACE_TARGETS = new Set<string>(["collaborationThread", "collaborationFile", "collaborationDoc"] satisfies WorkspaceTarget[]);
 
 /**
  * For a comment on a workspace target: is the actor still allowed to take part
@@ -83,8 +81,8 @@ async function workspaceGate(
   targetType: string | null | undefined,
   targetId: string | null | undefined
 ): Promise<{ ok: true; privateWorkspace: boolean } | { ok: false }> {
-  if (!targetType || !targetId || !WORKSPACE_TARGETS.has(targetType)) return { ok: true, privateWorkspace: false };
-  const collaborationId = await collaborationIdForTarget(targetType as WorkspaceTarget, targetId);
+  if (!targetType || !targetId || !isWorkspaceCommentTarget(targetType)) return { ok: true, privateWorkspace: false };
+  const collaborationId = await collaborationIdForTarget(targetType, targetId);
   if (!collaborationId) return { ok: false };
   try {
     await authorizeCollab(collaborationId, "collab:comment");
@@ -175,11 +173,7 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
   // 4b. Collaboration targets require membership permission to comment — the
   // workspace's visibility/role rules, not just "the thread exists".
   let privateWorkspace = false;
-  if (
-    data.targetType === "collaborationThread" ||
-    data.targetType === "collaborationFile" ||
-    data.targetType === "collaborationDoc"
-  ) {
+  if (isWorkspaceCommentTarget(data.targetType)) {
     const collaborationId = await collaborationIdForTarget(data.targetType, data.targetId);
     if (!collaborationId) return { ok: false, error: "Not available.", code: "TARGET" };
     try {
@@ -284,6 +278,39 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
           collaborationId: thread.collaborationId,
           threadId: data.targetId,
           threadTitle: thread.title,
+        });
+      }
+    }
+
+    // A comment on a task reaches whoever is on it: the assignee and anyone
+    // who commented there before (never the author themself).
+    if (data.targetType === "collaborationTask") {
+      const [task, priorAuthors] = await Promise.all([
+        prisma.task.findUnique({
+          where: { id: data.targetId },
+          select: { title: true, assigneeId: true, stage: { select: { plan: { select: { collaborationId: true } } } } },
+        }),
+        prisma.comment.findMany({
+          where: { targetType: "collaborationTask", targetId: data.targetId, authorId: { not: null }, id: { not: created.id } },
+          select: { authorId: true },
+          distinct: ["authorId"],
+        }),
+      ]);
+      if (task) {
+        // Someone already @mentioned in this comment hears about it once, as a mention.
+        // (Same lookup fanOutEngagement uses, so the two agree on who that is.)
+        const mentioned = parseMentions(body);
+        const mentionedIds = mentioned.length
+          ? (await prisma.user.findMany({ where: { username: { in: mentioned } }, select: { id: true } })).map((u) => u.id)
+          : [];
+        await emitLifecycle({
+          kind: "task_comment",
+          participantIds: [task.assigneeId, ...priorAuthors.map((c) => c.authorId)]
+            .filter((id): id is string => !!id && id !== actor.id && !mentionedIds.includes(id)),
+          actorId: actor.id,
+          collaborationId: task.stage.plan.collaborationId,
+          taskId: data.targetId,
+          taskTitle: task.title,
         });
       }
     }

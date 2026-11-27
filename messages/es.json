@@ -325,7 +325,8 @@
       "THREAD_REPLY": "Nueva respuesta en una conversación",
       "MEMBER_JOINED": "Nuevo miembro se ha unido",
       "FOLLOWED_PUBLISH": "Novedad de alguien que sigues",
-      "EVENT_REMINDER": "Recordatorio de evento"
+      "EVENT_REMINDER": "Recordatorio de evento",
+      "TASK_COMMENT": "Comentario en tu tarea"
     },
     "contributions": {
       "title": "Mis contribuciones",
@@ -416,7 +417,11 @@
       "findEvent": "Buscar un evento",
       "shareWork": "Compartir tu trabajo",
       "findPeople": "Buscar personas",
-      "newTab": "(se abre en una pestaña nueva)"
+      "newTab": "(se abre en una pestaña nueva)",
+      "taskDueToday": "Vence hoy",
+      "taskDueTomorrow": "Vence mañana",
+      "taskOverdue": "Vencida",
+      "taskDue": "Vence el {date}"
     },
     "events": {
       "going": "Asistirás",
@@ -602,7 +607,7 @@
     "deleteTask": "Eliminar tarea",
     "stageComplete": "Etapa completada",
     "dragTask": "Arrastra para reordenar",
-    "subtitle": "Las etapas son los pasos de tu proyecto. Arrastra tareas entre ellas y abre una para asignarla, añadir notas o marcarla como hecha.",
+    "subtitle": "Las etapas son los pasos de tu proyecto. Arrastra tareas entre ellas y abre una para asignarla, ponerle fecha, añadir notas, comentarla o marcarla como hecha.",
     "emptyTitle": "Aún no hay etapas",
     "emptyBody": "Añade tu primera etapa (p. ej. Exploración, Redacción, Revisión) para empezar a seguir el trabajo.",
     "unassigned": "Sin asignar",
@@ -636,7 +641,7 @@
     "cancel": "Cancelar",
     "taskGoneTitle": "No se encontró la tarea",
     "taskGone": "Puede que se haya eliminado o que el enlace sea de otro espacio de trabajo.",
-    "panelDescription": "Detalles de la tarea: estado, quién se encarga, etapa y notas.",
+    "panelDescription": "Detalles de la tarea: estado, quién se encarga, etapa, fecha límite, notas y comentarios.",
     "statusLabel": "Estado",
     "assigneeLabel": "Quién se encarga",
     "assignToMe": "Asignármela",
@@ -645,13 +650,27 @@
     "linkCopied": "Enlace copiado",
     "linkCopyFailed": "No se pudo copiar el enlace.",
     "deleteTaskTitle": "¿Eliminar esta tarea?",
-    "deleteTaskBody": "«{title}» y sus notas desaparecerán para todo el equipo. No se puede deshacer.",
+    "deleteTaskBody": "«{title}», sus notas y sus comentarios desaparecerán para todo el equipo. No se puede deshacer.",
     "notesLabel": "Notas",
     "notesSaving": "Guardando…",
     "notesSaved": "Guardado",
     "notesPlaceholder": "Detalles, enlaces, cómo se ve «hecho»…",
     "notesHint": "Se guarda al hacer clic fuera. @usuario avisa a alguien del equipo.",
-    "noNotes": "Todavía no hay notas."
+    "noNotes": "Todavía no hay notas.",
+    "dueLabel": "Fecha límite",
+    "commentsLabel": "Comentarios",
+    "commentCount": "{count, plural, one {# comentario} other {# comentarios}}",
+    "due": {
+      "today": "Vence hoy",
+      "tomorrow": "Vence mañana",
+      "overdue": "Vencida · {date}",
+      "title": "Vence el {date}",
+      "none": "Sin fecha",
+      "pickToday": "Hoy",
+      "pickTomorrow": "Mañana",
+      "pickNextWeek": "La próxima semana",
+      "clear": "Quitar"
+    }
   },
   "follow": {
     "follow": "Seguir",
@@ -704,10 +723,12 @@
       "rsvpGoing": "Asistirás a «{title}» — {when}",
       "contactAcceptedConnected": "aceptó tu solicitud de conexión: encontrarás su correo en su perfil",
       "outcome": "{status, select, approved {“{title}” ya está publicado} revision {“{title}” necesita algunos cambios} rejected {“{title}” no fue aceptado} other {“{title}” se actualizó}}",
-      "newEventInRegion": "Nuevo evento en {region}: “{title}”"
+      "newEventInRegion": "Nuevo evento en {region}: “{title}”",
+      "taskDue": "«{title}» vence el {day}"
     },
     "unreadCount": "{count, plural, one {# notificación sin leer} other {# notificaciones sin leer}}",
-    "view": "Ver"
+    "view": "Ver",
+    "taskComment": "comentó en una tarea en la que participas"
   },
   "dates": {
     "today": "Hoy",
@@ -3548,7 +3569,16 @@
     "cancelReply": "Cancelar respuesta",
     "placeholder": "Escribe un mensaje…",
     "send": "Enviar",
-    "composerHint": "Intro para enviar · Mayús+Intro para nueva línea · @ para mencionar"
+    "composerHint": "Intro para enviar · Mayús+Intro para nueva línea · @ para mencionar",
+    "task": {
+      "messages": "Comentarios",
+      "emptyTitle": "Aún no hay comentarios.",
+      "emptyBody": "Haz una pregunta, cuenta cómo va o di qué la está frenando.",
+      "emptyBodyReadOnly": "Cuando el equipo hable de esta tarea, los comentarios aparecerán aquí.",
+      "readOnly": "Puedes leer los comentarios. Pide a quien gestiona el espacio acceso para comentar y poder participar.",
+      "placeholder": "Escribe un comentario…",
+      "unavailable": "Estos comentarios no están disponibles."
+    }
   },
   "threads": {
     "subtitle": "Los hilos son conversaciones sobre un solo tema: una decisión, la reunión semanal, lo que escuchasteis en el terreno.",

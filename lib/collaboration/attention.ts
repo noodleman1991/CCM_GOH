@@ -2,6 +2,7 @@ import "server-only";
 import { prisma, safeQuery } from "@/lib/prisma";
 import type { EnrichedOutput } from "@/lib/collaboration/outputs";
 import { workspaceHref } from "@/lib/collaboration/links";
+import { toDueDay } from "@/lib/collaboration/due";
 
 /**
  * "What needs me?" — the workspace attention model (experience-plan X4).
@@ -19,6 +20,8 @@ export type AttentionItem = {
   tab: "plan" | "outputs" | "threads" | "overview";
   /** Full deep link (tab + the task/thread it's about). */
   href: string;
+  /** Tasks: the due day, "YYYY-MM-DD", when one is set. */
+  dueDate?: string | null;
 };
 
 export async function getWorkspaceAttention(
@@ -33,9 +36,10 @@ export async function getWorkspaceAttention(
     safeQuery(() =>
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: "DONE" }, stage: { plan: { collaborationId } } },
-        orderBy: { updatedAt: "desc" },
+        // What's due soonest needs you first; undated work after, latest touched first.
+        orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
         take: 5,
-        select: { id: true, title: true, status: true },
+        select: { id: true, title: true, status: true, dueDate: true },
       })
     ),
     safeQuery(() =>
@@ -94,6 +98,7 @@ export async function getWorkspaceAttention(
         detail: task.status,
         tab: "plan",
         href: workspaceHref(collaborationId, "plan", { task: task.id }),
+        dueDate: toDueDay(task.dueDate),
       });
     }
   }

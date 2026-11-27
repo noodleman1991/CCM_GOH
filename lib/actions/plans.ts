@@ -10,6 +10,7 @@ import { authorizeCollab } from "@/lib/collaboration/service";
 import type { TaskStatus } from "@/generated/prisma";
 import { LIMITS } from "@/lib/validation/limits";
 import { lengthError, lengthProblem } from "@/lib/collaboration/errors";
+import { parseDueDay } from "@/lib/collaboration/due";
 
 type Result<T = unknown> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -96,9 +97,20 @@ export async function renameStage(collaborationId: string, stageId: string, titl
 export async function deleteStage(collaborationId: string, stageId: string): Promise<Result> {
   const auth = await canEdit(collaborationId);
   if (!auth.ok) return auth;
+  const tasks = await prisma.task.findMany({ where: { stage: stageScope(collaborationId, stageId) }, select: { id: true } });
   const r = await prisma.planStage.deleteMany({ where: stageScope(collaborationId, stageId) }); // cascades tasks
   if (r.count === 0) return OUT_OF_SCOPE;
+  await deleteTaskComments(tasks.map((t) => t.id));
   return { ok: true };
+}
+
+/** Comments hang off a task by id only (the polymorphic engine has no foreign
+ *  key), so they go with it — nobody can reach them once the task is gone. */
+async function deleteTaskComments(taskIds: string[]): Promise<void> {
+  if (taskIds.length === 0) return;
+  await prisma.comment
+    .deleteMany({ where: { targetType: "collaborationTask", targetId: { in: taskIds } } })
+    .catch((error) => console.warn("[plans] task comment cleanup failed:", error));
 }
 
 export async function addTask(collaborationId: string, stageId: string, title: string): Promise<Result<{ taskId: string }>> {
@@ -256,6 +268,18 @@ export async function deleteTask(collaborationId: string, taskId: string): Promi
   if (!auth.ok) return auth;
   const r = await prisma.task.deleteMany({ where: taskScope(collaborationId, taskId) });
   if (r.count === 0) return OUT_OF_SCOPE;
+  await deleteTaskComments([taskId]);
+  return { ok: true };
+}
+
+/** Set a task's due day ("YYYY-MM-DD") or clear it with null. EDITOR+. */
+export async function setTaskDueDate(collaborationId: string, taskId: string, day: string | null): Promise<Result> {
+  const auth = await canEdit(collaborationId);
+  if (!auth.ok) return auth;
+  const dueDate = day === null ? null : parseDueDay(day);
+  if (day !== null && !dueDate) return { ok: false, error: "Pick a date." };
+  const r = await prisma.task.updateMany({ where: taskScope(collaborationId, taskId), data: { dueDate } });
+  if (r.count === 0) return OUT_OF_SCOPE;
   return { ok: true };
 }
 
@@ -299,18 +323,28 @@ export async function assignTask(
 
 /** The current user's open tasks across all workspaces (Dashboard "My tasks"). */
 export async function myTasks(): Promise<
-  Array<{ id: string; title: string; status: TaskStatus; collaborationId: string; collaborationTitle: string }>
+  Array<{
+    id: string;
+    title: string;
+    status: TaskStatus;
+    /** "YYYY-MM-DD" or null. */
+    dueDate: string | null;
+    collaborationId: string;
+    collaborationTitle: string;
+  }>
 > {
   const actor = await getActor();
   if (!actor) return [];
   const tasks = await prisma.task.findMany({
     where: { assigneeId: actor.id, status: { not: "DONE" } },
-    orderBy: { updatedAt: "desc" },
+    // Dated work first, soonest first; then what was touched last.
+    orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
     take: 20,
     select: {
       id: true,
       title: true,
       status: true,
+      dueDate: true,
       stage: { select: { plan: { select: { collaboration: { select: { id: true, title: true } } } } } },
     },
   });
@@ -318,6 +352,7 @@ export async function myTasks(): Promise<
     id: t.id,
     title: t.title,
     status: t.status,
+    dueDate: t.dueDate ? t.dueDate.toISOString().slice(0, 10) : null,
     collaborationId: t.stage.plan.collaboration.id,
     collaborationTitle: t.stage.plan.collaboration.title,
   }));

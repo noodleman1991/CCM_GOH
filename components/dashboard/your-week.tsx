@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { useBrowserTimeZone } from "@/components/events/local-when";
 import type { WeekItem } from "@/lib/dashboard/your-week";
 import { cn } from "@/lib/utils";
+import { dueState, formatDueDay, todayIn } from "@/lib/collaboration/due";
 
 /**
  * "Your week" (dashboard spec D2): one timeline of what needs you and what's
@@ -14,7 +15,9 @@ import { cn } from "@/lib/utils";
  */
 export function YourWeek({ items, locale }: { items: WeekItem[]; locale: string }) {
   const t = useTranslations("dashboard.week");
-  const zone = useBrowserTimeZone() ?? "UTC";
+  const browserZone = useBrowserTimeZone();
+  const hasZone = browserZone !== null;
+  const zone = browserZone ?? "UTC";
 
   if (items.length === 0) {
     return (
@@ -69,7 +72,12 @@ export function YourWeek({ items, locale }: { items: WeekItem[]; locale: string 
                   <bdi>{item.title ?? ""}</bdi>
                   {isEvent && item.external && <ArrowUpRight className="ms-0.5 inline size-4 align-text-top rtl:-scale-x-100" aria-hidden />}
                 </span>
-                {item.kind === "task" && <span className="block truncate text-xs text-muted-foreground"><bdi>{item.detail}</bdi></span>}
+                {item.kind === "task" && (
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {item.dueDate && <TaskDue day={item.dueDate} today={hasZone ? todayIn(zone) : null} locale={locale} />}
+                    <bdi>{item.detail}</bdi>
+                  </span>
+                )}
               </span>
             </>
           );
@@ -91,5 +99,27 @@ export function YourWeek({ items, locale }: { items: WeekItem[]; locale: string 
         })}
       </ul>
     </section>
+  );
+}
+
+/** "Due tomorrow · ", "Overdue · " — on the viewer's own calendar, once the browser says which. */
+function TaskDue({ day, today, locale }: { day: string; today: string | null; locale: string }) {
+  const t = useTranslations("dashboard.week");
+  const state = today ? dueState(day, today) : null;
+  const words =
+    state === "overdue"
+      ? t("taskOverdue")
+      : state === "today"
+        ? t("taskDueToday")
+        : state === "tomorrow"
+          ? t("taskDueTomorrow")
+          : t("taskDue", { date: formatDueDay(day, locale) });
+  return (
+    <>
+      <span className={cn("font-semibold", state === "overdue" ? "text-destructive" : state === "today" || state === "tomorrow" ? "text-ccm-midnight" : "")}>
+        {words}
+      </span>
+      {" · "}
+    </>
   );
 }

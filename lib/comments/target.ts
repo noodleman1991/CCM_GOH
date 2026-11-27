@@ -2,6 +2,7 @@ import "server-only";
 import { resolveCommentTarget } from "@/lib/content/discovery";
 import { prisma, safeQuery } from "@/lib/prisma";
 import type { CommentTargetType } from "@/generated/prisma";
+import { isWorkspaceCommentTarget, type WorkspaceCommentTarget } from "@/lib/comments/types";
 
 /**
  * Validate at WRITE time that a comment target exists AND is publicly
@@ -21,14 +22,18 @@ type CacheEntry = { ok: boolean; at: number };
 const cache = new Map<string, CacheEntry>();
 const TTL_MS = 30_000;
 
-/** Postgres table name for each workspace (membership-gated) target type. */
-const WORKSPACE_TARGET_TABLE: Record<
-  "collaborationThread" | "collaborationFile" | "collaborationDoc",
-  string
-> = {
-  collaborationThread: "CollaborationThread",
-  collaborationFile: "CollaborationFile",
-  collaborationDoc: "CollaborationDoc",
+/** How to find each workspace target's row and its workspace. A task has no
+ *  collaborationId of its own — it reaches its workspace through its stage
+ *  and plan — so each kind carries its own lookup. Ids are bound parameters;
+ *  the SQL text is fixed per kind. */
+const WORKSPACE_TARGET_SQL: Record<WorkspaceCommentTarget, string> = {
+  collaborationThread: `SELECT "collaborationId" FROM "CollaborationThread" WHERE "id" = $1 LIMIT 1`,
+  collaborationFile: `SELECT "collaborationId" FROM "CollaborationFile" WHERE "id" = $1 LIMIT 1`,
+  collaborationDoc: `SELECT "collaborationId" FROM "CollaborationDoc" WHERE "id" = $1 LIMIT 1`,
+  collaborationTask: `SELECT p."collaborationId" FROM "Task" t
+    JOIN "PlanStage" s ON s."id" = t."stageId"
+    JOIN "Plan" p ON p."id" = s."planId"
+    WHERE t."id" = $1 LIMIT 1`,
 };
 
 export async function isCommentTargetValid(
@@ -41,27 +46,9 @@ export async function isCommentTargetValid(
 
   let ok = false;
 
-  if (
-    targetType === "collaborationThread" ||
-    targetType === "collaborationFile" ||
-    targetType === "collaborationDoc"
-  ) {
-    // Collaboration tables exist; raw-SQL lookups retained here. Typed Prisma
-    // delegates are a possible follow-up. For now, the membership check at the
-    // call site gates access; this validates existence only.
-    const table = WORKSPACE_TARGET_TABLE[targetType];
-    const r = await safeQuery(async () => {
-      try {
-        const rows = await prisma.$queryRawUnsafe<{ n: bigint }[]>(
-          `SELECT count(*)::bigint AS n FROM "${table}" WHERE "id" = $1`,
-          targetId
-        );
-        return Number(rows[0]?.n ?? 0);
-      } catch {
-        return 0; // table not present yet
-      }
-    });
-    ok = r.success && r.data > 0;
+  if (isWorkspaceCommentTarget(targetType)) {
+    // Existence only: the membership check at the call site gates access.
+    ok = (await collaborationIdForTarget(targetType, targetId)) !== null;
   } else {
     // Sanity-backed target types (caseStudy/newsPost/livedExperience/
     // researchOutput/event) — resolveCommentTarget re-asserts the public
@@ -73,18 +60,15 @@ export async function isCommentTargetValid(
   return ok;
 }
 
-/** Resolve the parent collaboration id for a thread/file/doc target (for authz). */
+/** Resolve the parent collaboration id for a workspace target (for authz). */
 export async function collaborationIdForTarget(
-  targetType: "collaborationThread" | "collaborationFile" | "collaborationDoc",
+  targetType: WorkspaceCommentTarget,
   targetId: string
 ): Promise<string | null> {
-  const table = WORKSPACE_TARGET_TABLE[targetType];
+  const sql = WORKSPACE_TARGET_SQL[targetType];
   const r = await safeQuery(async () => {
     try {
-      const rows = await prisma.$queryRawUnsafe<{ collaborationId: string }[]>(
-        `SELECT "collaborationId" FROM "${table}" WHERE "id" = $1 LIMIT 1`,
-        targetId
-      );
+      const rows = await prisma.$queryRawUnsafe<{ collaborationId: string }[]>(sql, targetId);
       return rows[0]?.collaborationId ?? null;
     } catch {
       return null;

@@ -113,6 +113,24 @@ describe("notification destinations", () => {
     expect(db.task.findMany).toHaveBeenCalledTimes(1);
   });
 
+  it("opens the task for its comments, due reminders and @mentions in a task comment", async () => {
+    db.comment.findMany.mockResolvedValue([{ id: "cm8", targetType: "collaborationTask", targetId: "tk8" }]);
+    db.task.findMany.mockResolvedValue([{ id: "tk8", stage: { plan: { collaborationId: "c6" } } }]);
+    const hrefs = await resolveNotificationHrefs([
+      { type: "TASK_COMMENT", entityType: "task", entityId: "tk8", snippet: "Book the room" },
+      { type: "TASK_DUE", entityType: "task", entityId: "tk8", snippet: null },
+      { type: "MENTION", entityType: "comment", entityId: "cm8", snippet: "@ana can you?" },
+    ]);
+    expect(hrefs).toEqual([
+      "/collaborations/c6?tab=plan&task=tk8",
+      "/collaborations/c6?tab=plan&task=tk8",
+      "/collaborations/c6?tab=plan&task=tk8",
+    ]);
+    // The comment's task and the direct task ids are read together, once.
+    expect(db.task.findMany).toHaveBeenCalledTimes(1);
+    expect(tabForWorkspaceNotification("TASK_COMMENT")).toBe("plan");
+  });
+
   it("gives no link to a 'you were removed' notification", async () => {
     const [href] = await resolveNotificationHrefs([
       {

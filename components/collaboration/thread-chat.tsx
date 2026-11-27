@@ -112,30 +112,49 @@ type Outgoing = {
   id?: string;
 };
 
+/** What a chat is attached to: a workspace thread, or one task's comments. */
+export type ChatTarget = "collaborationThread" | "collaborationTask";
+
 /**
  * A workspace thread as a chat: newest at the bottom, a message box that
  * stays in reach, replies that quote what they answer, reactions, @mentions
  * with suggestions, and new messages arriving without a reload.
+ *
+ * The same chat carries a task's comments (`targetType="collaborationTask"`,
+ * `compact`): it sits under the notes in the task panel, so it drops the tall
+ * minimum height and speaks of comments rather than messages.
  */
 export function ThreadChat({
   collaborationId,
   threadId,
+  targetType = "collaborationThread",
+  compact = false,
   viewerId,
   members,
   canPost,
   focusMessageId = null,
+  onCount,
 }: {
   collaborationId: string;
+  /** The thread's id — or the task's, for task comments. */
   threadId: string;
+  targetType?: ChatTarget;
+  compact?: boolean;
   viewerId: string | null;
   members: ChatMember[];
   canPost: boolean;
   /** ?msg=… — scroll to and highlight this message once it's loaded. */
   focusMessageId?: string | null;
+  /** How many messages there are, once all are loaded (a task card's count). */
+  onCount?: (count: number) => void;
 }) {
   const t = useTranslations("threadChat");
   const locale = useLocale();
-  const base = `/api/comments?targetType=collaborationThread&targetId=${encodeURIComponent(threadId)}`;
+  const onTask = targetType === "collaborationTask";
+  /** Task comments word a few lines differently ("No comments yet"). */
+  const tt = (key: "emptyTitle" | "emptyBody" | "emptyBodyReadOnly" | "readOnly" | "placeholder" | "messages" | "unavailable") =>
+    onTask ? t(`task.${key}`) : t(key);
+  const base = `/api/comments?targetType=${targetType}&targetId=${encodeURIComponent(threadId)}`;
   const { data, size, setSize, mutate, isLoading, error } = useSWRInfinite<CommentPage>(
     (i, prev: CommentPage | null) =>
       i === 0 ? base : prev?.nextCursor ? `${base}&cursor=${encodeURIComponent(prev.nextCursor)}` : null,
@@ -178,6 +197,16 @@ export function ThreadChat({
   );
   const pendingOut = outbox.filter((o) => !(o.id && byId.has(o.id)));
   const hasEarlier = !!data?.[data.length - 1]?.nextCursor;
+
+  // Only a full count is a count: with earlier pages unloaded it would shrink.
+  // Reported once per change, so a parent re-rendering on it can't loop.
+  const visibleCount = messages.filter((m) => m.status === "VISIBLE").length;
+  const reportedRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!data || hasEarlier || reportedRef.current === visibleCount) return;
+    reportedRef.current = visibleCount;
+    onCount?.(visibleCount);
+  }, [data, hasEarlier, visibleCount, onCount]);
 
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }), [locale]);
   const fullFmt = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short" }), [locale]);
@@ -267,7 +296,7 @@ export function ThreadChat({
         : [...o, { tempId, body, parentId, createdAt: new Date().toISOString(), state: "sending" }]
     );
     scrollToBottom();
-    const res = await postComment({ targetType: "collaborationThread", targetId: threadId, parentId: parentId ?? undefined, body });
+    const res = await postComment({ targetType, targetId: threadId, parentId: parentId ?? undefined, body });
     if (!res.ok) {
       setOutbox((o) => o.map((x) => (x.tempId === tempId ? { ...x, state: "failed", error: res.error } : x)));
       return;
@@ -306,7 +335,10 @@ export function ThreadChat({
   };
 
   const copyLink = async (m: CommentDTO) => {
-    const url = new URL(workspaceHref(collaborationId, "threads", { thread: threadId, msg: m.id }), window.location.origin);
+    const href = onTask
+      ? workspaceHref(collaborationId, "plan", { task: threadId, msg: m.id })
+      : workspaceHref(collaborationId, "threads", { thread: threadId, msg: m.id });
+    const url = new URL(href, window.location.origin);
     try {
       await navigator.clipboard.writeText(url.toString());
       toast.success(t("linkCopied"));
@@ -320,14 +352,14 @@ export function ThreadChat({
 
   // ── Render ────────────────────────────────────────────────────────────────
   if (error) {
-    return <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">{t("unavailable")}</p>;
+    return <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">{tt("unavailable")}</p>;
   }
 
   const me = viewerId ? memberById.get(viewerId) : undefined;
 
   return (
     <div className="flex flex-col">
-      <div role="log" aria-live="polite" aria-relevant="additions" aria-label={t("messages")} className="min-h-[40vh] pb-2">
+      <div role="log" aria-live="polite" aria-relevant="additions" aria-label={tt("messages")} className={cn("pb-2", !compact && "min-h-[40vh]")}>
         {hasEarlier && (
           <div className="flex justify-center py-2">
             <Button variant="ghost" size="sm" onClick={loadEarlier}>
@@ -350,15 +382,24 @@ export function ThreadChat({
           </div>
         )}
 
-        {data && messages.length === 0 && pendingOut.length === 0 && (
-          <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-ccm-water/10 text-ccm-sea">
-              <MessagesSquare className="size-6" aria-hidden />
-            </span>
-            <p className="font-heading font-semibold text-ccm-midnight">{t("emptyTitle")}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">{canPost ? t("emptyBody") : t("emptyBodyReadOnly")}</p>
-          </div>
-        )}
+        {data && messages.length === 0 && pendingOut.length === 0 &&
+          (compact ? (
+            <div className="flex items-start gap-3 py-2 text-sm">
+              <MessagesSquare className="mt-0.5 size-4 shrink-0 text-ccm-sea" aria-hidden />
+              <p className="text-muted-foreground">
+                <span className="font-medium text-ccm-midnight">{tt("emptyTitle")}</span>{" "}
+                {canPost ? tt("emptyBody") : tt("emptyBodyReadOnly")}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+              <span className="grid size-12 place-items-center rounded-full bg-ccm-water/10 text-ccm-sea">
+                <MessagesSquare className="size-6" aria-hidden />
+              </span>
+              <p className="font-heading font-semibold text-ccm-midnight">{tt("emptyTitle")}</p>
+              <p className="max-w-sm text-sm text-muted-foreground">{canPost ? tt("emptyBody") : tt("emptyBodyReadOnly")}</p>
+            </div>
+          ))}
 
         {items.map((item) => {
           if (item.kind === "day") {
@@ -449,6 +490,7 @@ export function ThreadChat({
         {canPost ? (
           <Composer
             threadId={threadId}
+            placeholder={tt("placeholder")}
             members={members}
             viewerId={viewerId}
             replyTo={replyTo ? { name: nameOf(replyTo), body: replyTo.body } : null}
@@ -461,7 +503,7 @@ export function ThreadChat({
           />
         ) : (
           <p className="rounded-xl border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
-            {viewerId ? t("readOnly") : t("signInToReply")}
+            {viewerId ? tt("readOnly") : t("signInToReply")}
           </p>
         )}
       </div>
@@ -786,6 +828,7 @@ function EditBox({ initial, onCancel, onSave }: { initial: string; onCancel: () 
 
 function Composer({
   threadId,
+  placeholder,
   members,
   viewerId,
   replyTo,
@@ -793,6 +836,7 @@ function Composer({
   onSend,
 }: {
   threadId: string;
+  placeholder: string;
   members: ChatMember[];
   viewerId: string | null;
   replyTo: { name: string; body: string } | null;
@@ -911,8 +955,8 @@ function Composer({
           rows={1}
           value={body}
           maxLength={MESSAGE_MAX}
-          placeholder={t("placeholder")}
-          aria-label={t("placeholder")}
+          placeholder={placeholder}
+          aria-label={placeholder}
           aria-autocomplete="list"
           aria-controls={listOpen ? `mentions-${threadId}` : undefined}
           aria-activedescendant={listOpen ? `mention-opt-${candidates[active]?.userId}` : undefined}

@@ -15,6 +15,7 @@ import { jsonFetcher } from "@/lib/swr";
 import { Link } from "@/i18n/navigation";
 import { Bell } from "lucide-react";
 import { REGION_I18N_KEY, slugToShortCode } from "@/lib/maps/region-codes";
+import { formatDueDay } from "@/lib/collaboration/due";
 
 export type Notif = {
   id: string;
@@ -52,6 +53,7 @@ export function useNotificationVerb() {
       // Lifecycle spine (X3)
       case "TASK_ASSIGNED": return t("assignedYouTask");
       case "TASK_DUE": return t("taskDue");
+      case "TASK_COMMENT": return t("taskComment");
       case "OUTPUT_STATUS": return t("outputStatus");
       case "THREAD_REPLY": return t("threadReply");
       case "MEMBER_JOINED": return t("memberJoined");
@@ -84,6 +86,8 @@ export function NotificationFeed({
     const parsed = parseStructuredSnippet(snippet);
     if (!parsed) return snippet;
     const params: Record<string, string> = { ...(parsed.p ?? {}) };
+    // A task's due day is a calendar day: format it as itself, never shifted by the zone.
+    if (params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day)) params.day = formatDueDay(params.day, locale, { weekday: true });
     if (params.when) {
       const d = new Date(params.when);
       params.when = isNaN(d.getTime())
@@ -158,7 +162,7 @@ export function NotificationFeed({
   const row = (n: Notif) => {
     const actionable = isActionableRequest(n);
     // From the hub, not a person (an outcome, a new event): the sentence leads, no "?" avatar.
-    const fromHub = !n.actorName && (n.entityType === "contribution" || n.entityType === "event");
+    const fromHub = !n.actorName && (n.entityType === "contribution" || n.entityType === "event" || n.type === "TASK_DUE");
     const decided = resolved[n.id];
     return (
       <li key={n.id} className={n.readAt ? "" : "bg-ccm-sky/10"}>

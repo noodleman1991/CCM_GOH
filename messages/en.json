@@ -370,7 +370,7 @@
     "deleteTask": "Delete task",
     "stageComplete": "Stage complete",
     "dragTask": "Drag to reorder",
-    "subtitle": "Stages are the steps of your project. Drag tasks between them, and open one to assign it, add notes or mark it done.",
+    "subtitle": "Stages are the steps of your project. Drag tasks between them, and open one to assign it, set a date, add notes, talk it through or mark it done.",
     "emptyTitle": "No stages yet",
     "emptyBody": "Add your first stage (e.g. Discovery, Drafting, Review) to start tracking the work.",
     "unassigned": "Unassigned",
@@ -404,7 +404,7 @@
     "cancel": "Cancel",
     "taskGoneTitle": "Task not found",
     "taskGone": "It may have been deleted, or the link is from another workspace.",
-    "panelDescription": "Task details: status, who's on it, stage and notes.",
+    "panelDescription": "Task details: status, who's on it, stage, due date, notes and comments.",
     "statusLabel": "Status",
     "assigneeLabel": "Who's on it",
     "assignToMe": "Assign to me",
@@ -413,13 +413,27 @@
     "linkCopied": "Link copied",
     "linkCopyFailed": "Couldn't copy the link.",
     "deleteTaskTitle": "Delete this task?",
-    "deleteTaskBody": "“{title}” and its notes will be gone for everyone. This can't be undone.",
+    "deleteTaskBody": "“{title}”, its notes and its comments will be gone for everyone. This can't be undone.",
     "notesLabel": "Notes",
     "notesSaving": "Saving…",
     "notesSaved": "Saved",
     "notesPlaceholder": "Details, links, what “done” looks like…",
     "notesHint": "Saves when you click away. @username notifies a teammate.",
-    "noNotes": "No notes yet."
+    "noNotes": "No notes yet.",
+    "dueLabel": "Due",
+    "commentsLabel": "Comments",
+    "commentCount": "{count, plural, one {# comment} other {# comments}}",
+    "due": {
+      "today": "Due today",
+      "tomorrow": "Due tomorrow",
+      "overdue": "Overdue · {date}",
+      "title": "Due {date}",
+      "none": "No date",
+      "pickToday": "Today",
+      "pickTomorrow": "Tomorrow",
+      "pickNextWeek": "Next week",
+      "clear": "Clear"
+    }
   },
   "follow": {
     "follow": "Follow",
@@ -472,10 +486,12 @@
       "rsvpGoing": "You're going to “{title}” — {when}",
       "contactAcceptedConnected": "accepted your request to connect — you'll find their email on their profile",
       "outcome": "{status, select, approved {“{title}” is published} revision {“{title}” needs a few changes} rejected {“{title}” wasn't accepted} other {“{title}” was updated}}",
-      "newEventInRegion": "New event in {region}: “{title}”"
+      "newEventInRegion": "New event in {region}: “{title}”",
+      "taskDue": "“{title}” is due {day}"
     },
     "unreadCount": "{count, plural, one {# unread notification} other {# unread notifications}}",
-    "view": "View"
+    "view": "View",
+    "taskComment": "commented on a task you're on"
   },
   "dates": {
     "today": "Today",
@@ -1370,7 +1386,8 @@
       "THREAD_REPLY": "New reply in a discussion",
       "MEMBER_JOINED": "New member joined",
       "FOLLOWED_PUBLISH": "New from someone you follow",
-      "EVENT_REMINDER": "Event reminder"
+      "EVENT_REMINDER": "Event reminder",
+      "TASK_COMMENT": "Comment on your task"
     },
     "contributions": {
       "title": "My contributions",
@@ -1461,7 +1478,11 @@
       "findEvent": "Find an event",
       "shareWork": "Share your work",
       "findPeople": "Find people",
-      "newTab": "(opens in a new tab)"
+      "newTab": "(opens in a new tab)",
+      "taskDueToday": "Due today",
+      "taskDueTomorrow": "Due tomorrow",
+      "taskOverdue": "Overdue",
+      "taskDue": "Due {date}"
     },
     "events": {
       "going": "Going",
@@ -3548,7 +3569,16 @@
     "cancelReply": "Cancel reply",
     "placeholder": "Write a message…",
     "send": "Send",
-    "composerHint": "Enter to send · Shift+Enter for a new line · @ to mention someone"
+    "composerHint": "Enter to send · Shift+Enter for a new line · @ to mention someone",
+    "task": {
+      "messages": "Comments",
+      "emptyTitle": "No comments yet.",
+      "emptyBody": "Ask a question, share progress or say what's in the way.",
+      "emptyBodyReadOnly": "When the team discusses this task, comments appear here.",
+      "readOnly": "You can read the comments. Ask a workspace owner for comment access to join in.",
+      "placeholder": "Write a comment…",
+      "unavailable": "These comments aren't available."
+    }
   },
   "threads": {
     "subtitle": "Threads are conversations about one thing: a decision, a weekly check-in, what you heard in the field.",

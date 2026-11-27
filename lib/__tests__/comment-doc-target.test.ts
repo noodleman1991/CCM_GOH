@@ -62,8 +62,31 @@ describe("isCommentTargetValid(collaborationThread) — never calls resolveComme
   beforeEach(() => vi.clearAllMocks());
 
   it("checks Postgres directly for a workspace target type, bypassing content resolution", async () => {
-    queryRawUnsafeMock.mockResolvedValue([{ n: BigInt(1) }]);
+    queryRawUnsafeMock.mockResolvedValue([{ collaborationId: "c1" }]);
     expect(await isCommentTargetValid("collaborationThread", "th1")).toBe(true);
+    expect(resolveCommentTargetMock).not.toHaveBeenCalled();
+  });
+
+  it("is false when the row is gone", async () => {
+    queryRawUnsafeMock.mockResolvedValue([]);
+    expect(await isCommentTargetValid("collaborationThread", "gone-thread")).toBe(false);
+  });
+});
+
+describe("tasks take comments", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("finds a task's workspace through its stage and plan", async () => {
+    queryRawUnsafeMock.mockResolvedValue([{ collaborationId: "c4" }]);
+    expect(await collaborationIdForTarget("collaborationTask", "tk1")).toBe("c4");
+    const [sql, id] = queryRawUnsafeMock.mock.calls[0];
+    expect(sql).toMatch(/FROM "Task"[\s\S]*JOIN "PlanStage"[\s\S]*JOIN "Plan"/);
+    expect(id).toBe("tk1");
+  });
+
+  it("validates a task target in Postgres, never through content", async () => {
+    queryRawUnsafeMock.mockResolvedValue([{ collaborationId: "c4" }]);
+    expect(await isCommentTargetValid("collaborationTask", "tk2")).toBe(true);
     expect(resolveCommentTargetMock).not.toHaveBeenCalled();
   });
 });

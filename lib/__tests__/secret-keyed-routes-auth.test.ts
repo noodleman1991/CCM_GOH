@@ -39,6 +39,8 @@ vi.mock("@/lib/prisma", () => ({
     rateLimit: { deleteMany },
     notification: { deleteMany, groupBy, findFirst: vi.fn(async () => null) },
     rsvp: { findMany: vi.fn(async () => []) },
+    // The reminder cron also sends task reminders (lib/collaboration/task-reminders).
+    task: { findMany: vi.fn(async () => []) },
   },
   safeQuery: async (fn: () => Promise<unknown>) => ({ success: true, data: await fn() }),
 }));

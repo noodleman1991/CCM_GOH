@@ -3,6 +3,7 @@ import { prisma, safeQuery } from "@/lib/prisma";
 import { getEventsStartingWithin } from "@/lib/content/discovery";
 import { emitLifecycle } from "@/lib/notifications/emit";
 import { bearerMatches } from "@/lib/auth/bearer";
+import { sendTaskDueReminders } from "@/lib/collaboration/task-reminders";
 
 /**
  * GET /api/cron/event-reminders (X6): T-24h reminders to RSVP'd attendees.
@@ -11,6 +12,9 @@ import { bearerMatches } from "@/lib/auth/bearer";
  * Runs every 6 hours (vercel.json), not hourly: each run wakes the Neon compute,
  * and hourly kept it awake ~24×/day. Reminders land 18–24h before the event.
  * Protected by CRON_SECRET (Vercel cron sends it as a bearer token).
+ *
+ * The same run sends workspace task reminders (due today or tomorrow) — one
+ * cron, one database wake-up, for both kinds of "this is coming up".
  */
 export async function GET(req: NextRequest) {
   // Fail CLOSED like retention and weekly-digest. This was `if (secret && …)`,
@@ -22,12 +26,15 @@ export async function GET(req: NextRequest) {
   const now = new Date();
   const windowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
+  // Tasks first: they live in Postgres, so a content outage can't hold them up.
+  const tasks = await sendTaskDueReminders(now);
+
   let events: { _id: string; title: string | null }[] = [];
   try {
     events = await getEventsStartingWithin(now.toISOString(), windowEnd.toISOString());
   } catch (error) {
     console.error("[event-reminders] Sanity fetch failed:", error);
-    return NextResponse.json({ error: "Upstream unavailable" }, { status: 502 });
+    return NextResponse.json({ error: "Upstream unavailable", taskRemindersSent: tasks.sent }, { status: 502 });
   }
 
   let sent = 0;
@@ -55,5 +62,5 @@ export async function GET(req: NextRequest) {
     sent += rsvps.data.length;
   }
 
-  return NextResponse.json({ events: events.length, remindersSent: sent });
+  return NextResponse.json({ events: events.length, remindersSent: sent, taskRemindersSent: tasks.sent });
 }

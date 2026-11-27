@@ -228,6 +228,7 @@ export async function getPlan(collaborationId: string) {
                 title: true,
                 description: true,
                 status: true,
+                dueDate: true,
                 assignee: { select: { id: true, firstName: true, lastName: true, username: true } },
               },
             },
@@ -237,6 +238,19 @@ export async function getPlan(collaborationId: string) {
     })
   );
   return r.success ? r.data : null;
+}
+
+/** How many visible comments each task has (for the board's cards). */
+export async function getTaskCommentCounts(taskIds: string[]): Promise<Map<string, number>> {
+  if (taskIds.length === 0) return new Map();
+  const r = await safeQuery(() =>
+    prisma.comment.groupBy({
+      by: ["targetId"],
+      where: { targetType: "collaborationTask", targetId: { in: taskIds }, status: "VISIBLE" },
+      _count: { _all: true },
+    })
+  );
+  return new Map((r.success ? r.data : []).map((row) => [row.targetId, row._count._all]));
 }
 
 /** The hub outputs (Sanity drafts) this workspace is producing, enriched with

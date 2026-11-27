@@ -22,6 +22,7 @@ export function tabForWorkspaceNotification(type: string): WorkspaceTab {
   switch (type) {
     case "TASK_ASSIGNED":
     case "TASK_DUE":
+    case "TASK_COMMENT":
     case "MENTION": // task-note mentions are the only "collaboration" mentions
       return "plan";
     case "OUTPUT_STATUS":
@@ -59,6 +60,7 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
   const allThreadIds = [...new Set([...threadIds, ...targetIds("collaborationThread")])];
   const docIds = [...new Set([...directDocIds, ...targetIds("collaborationDoc")])];
   const fileIds = targetIds("collaborationFile");
+  const allTaskIds = [...new Set([...taskIds, ...targetIds("collaborationTask")])];
 
   const [threadsR, docsR, filesR, tasksR] = await Promise.all([
     allThreadIds.length
@@ -85,10 +87,10 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
           })
         )
       : null,
-    taskIds.length
+    allTaskIds.length
       ? safeQuery(() =>
           prisma.task.findMany({
-            where: { id: { in: taskIds } },
+            where: { id: { in: allTaskIds } },
             select: { id: true, stage: { select: { plan: { select: { collaborationId: true } } } } },
           })
         )
@@ -137,6 +139,10 @@ export async function resolveNotificationHrefs(rows: LinkableRow[]): Promise<(st
         if (comment.targetType === "collaborationFile") {
           const c = fileCollab.get(comment.targetId);
           return c ? workspaceHref(c, "files", { file: comment.targetId }) : null;
+        }
+        if (comment.targetType === "collaborationTask") {
+          const c = taskCollab.get(comment.targetId);
+          return c ? workspaceHref(c, "plan", { task: comment.targetId }) : null;
         }
         return null;
       }

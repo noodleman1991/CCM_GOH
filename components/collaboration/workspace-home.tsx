@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowRight, BookText, CheckCircle2, FileText, MessagesSquare, Package, UserPlus, type LucideIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useBrowserTimeZone } from "@/components/events/local-when";
+import { dueState, formatDueDay, todayIn } from "@/lib/collaboration/due";
 import { useNotificationVerb } from "@/components/notifications/notification-feed";
 import { parseStructuredSnippet } from "@/lib/notifications/structured";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -20,6 +22,7 @@ type Attention = {
   detail: string | null;
   tab: string;
   href: string;
+  dueDate?: string | null;
 };
 
 const ATTENTION_DOT: Record<Attention["kind"], string> = {
@@ -73,13 +76,29 @@ export default function WorkspaceHome({
   const t = useTranslations("outputs");
   const tCollab = useTranslations("collaboration");
   const tNotif = useTranslations("notifications");
+  const tPlan = useTranslations("plan");
+  const locale = useLocale();
+  const zone = useBrowserTimeZone();
+  const today = zone ? todayIn(zone) : null;
   const verb = useNotificationVerb();
 
   // The strip stores raw tokens server-side (locale-agnostic) and localizes
   // here: task status enums become words, notification types become verbs, and
   // structured snippets ({"k":…}) resolve instead of printing as JSON.
   const attentionDetail = (item: Attention): string | null => {
-    if (item.kind === "task") return item.detail ? tCollab(`taskStatus.${item.detail}`) : null;
+    if (item.kind === "task") {
+      const status = item.detail ? tCollab(`taskStatus.${item.detail}`) : null;
+      const state = item.dueDate && today ? dueState(item.dueDate, today) : null;
+      const due =
+        state === "overdue" && item.dueDate
+          ? tPlan("due.overdue", { date: formatDueDay(item.dueDate, locale) })
+          : state === "today"
+            ? tPlan("due.today")
+            : state === "tomorrow"
+              ? tPlan("due.tomorrow")
+              : null;
+      return [status, due].filter(Boolean).join(" · ") || null;
+    }
     if (item.kind === "notification") return item.detail ? verb(item.detail) : null;
     return item.detail ? t(`status${item.detail[0].toUpperCase()}${item.detail.slice(1)}`) : null;
   };
@@ -87,8 +106,10 @@ export default function WorkspaceHome({
     if (item.kind !== "notification") return item.title;
     const parsed = parseStructuredSnippet(item.title);
     if (!parsed) return item.title;
+    const params: Record<string, string> = { ...(parsed.p ?? {}) };
+    if (params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day)) params.day = formatDueDay(params.day, locale, { weekday: true });
     try {
-      return tNotif(`snippets.${parsed.k}`, { ...(parsed.p ?? {}) });
+      return tNotif(`snippets.${parsed.k}`, params);
     } catch {
       return item.title;
     }
