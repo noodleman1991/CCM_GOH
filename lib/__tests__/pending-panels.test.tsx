@@ -116,3 +116,22 @@ describe("when the admin home couldn't read what's pending (2026-11-24)", () => 
     expect(html).toContain('href="/en/moderation"');
   });
 });
+
+describe("who saved each draft (2026-11-27)", () => {
+  const one = (doc: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      <PendingPanels drafts={draftsSummary([{ kind: "pages", rows: unpublishedRows([{ id: "p1", title: "Our team", _status: "draft", ...doc }], "pages") }], 5)} review={review(0, 0)} />,
+    );
+
+  it("names the editor after when it was saved", () => {
+    const li = itemWith(one({ updatedAt: daysAgo(2), lastEditedBy: "Ana Silva" }), "Our team");
+    expect(li).toMatch(/not live yet, saved .+ by Ana Silva/);
+  });
+
+  it("reads cleanly with only a name, or with neither", () => {
+    expect(itemWith(one({ lastEditedBy: "Ana Silva" }), "Our team")).toContain("not live yet, saved by Ana Silva");
+    const bare = itemWith(one({}), "Our team");
+    expect(bare).toContain("not live yet");
+    expect(bare).not.toContain("saved");
+  });
+});

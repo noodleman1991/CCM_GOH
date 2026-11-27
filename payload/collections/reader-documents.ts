@@ -4,6 +4,7 @@ import { imageField } from "@/payload/blocks/shared";
 import { localizedText, localizedTextarea } from "@/payload/fields/localized";
 import { SLUG_MAX_LENGTH } from "@/payload/fields/validation";
 import { documentIdField } from "@/payload/fields/document-id";
+import { lastEditedByField } from "@/payload/fields/last-edited-by";
 import { slugField } from "@/payload/fields/slug";
 import { keepChapterKeys } from "@/payload/hooks/chapter-keys";
 import { freeOfAgendaChapters } from "@/payload/lib/reader-addresses";
@@ -57,6 +58,7 @@ export const ReaderDocuments: CollectionConfig = {
   },
   fields: [
     documentIdField,
+    lastEditedByField,
     localizedText("title", { required: true, label: "Title" }),
     {
       ...documentSlug,

@@ -113,6 +113,30 @@ describe("clerkStrategy.authenticate", () => {
     expect(result.user).toMatchObject({ collection: "users", role: "team_editor" });
   });
 
+  it("carries the editor's name on the request, and never stores it on the CMS account", async () => {
+    authMock.mockResolvedValueOnce({ userId: "clerk_1" });
+    findUniqueMock.mockResolvedValueOnce({ id: "clerk_1", role: "admin", email: "new@example.org", firstName: " Ana ", lastName: "Silva" });
+    findMock.mockResolvedValueOnce({
+      docs: [{ id: "doc1", collection: "users", clerkId: "clerk_1", role: "team_editor", email: "old@example.org" }],
+    });
+    updateMock.mockImplementationOnce(async (...args: unknown[]) => ({ id: "doc1", collection: "users", clerkId: "clerk_1", ...(args[0] as { data: Record<string, unknown> }).data }));
+
+    const result = await authenticate();
+
+    expect(result.user).toMatchObject({ role: "admin", displayName: "Ana Silva" });
+    expect((updateMock.mock.calls[0][0] as { data: Record<string, unknown> }).data).not.toHaveProperty("displayName");
+  });
+
+  it("gives no name when the member record has none", async () => {
+    authMock.mockResolvedValueOnce({ userId: "clerk_1" });
+    findUniqueMock.mockResolvedValueOnce({ id: "clerk_1", role: "admin", email: "a@example.org", firstName: null, lastName: "" });
+    findMock.mockResolvedValueOnce({ docs: [{ id: "doc1", collection: "users", clerkId: "clerk_1", role: "admin", email: "a@example.org" }] });
+
+    const result = await authenticate();
+
+    expect(result.user).toMatchObject({ displayName: null });
+  });
+
   it("PERSISTS the refreshed role, rather than only returning it in memory", async () => {
     // The stale-mirror half of finding 4. The previous version merged the
     // fresh Prisma role into the returned object and never wrote it, while

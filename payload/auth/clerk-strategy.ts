@@ -42,8 +42,9 @@ export const clerkStrategy: AuthStrategy = {
     }
     if (!userId) return { user: null };
 
-    // Prisma's User has no `name` field (firstName/lastName instead) — select
-    // only what the Payload users collection actually stores.
+    // Prisma's User has no `name` field (firstName/lastName instead). Role and
+    // email are what the Payload users collection stores; the two name parts
+    // only make `displayName` below.
     //
     // Through `safeQuery`, not bare, for the same reason `getActor()` in
     // lib/authz.ts does: Neon suspends its compute when idle, and the first
@@ -56,7 +57,7 @@ export const clerkStrategy: AuthStrategy = {
     const lookup = await safeQuery(() =>
       prisma.user.findUnique({
         where: { id: userId },
-        select: { id: true, role: true, email: true },
+        select: { id: true, role: true, email: true, firstName: true, lastName: true },
       }),
     );
     if (!lookup.success) {
@@ -141,6 +142,9 @@ export const clerkStrategy: AuthStrategy = {
     // mirror row would otherwise reach /payload-api with their editor rights.
     if (process.env.VERCEL_ENV !== "production" && actor.role !== "admin") return { user: null };
 
-    return { user: { ...doc, role: actor.role } };
+    // The name rides on the request only (never stored on the CMS account):
+    // a save stamps it as "last edited by" (payload/fields/last-edited-by.ts).
+    const displayName = [actor.firstName, actor.lastName].map((p) => p?.trim()).filter(Boolean).join(" ") || null;
+    return { user: { ...doc, role: actor.role, displayName } };
   },
 };

@@ -5,6 +5,7 @@ import { imageField, relationshipField } from "@/payload/blocks/shared";
 import { localizedText, localizedTextarea } from "@/payload/fields/localized";
 import { SLUG_MAX_LENGTH, urlValidate } from "@/payload/fields/validation";
 import { documentIdField } from "@/payload/fields/document-id";
+import { lastEditedByField } from "@/payload/fields/last-edited-by";
 import { slugField } from "@/payload/fields/slug";
 import { sectionsField } from "@/payload/fields/sections";
 import { livePreviewAt } from "@/payload/fields/live-preview";
@@ -85,6 +86,7 @@ export const Projects: CollectionConfig = {
   },
   fields: [
     documentIdField,
+    lastEditedByField,
     localizedText("name", { required: true, label: "Project name" }),
     {
       ...slugField("name", { maxLength: SLUG_MAX_LENGTH, description: "The project's address: /projects/<this>." }),

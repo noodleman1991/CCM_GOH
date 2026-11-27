@@ -26,6 +26,7 @@ import {
 import { withTranslationStatus } from "@/payload/blocks/row-label";
 import { sanityUpdatedAt } from "@/payload/fields/sanity-timestamps";
 import { documentIdField } from "@/payload/fields/document-id";
+import { lastEditedByField } from "@/payload/fields/last-edited-by";
 import { slugField } from "@/payload/fields/slug";
 import { livePreview } from "@/payload/fields/live-preview";
 import { sectionsField } from "@/payload/fields/sections";
@@ -120,6 +121,7 @@ export const Pages: CollectionConfig = {
   fields: arrangeForm(
     [
       documentIdField,
+      lastEditedByField,
       sanityUpdatedAt,
       localizedText("title"),
       slugField("title", {

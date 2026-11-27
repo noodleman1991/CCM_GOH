@@ -213,6 +213,7 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: string;
+  lastEditedBy?: string | null;
   /**
    * Sanity's own _updatedAt, preserved at import. Payload owns `updatedAt` itself.
    */
@@ -1877,6 +1878,7 @@ export interface Tag {
  */
 export interface Project {
   id: string;
+  lastEditedBy?: string | null;
   name: string;
   /**
    * The project's address: /projects/<this>. Leave empty and it is made from the name when you save.
@@ -2221,6 +2223,7 @@ export interface ResearchOutput {
  */
 export interface ReaderDocument {
   id: string;
+  lastEditedBy?: string | null;
   title: string;
   /**
    * The document's address: /reader/<this>. Leave empty and it is made from the title when you save.
@@ -2782,6 +2785,7 @@ export interface Testimonial {
 export interface ProjectPage {
   _projectPages_pages_order?: string | null;
   id: string;
+  lastEditedBy?: string | null;
   /**
    * The project this page belongs to.
    */
@@ -4263,6 +4267,7 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   id?: T;
+  lastEditedBy?: T;
   sanityUpdatedAt?: T;
   blocks?:
     | T
@@ -5690,6 +5695,7 @@ export interface GridCaseStudyBlockSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   id?: T;
+  lastEditedBy?: T;
   name?: T;
   slug?: T;
   layoutPerLanguage?: T;
@@ -5806,6 +5812,7 @@ export interface ProjectsSelect<T extends boolean = true> {
 export interface ProjectPagesSelect<T extends boolean = true> {
   _projectPages_pages_order?: T;
   id?: T;
+  lastEditedBy?: T;
   project?: T;
   title?: T;
   slug?: T;
@@ -5889,6 +5896,7 @@ export interface ProjectPagesSelect<T extends boolean = true> {
  */
 export interface ReaderDocumentsSelect<T extends boolean = true> {
   id?: T;
+  lastEditedBy?: T;
   title?: T;
   slug?: T;
   project?: T;
@@ -9057,6 +9065,9 @@ export interface RichTextStoryChartBlock {
    * Paste from a spreadsheet (names in the first column, one column of numbers per series, column names in the first row) or type pairs like: Gazi 72, Vanga 64. On save this fills the rows below, draws the chart and empties this box.
    */
   pastedData?: string | null;
+  /**
+   * This chart was made with one list of names and numbers. It is still drawn from these rows; pasting data above replaces them.
+   */
   data?:
     | {
         label?: string | null;
@@ -9064,7 +9075,13 @@ export interface RichTextStoryChartBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The names along the bottom (or around the pie), in order.
+   */
   labels?: string[] | null;
+  /**
+   * One line or set of bars each. Its numbers go in the same order as the categories.
+   */
   series?:
     | {
         name?: string | null;
@@ -9080,6 +9097,9 @@ export interface RichTextStoryChartBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional: a line across the chart at one value, such as a target or an average.
+   */
   threshold?: {
     value?: number | null;
     label?: string | null;
@@ -9088,7 +9108,7 @@ export interface RichTextStoryChartBlock {
   source?: string | null;
   sourceUrl?: string | null;
   /**
-   * What the chart shows, for screen readers.
+   * What the chart shows, in a sentence or two.
    */
   alt?: string | null;
   /**
@@ -9096,7 +9116,7 @@ export interface RichTextStoryChartBlock {
    */
   renderedSvg?: string | null;
   /**
-   * "failed" means the chart couldn't be drawn from the data, so the page leaves it out. Check the data rows.
+   * "Couldn't be drawn" means the page leaves the chart out: check the categories and numbers.
    */
   renderStatus?: ('ok' | 'failed') | null;
   id?: string | null;

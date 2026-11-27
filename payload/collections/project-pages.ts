@@ -3,6 +3,7 @@ import { isEditor, publishedOnly } from "@/payload/access";
 import { imageField } from "@/payload/blocks/shared";
 import { localizedText, localizedTextarea } from "@/payload/fields/localized";
 import { documentIdField } from "@/payload/fields/document-id";
+import { lastEditedByField } from "@/payload/fields/last-edited-by";
 import { slugField } from "@/payload/fields/slug";
 import { sectionsField } from "@/payload/fields/sections";
 import { livePreviewVia } from "@/payload/fields/live-preview";
@@ -81,6 +82,7 @@ export const ProjectPages: CollectionConfig = {
   indexes: [{ fields: ["project", "slug"], unique: true }],
   fields: [
     documentIdField,
+    lastEditedByField,
     {
       name: "project",
       type: "relationship",

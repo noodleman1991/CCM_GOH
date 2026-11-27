@@ -33,6 +33,7 @@ import * as migration_20261120_220000_report_section from './20261120_220000_rep
 import * as migration_20261120_222500_chapter_first_versions from './20261120_222500_chapter_first_versions';
 import * as migration_20261124_131405_community_directory from './20261124_131405_community_directory';
 import * as migration_20261124_165628_atlas_embed_text from './20261124_165628_atlas_embed_text';
+import * as migration_20261127_013534_last_edited_by from './20261127_013534_last_edited_by';
 
 export const migrations = [
   {
@@ -208,6 +209,11 @@ export const migrations = [
   {
     up: migration_20261124_165628_atlas_embed_text.up,
     down: migration_20261124_165628_atlas_embed_text.down,
-    name: '20261124_165628_atlas_embed_text'
+    name: '20261124_165628_atlas_embed_text',
+  },
+  {
+    up: migration_20261127_013534_last_edited_by.up,
+    down: migration_20261127_013534_last_edited_by.down,
+    name: '20261127_013534_last_edited_by'
   },
 ];

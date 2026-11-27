@@ -21,7 +21,7 @@ export async function notPublishedYet(payload: Payload): Promise<DraftsSummary |
           payload.find({
             collection: kind,
             where: { _status: { equals: "draft" } },
-            select: { [UNPUBLISHED_KINDS[kind].name]: true, _status: true, updatedAt: true } as never,
+            select: { [UNPUBLISHED_KINDS[kind].name]: true, _status: true, updatedAt: true, lastEditedBy: true } as never,
             sort: "-updatedAt",
             pagination: false,
             draft: true,

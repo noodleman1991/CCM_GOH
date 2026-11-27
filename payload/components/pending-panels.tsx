@@ -55,7 +55,9 @@ function DraftsPanel({ drafts }: { drafts: DraftsSummary | null }) {
                 <span style={quiet}>
                   {" "}
                   — {r.neverPublished ? "not live yet" : "changes not live"}
-                  {r.updatedAt ? `, saved ${ago(r.updatedAt)}` : ""}
+                  {r.updatedAt || r.by ? ", saved" : ""}
+                  {r.updatedAt ? ` ${ago(r.updatedAt)}` : ""}
+                  {r.by ? ` by ${r.by}` : ""}
                 </span>
               </li>
             ))}

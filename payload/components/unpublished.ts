@@ -28,6 +28,8 @@ export type UnpublishedRow = {
   label: string;
   href: string;
   updatedAt: string;
+  /** Who saved it last, by name ("" before names were recorded, 2026-11-27). */
+  by: string;
   /** True when visitors can't see any version yet; false when an earlier version is live. */
   neverPublished: boolean;
 };
@@ -47,6 +49,7 @@ export function unpublishedRows(docs: Row[], kind: UnpublishedKind, published: R
       label: str(d[name]) || untitled,
       href: `/admin/collections/${kind}/${String(d.id)}`,
       updatedAt: str(d.updatedAt),
+      by: str(d.lastEditedBy),
       neverPublished: !published.has(String(d.id)),
     }));
 }
