@@ -76,7 +76,7 @@ export default async function NewsDetailPage({
   params: Promise<{ locale: string; slug: string }>
 }) {
   const { locale, slug } = await params
-  const newsPost = await getNewsPostBySlug(slug)
+  const newsPost = await getNewsPostBySlug(slug, locale as 'en' | 'es' | 'fr' | 'ar')
 
   if (!newsPost) {
     notFound()

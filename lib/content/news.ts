@@ -439,8 +439,9 @@ const NEWS_POST_DETAIL_QUERY = `
   }
 `;
 
-export async function getNewsPostBySlug(slug: string): Promise<NewsPost | null> {
-  if (onPayload()) return payloadNews.getNewsPostBySlug(slug);
+/** `locale` picks the article body on Payload; Sanity kept one body for every language. */
+export async function getNewsPostBySlug(slug: string, locale?: Locale): Promise<NewsPost | null> {
+  if (onPayload()) return payloadNews.getNewsPostBySlug(slug, locale);
   return query<NewsPost | null>(NEWS_POST_DETAIL_QUERY, { slug });
 }
 

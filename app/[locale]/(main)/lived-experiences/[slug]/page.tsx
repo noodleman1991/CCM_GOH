@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { BackLink } from "@/components/ui/back-link";
 import { PersonAvatar } from "@/components/people/person-avatar";
 import { getLocalizedValue } from "@/i18n/i18n-helpers";
+import type { Locale } from "@/lib/content/types";
 import { heading } from "@/lib/design-tokens";
 import { cn } from "@/lib/utils";
 import {
@@ -51,7 +52,7 @@ export default async function LivedExperiencePage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const le = await getLivedExperienceBySlug(slug);
+  const le = await getLivedExperienceBySlug(slug, locale as Locale);
   if (!le) notFound();
 
   const t = await getTranslations("livedExperiences");

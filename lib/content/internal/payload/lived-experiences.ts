@@ -153,7 +153,7 @@ import {
 } from "@/lib/content/internal/image-shape";
 import { groqObject, localized, orNull } from "@/lib/content/internal/localized";
 import type { LocalizedRaw } from "@/lib/content/internal/localized";
-import { portableText } from "@/lib/content/internal/payload/rich-text";
+import { bodyFor, portableText } from "@/lib/content/internal/payload/rich-text";
 import {
   createDocument,
   query,
@@ -901,7 +901,8 @@ interface OrganizationRow {
  * `media` rows are one hop past the document, and `portableText()` needs the
  * row itself to rebuild Sanity's `asset->{…}` projection.
  */
-export async function getLivedExperienceBySlug(slug: string): Promise<LivedExperienceDetail | null> {
+/** `locale` picks the story's written body (the other fields stay localized objects). */
+export async function getLivedExperienceBySlug(slug: string, locale?: PayloadLocale): Promise<LivedExperienceDetail | null> {
   const result = await query<Paginated<DetailRow>>({
     type: "find",
     collection: "livedExperiences",
@@ -918,7 +919,7 @@ export async function getLivedExperienceBySlug(slug: string): Promise<LivedExper
   const community = communityProjection(row.relatedCommunity);
   const thumbnailAsset = mediaOf(row.thumbnail);
   const videoFile = isRow(row.videoFile) ? (row.videoFile as PayloadMediaRow) : undefined;
-  const body = row.body?.en ?? row.body?.[LOCALES.find((l) => row.body?.[l]) ?? "en"];
+  const body = bodyFor(row.body as Record<string, unknown> | null | undefined, locale);
 
   // `orNull` throughout, for the reason `orNull` gives: DETAIL_QUERY names every
   // one of these, so on a document that does not set one GROQ emits the key

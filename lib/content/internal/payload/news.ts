@@ -189,7 +189,7 @@ import "server-only";
 import { imageGroup } from "@/lib/content/internal/image-shape";
 import { groqObject, localized, orNull } from "@/lib/content/internal/localized";
 import type { LocalizedRaw } from "@/lib/content/internal/localized";
-import { portableText } from "@/lib/content/internal/payload/rich-text";
+import { bodyFor, portableText } from "@/lib/content/internal/payload/rich-text";
 import { query, queryLive, nowMinute } from "@/lib/content/internal/payload-source";
 import type { PayloadFindQuery } from "@/lib/content/internal/payload-source";
 import type {
@@ -676,7 +676,8 @@ export async function getNewsPosts(locale?: Locale, limit: number = 10): Promise
 // The detail page
 // ---------------------------------------------------------------------------
 
-export async function getNewsPostBySlug(slug: string): Promise<NewsPost | null> {
+/** `locale` picks the article body (the other fields stay localized objects). */
+export async function getNewsPostBySlug(slug: string, locale?: Locale): Promise<NewsPost | null> {
   const result = await query<Paginated<Row> | null>({
     type: "find",
     collection: "newsPosts",
@@ -691,8 +692,7 @@ export async function getNewsPostBySlug(slug: string): Promise<NewsPost | null> 
 
   // The detail GROQ has NO `publishedAt <= now()` guard — it matches on slug
   // alone. Reproduced as written.
-  const content = row.content as Record<string, unknown> | null | undefined;
-  const body = content?.en ?? content?.[["en", "es", "fr", "ar"].find((l) => content?.[l]) ?? "en"];
+  const body = bodyFor(row.content as Record<string, unknown> | null | undefined, locale);
 
   return {
     ...newsPostProjection(row),

@@ -7,7 +7,7 @@ import {
 } from "@/lib/content/internal/payload-source";
 import * as payloadLivedExperiences from "@/lib/content/internal/payload/lived-experiences";
 import type { SubmissionDraft, SubmissionField } from "@/lib/content/internal/payload/lived-experiences";
-import type { ContentRegion, ContentTag, Localized, RichText } from "@/lib/content/types";
+import type { ContentRegion, ContentTag, Locale, Localized, RichText } from "@/lib/content/types";
 import { prisma, safeQuery } from "@/lib/prisma";
 import { generateLivedExperienceSlug } from "@/lib/validation/lived-experience";
 import { cleanSuggestions } from "@/lib/tags/fuzzy";
@@ -724,8 +724,9 @@ const SLUGS_QUERY = `
     && (status == "approved" || !defined(status))]{ "slug": slug.current }
 `;
 
-export async function getLivedExperienceBySlug(slug: string): Promise<LivedExperienceDetail | null> {
-  if (onPayload()) return payloadLivedExperiences.getLivedExperienceBySlug(slug);
+/** `locale` picks the written body on Payload; Sanity kept one body for every language. */
+export async function getLivedExperienceBySlug(slug: string, locale?: Locale): Promise<LivedExperienceDetail | null> {
+  if (onPayload()) return payloadLivedExperiences.getLivedExperienceBySlug(slug, locale);
   return query<LivedExperienceDetail | null>(DETAIL_QUERY, { slug });
 }
 

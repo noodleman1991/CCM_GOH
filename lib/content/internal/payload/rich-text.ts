@@ -134,3 +134,27 @@ function mapNode(value: unknown): unknown {
 export function portableText(state: unknown): RichText {
   return lexicalToPortableText(state).map(mapNode);
 }
+
+/** True when a stored rich-text value has any words, or anything embedded (a picture, a chart …). */
+function hasContent(state: unknown): boolean {
+  if (state == null) return false;
+  return lexicalToPortableText(state).some((block) => {
+    const b = block as { _type?: string; children?: Array<{ text?: unknown }> };
+    if (b._type !== "block") return true;
+    return (b.children ?? []).some((c) => typeof c.text === "string" && c.text.trim() !== "");
+  });
+}
+
+/**
+ * Of a localized rich-text field read at `locale: "all"`, the body to show in
+ * `locale`: that language's when it has anything in it, else English, else
+ * whichever language has one. Readers used to take English always (the old
+ * CMS kept one body for every language), so a translated article still showed
+ * in English (2026-11-27).
+ */
+export function bodyFor(byLocale: Record<string, unknown> | null | undefined, locale: string | undefined): unknown {
+  if (!byLocale) return undefined;
+  const order = [locale, "en", "es", "fr", "ar"].filter((l): l is string => Boolean(l));
+  const pick = order.find((l) => hasContent(byLocale[l]));
+  return pick ? byLocale[pick] : byLocale.en;
+}
