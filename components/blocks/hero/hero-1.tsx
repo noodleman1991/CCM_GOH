@@ -71,7 +71,7 @@ export default function Hero1({
             background={background as BackgroundOptionType | null}
             padding={padding}
             spacing="none"
-            className="-mt-4 @content-md/page:-mt-8 pt-2"
+            className="pt-4 pb-4 @content-md/page:pt-6 @content-md/page:pb-8"
         >
             <div className={cn(
                 // Two-column split has an actual-viewport `md:` floor in addition to
@@ -134,7 +134,7 @@ export default function Hero1({
                         </p>
                     )}
                     {localizedTitle && (
-                        <h1 className="mt-4 font-bold font-heading leading-tight text-balance text-pretty [overflow-wrap:anywhere] text-3xl @content-md/page:text-4xl @content-lg/page:text-5xl text-ccm-midnight">
+                        <h1 className={cn("font-bold font-heading leading-tight text-balance text-pretty [overflow-wrap:anywhere] text-3xl @content-md/page:text-4xl @content-lg/page:text-5xl text-ccm-midnight", localizedTagLine && "mt-4")}>
                             {localizedTitle}
                         </h1>
                     )}

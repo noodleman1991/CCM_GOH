@@ -1,5 +1,6 @@
 "use client";
 
+import { itemHref } from "@/lib/maps/item-href";
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
@@ -31,16 +32,6 @@ type Item = {
 };
 
 // Map a content type + slug to its public detail route.
-function hrefFor(type: string, slug: string): string {
-  switch (type) {
-    case "caseStudy": return `/research-and-action/case-studies/${slug}`;
-    case "livedExperience": return `/lived-experiences/${slug}`;
-    case "newsPost": return `/news/${slug}`;
-    case "researchOutput": return `/research-and-action/research-outputs/${slug}`;
-    case "event": return `/events/${slug}`;
-    default: return "#";
-  }
-}
 
 // `region-items`'s `Item.type` is a Sanity `_type` string, which includes
 // "researchOutput" — not itself a `FacetContentType` (that union only has
@@ -82,7 +73,7 @@ function toTypedCardItem(item: Item): TypedCardItem {
     type: isTypedCardType(item.type) ? item.type : "caseStudy",
     id: item.id,
     title: item.title,
-    href: hrefFor(item.type, item.slug),
+    href: itemHref(item.type, item.slug),
     image: item.image,
     imageLqip: item.imageLqip,
     place: item.place ?? null,

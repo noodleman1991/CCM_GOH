@@ -8,6 +8,11 @@ describe("writing the move", () => {
     expect(toLocaleData(sections, "es")).toEqual([{ blockType: "hero1", title: null }]);
   });
 
+  it("writes a text that is empty in every language as nothing, not as braces", () => {
+    const banner = [{ blockType: "submitStoryBanner", title: {}, illustration: { asset: null, alt: {} } }];
+    expect(toLocaleData(banner, "en")).toEqual([{ blockType: "submitStoryBanner", title: null, illustration: { asset: null, alt: null } }]);
+  });
+
   it("reuses the saved rows' ids so later languages fill the same sections", () => {
     const saved = [{ id: "s1", blockType: "hero1", links: [{ id: "l1", title: "Go" }] }];
     const data = [{ blockType: "hero1", title: "Salut", links: [{ title: "Aller" }] }];

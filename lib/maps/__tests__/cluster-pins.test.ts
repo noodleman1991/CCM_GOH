@@ -20,36 +20,12 @@ describe("clusterPins", () => {
     expect(big.items.map((i) => i.id).sort()).toEqual(["a", "b"]);
   });
 
-  it("caps total items per cluster at 8 (given enough distinct types to reach it) but keeps the true count", () => {
-    const many = (type: "caseStudy" | "livedExperience", prefix: string) =>
-      Array.from({ length: 5 }, (_, i) => item(`${prefix}${i}`, 50 + i, 50, type));
-    const news = Array.from({ length: 5 }, (_, i) => ({ ...item(`nw${i}`, 50 + i, 50), type: "newsPost" as const }));
-    const [c] = clusterPins([...many("caseStudy", "cs"), ...many("livedExperience", "le"), ...news], 24);
-    expect(c.count).toBe(15);
-    expect(c.items).toHaveLength(8);
-  });
-
-  it("does not cap items when the bucket has fewer than 8", () => {
-    const few = Array.from({ length: 3 }, (_, i) => item(`p${i}`, 50 + i, 50));
-    const [c] = clusterPins(few, 24);
-    expect(c.items).toHaveLength(3);
-  });
-
-  it("caps a single dominant type at 3 items even though the total cap is 8", () => {
-    const many = Array.from({ length: 8 }, (_, i) => item(`p${i}`, 50 + i, 50, "caseStudy"));
-    const [c] = clusterPins(many, 24);
-    expect(c.items).toHaveLength(3);
-  });
-
-  it("fairly round-robins items across types so a minority type isn't crowded out", () => {
-    const dominant = Array.from({ length: 6 }, (_, i) => item(`cs${i}`, 50 + i, 50, "caseStudy"));
-    const minority = [item("le0", 60, 50, "livedExperience")];
-    const [c] = clusterPins([...dominant, ...minority], 24);
-    // The minority type (only 1 pin) still shows up in items, not crowded
-    // out by the 6 caseStudy pins competing for the shared 8-item cap.
-    expect(c.items.some((i) => i.type === "livedExperience")).toBe(true);
-    expect(c.items.filter((i) => i.type === "caseStudy")).toHaveLength(3);
-    expect(c.items).toHaveLength(4);
+  it("carries every item at the pin, however many, without its map position", () => {
+    const many = Array.from({ length: 15 }, (_, i) => item(`cs${i}`, 50 + i, 50, "caseStudy"));
+    const [c] = clusterPins([...many, item("le0", 60, 50, "livedExperience")], 24);
+    expect(c.count).toBe(16);
+    expect(c.items).toHaveLength(16);
+    expect(c.items[0]).not.toHaveProperty("x");
   });
 
   it("gives every type present at least one titled item across a 3-type mixed cluster", () => {
@@ -68,7 +44,7 @@ describe("clusterPins", () => {
     expect(clusterPins([])).toEqual([]);
   });
 
-  it("reports a single-type cluster's type from the full bucket, not just the capped items", () => {
+  it("reports a single-type cluster's type from the full bucket", () => {
     const many = Array.from({ length: 8 }, (_, i) => item(`p${i}`, 50 + i, 50));
     const [c] = clusterPins(many, 24);
     expect(c.types).toEqual(["caseStudy"]);

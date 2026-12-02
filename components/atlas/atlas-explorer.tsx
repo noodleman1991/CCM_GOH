@@ -11,14 +11,15 @@ import { SearchInput } from '@/components/ui/search-input'
 import { RegionChoropleth } from '@/components/maps/region-choropleth'
 import { RecentEverywhereCards, RegionHighlightsCards } from '@/components/atlas/region-content-cards'
 import { RegionSpotlight } from '@/components/atlas/region-spotlight'
+import { PinPopoverCards } from '@/components/atlas/pin-popover-cards'
 import { RegionLocator } from '@/components/atlas/region-locator'
 import { regionChips } from '@/lib/maps/region-chips'
 import { regionCrop } from '@/lib/maps/region-crop'
 import {
-  DEFAULT_LAYERS, FACETS, atlasDestination, nextLayers, parseLayers, facetForContentType, layerColorKeyForFacet,
+  DEFAULT_LAYERS, FACETS, atlasDestination, nextLayers, parseLayers, layerColorKeyForFacet,
   type FacetId, type RegionDatumWithBreakdown, type ThemeOption,
 } from '@/lib/maps/region-facets'
-import type { PinCluster, PinItem } from '@/lib/maps/cluster-pins'
+import type { PinCluster } from '@/lib/maps/cluster-pins'
 import { pickTagFilter, tagQuery } from '@/lib/maps/tag-filter'
 import { parseWhen, type WhenBucket } from '@/lib/maps/date-filter'
 import { REGION_COLOR, REGION_I18N_KEY, REGION_TO_RC_SLUG, isRegionCode, type RegionCode } from '@/lib/maps/region-codes'
@@ -36,38 +37,6 @@ const CARD_FACETS: ReadonlySet<FacetId> = new Set([
 
 // "When" date facet buckets, in chip order (labels via `atlas.when_<bucket>`).
 const WHEN_BUCKETS: readonly WhenBucket[] = ['y1', 'y3', 'older']
-
-/** Group a pin popover's (capped) items by content type, ordered by the
- *  cluster's FULL per-type counts desc (`typeCounts`) — so ordering reflects
- *  the true composition even though `items` only carries a fair sample. Each
- *  group's `count` is that full count (may exceed, or exist without, any
- *  titled `items` — `items` is capped repo-wide at 8 per cluster / 3 per type
- *  (`fairItems` in cluster-pins.ts), so a type with more than 3 pins in the
- *  bucket, or one squeezed out once 8 is reached, can be present in
- *  `typeCounts` with fewer (or zero) representatives among them; that group
- *  still renders its dot + label + count, just with a shorter (or no) title
- *  list, so the popover's mini-legend never disagrees with the pin's own
- *  donut). */
-function groupClusterItems(cluster: PinCluster) {
-  const byType = new Map<PinItem['type'], PinItem[]>()
-  for (const item of cluster.items) {
-    const bucket = byType.get(item.type) ?? []
-    bucket.push(item)
-    byType.set(item.type, bucket)
-  }
-  return (Object.entries(cluster.typeCounts) as Array<[PinItem['type'], number]>)
-    .sort((a, b) => b[1] - a[1])
-    .map(([type, count]) => {
-      const def = facetForContentType(type)
-      return {
-        type,
-        facetId: (def?.id ?? 'caseStudyCount') as FacetId,
-        labelKey: def?.labelKey ?? 'facetCaseStudies',
-        count,
-        items: byType.get(type) ?? [],
-      }
-    })
-}
 
 /**
  * Atlas & Explore — shared URL state (layer · theme · region · q, spec A1):
@@ -559,58 +528,11 @@ export function AtlasExplorer({
                 <X className="size-3.5" />
               </button>
             </div>
-            {/* Popover groups by type (spec R2b point 4): a header row per
-                type (dot + localized label + count), types ordered by count
-                desc, so a mixed cluster reads like a mini-legend before its
-                items. */}
-            <div className="space-y-2">
-              {groupClusterItems(openCluster).map((group) => (
-                <div key={group.type}>
-                  <div className="mb-0.5 flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className="size-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: COLOR.layer[layerColorKeyForFacet(group.facetId)] }}
-                    />
-                    <span className="text-xs font-semibold text-ccm-midnight">
-                      {t(group.labelKey)} · {group.count}
-                    </span>
-                  </div>
-                  {group.items.length > 0 && (
-                    <ul className="space-y-1 ps-3.5">
-                      {group.items.map((item) => (
-                        <li key={item.id} className="text-sm">
-                          {/* Jumps to the matching spotlight card section
-                              instead of just naming a truncated title (user
-                              2026-08-05: "content truncated + items should
-                              JUMP to the in-page card section"). Falls back to
-                              a no-op scroll (still closes) when that section
-                              isn't rendered — e.g. no region selected yet. */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpenCluster(null)
-                              const target = document.getElementById(`atlas-cards-${group.type}`)
-                              if (!target) return
-                              const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-                              target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-                            }}
-                            className="line-clamp-2 text-start text-[var(--color-ccm-sea)] hover:underline"
-                          >
-                            <bdi>{item.title}</bdi>
-                          </button>
-                        </li>
-                      ))}
-                      {group.items.length < group.count && (
-                        <li className="text-xs text-muted-foreground">
-                          +{group.count - group.items.length}
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </div>
+            <PinPopoverCards
+              key={`${openCluster.x}:${openCluster.y}`}
+              cluster={openCluster}
+              onClose={() => setOpenCluster(null)}
+            />
           </div>
           )
         })()}

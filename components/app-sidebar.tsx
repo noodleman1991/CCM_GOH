@@ -2,6 +2,7 @@
 import * as React from "react"
 import {
     BookOpen,
+    BookOpenText,
     FileText,
     Globe,
     Users,
@@ -83,6 +84,11 @@ export function AppSidebar({
             title: t('globalAgenda'),
             url: "/research-and-action/global-agenda",
             icon: Globe,
+        },
+        {
+            title: t('readAgenda'),
+            url: "/reader",
+            icon: BookOpenText,
         },
         {
             title: t('regionalAgendas'),

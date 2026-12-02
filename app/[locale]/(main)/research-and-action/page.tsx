@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import {
   BarChart3,
   BookOpen,
+  BookOpenText,
   ChevronRight,
   FileStack,
   FileText,
@@ -18,6 +19,7 @@ import {
  *  `navigation.*` label keys and URLs) plus the two code-routed collections. */
 const SECTIONS = [
   { key: "globalAgenda", url: "/research-and-action/global-agenda", icon: Globe },
+  { key: "readAgenda", url: "/reader", icon: BookOpenText },
   { key: "regionalAgendas", url: "/research-and-action/regional-agendas", icon: MapPin },
   { key: "communityAgendas", url: "/research-and-action/community-agendas", icon: Users },
   { key: "allOutputs", url: "/research-and-action/all-outputs", icon: FileText },

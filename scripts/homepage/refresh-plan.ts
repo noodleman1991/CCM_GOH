@@ -50,7 +50,6 @@ export function richText(paragraphs: LocaleMap[]): Record<string, unknown> {
 
 export const COPY = {
   hero: {
-    tagLine: { en: "Connecting Climate Minds", es: "Connecting Climate Minds", fr: "Connecting Climate Minds", ar: "Connecting Climate Minds" },
     title: {
       en: "Where climate change and mental health research meet action",
       es: "Donde la investigación sobre cambio climático y salud mental se convierte en acción",
@@ -207,7 +206,7 @@ const EDITS: Partial<Record<SlotName, (s: Row, opts: PlanOptions) => Row>> = {
     const links = (Array.isArray(s.links) ? s.links : []) as Row[];
     return {
       ...s,
-      tagLine: COPY.hero.tagLine,
+      tagLine: null,
       title: COPY.hero.title,
       body: richText([COPY.hero.body]),
       links: [

@@ -11,9 +11,18 @@ import { collapseLocales } from "@/lib/content/internal/localize";
 type Row = Record<string, unknown>;
 
 /** The sections in exactly one language: a language with no text of its own
- *  writes `null`, never another language's words. */
+ *  writes `null`, never another language's words. A text with no language at
+ *  all is read back as `{}`, which a text column would store as the characters
+ *  "{}" (it did, on the homepage, 2026-11-27), so it is written as `null` too. */
 export function toLocaleData(sections: Row[], lang: string): Row[] {
-  return collapseLocales(sections, lang, { fallback: false }) as Row[];
+  return emptyToNull(collapseLocales(sections, lang, { fallback: false })) as Row[];
+}
+
+function emptyToNull(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(emptyToNull);
+  if (!v || typeof v !== "object") return v;
+  const entries = Object.entries(v);
+  return entries.length ? Object.fromEntries(entries.map(([k, x]) => [k, emptyToNull(x)])) : null;
 }
 
 /** `data` with the `id` of each object copied from `saved`, by position, however deep. */
