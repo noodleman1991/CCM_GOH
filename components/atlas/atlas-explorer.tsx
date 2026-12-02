@@ -12,6 +12,7 @@ import { RegionChoropleth } from '@/components/maps/region-choropleth'
 import { RecentEverywhereCards, RegionHighlightsCards } from '@/components/atlas/region-content-cards'
 import { RegionSpotlight } from '@/components/atlas/region-spotlight'
 import { PinPopoverCards } from '@/components/atlas/pin-popover-cards'
+import { PinPopover } from '@/components/atlas/pin-popover'
 import { RegionLocator } from '@/components/atlas/region-locator'
 import { regionChips } from '@/lib/maps/region-chips'
 import { regionCrop } from '@/lib/maps/region-crop'
@@ -26,7 +27,6 @@ import { REGION_COLOR, REGION_I18N_KEY, REGION_TO_RC_SLUG, isRegionCode, type Re
 import { useRouter, usePathname } from '@/i18n/navigation'
 import { COLOR } from '@/lib/ccm-colors'
 import { cn } from '@/lib/utils'
-import { X } from 'lucide-react'
 import { FollowButton } from "@/components/follow/follow-button";
 import { jsonFetcher } from "@/lib/swr";
 
@@ -143,6 +143,8 @@ export function AtlasExplorer({
 
   const [active, setActive] = useState<RegionCode | null>(null)
   const [openCluster, setOpenCluster] = useState<PinCluster | null>(null)
+  const mapWrapRef = useRef<HTMLDivElement>(null)
+  const legendRef = useRef<HTMLDivElement>(null)
 
   // Selecting a region reveals its spotlight DIRECTLY under the map — scroll
   // it into view (minimally, so the map stays on screen) so the connection
@@ -432,7 +434,7 @@ export function AtlasExplorer({
           name+count pill ON the map is the hover affordance now); the legend
           chips overlay the map's bottom-start corner so map + legend read as
           one unit and the spotlight can sit directly beneath the map. */}
-      <div className="relative min-w-0">
+      <div ref={mapWrapRef} className="relative min-w-0">
         <RegionChoropleth
           data={regionData}
           activeCode={active}
@@ -461,7 +463,7 @@ export function AtlasExplorer({
             unambiguously the selected region's spotlight. Clicking a chip
             when >1 layer is active toggles that layer off; the last layer
             is informational-only ("at least one layer stays selected"). */}
-        <div className="pointer-events-none z-10 mt-2 flex max-w-full flex-wrap gap-1.5 px-1 sm:absolute sm:bottom-3 sm:start-3 sm:mt-0 sm:max-w-[75%] sm:px-0">
+        <div ref={legendRef} className="pointer-events-none z-10 mt-2 flex max-w-full flex-wrap gap-1.5 px-1 sm:absolute sm:bottom-3 sm:start-3 sm:mt-0 sm:max-w-[75%] sm:px-0">
           {activeFacetDefs.map((f) => {
             const isOnlyLayer = layerSet.size === 1
             return (
@@ -490,50 +492,26 @@ export function AtlasExplorer({
           })}
         </div>
         {openCluster && (() => {
-          // Anchor the popover AT the clicked pin, clamped away from the map
-          // edges, above or below depending on where the pin sits (user
-          // 2026-08-05: "proper placing close to the edges" — the old
-          // full-width bottom sheet covered half of a small locked map and
-          // ignored the pin entirely). Coordinates are viewBox-relative
-          // percentages, so the same math serves the crop and the full world,
-          // and RTL needs no special casing (map coords never mirror).
+          // Anchor the card at the clicked pin. Coordinates are
+          // viewBox-relative percentages, so the same math serves the crop
+          // and the full world, and RTL needs no special casing (map coords
+          // never mirror). PinPopover measures the real map and keeps the
+          // card inside it, off the count chips, or opens it under the map
+          // when the map is too short (user 2026-12-02).
           const vb = (lockedRegion ? regionCrop(lockedRegion) : null) ?? { x: 0, y: 0, w: 960, h: 500 }
-          const px = ((openCluster.x - vb.x) / vb.w) * 100
-          const py = ((openCluster.y - vb.y) / vb.h) * 100
-          // Below (py < 55, was 45 — biases toward the roomier "below"
-          // placement) caps `top` at 60% so the box has headroom before the
-          // container's bottom edge; "above" caps `bottom` well short of the
-          // container height so its box never rides up past the top edge.
-          // Horizontal clamp is PX-aware (user 2026-08-05: "edge distance
-          // insufficient + %-only clamp ignores pixel width") — clamp() keeps
-          // the % anchor as the preferred value but floors/ceils it against
-          // the popover's actual half-width (w-72 = 18rem, so 9rem half) plus
-          // a 12px edge margin, guaranteeing ≥12px from either map edge at
-          // every pin regardless of container width.
-          const below = py < 55
           return (
-          <div
-            className="absolute z-20 w-72 max-w-[min(85%,calc(100%-24px))] rounded-lg border bg-card p-3 shadow-lg"
-            style={{
-              left: `clamp(calc(12px + 9rem), ${px}%, calc(100% - 12px - 9rem))`,
-              transform: 'translateX(-50%)',
-              ...(below ? { top: `${Math.min(py + 5, 60)}%` } : { bottom: `${Math.min(100 - py + 8, 92)}%` }),
-            }}
-          >
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground">
-                {tAtlas('pinItems', { count: openCluster.count })}
-              </span>
-              <button type="button" onClick={() => setOpenCluster(null)} aria-label={tAtlas('close')} className="rounded p-1 hover:bg-muted">
-                <X className="size-3.5" />
-              </button>
-            </div>
-            <PinPopoverCards
+            <PinPopover
               key={`${openCluster.x}:${openCluster.y}`}
-              cluster={openCluster}
+              containerRef={mapWrapRef}
+              legendRef={legendRef}
+              px={((openCluster.x - vb.x) / vb.w) * 100}
+              py={((openCluster.y - vb.y) / vb.h) * 100}
+              title={tAtlas('pinItems', { count: openCluster.count })}
+              closeLabel={tAtlas('close')}
               onClose={() => setOpenCluster(null)}
-            />
-          </div>
+            >
+              <PinPopoverCards cluster={openCluster} onClose={() => setOpenCluster(null)} />
+            </PinPopover>
           )
         })()}
       </div>

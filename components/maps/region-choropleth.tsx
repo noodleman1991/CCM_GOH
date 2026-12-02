@@ -141,7 +141,9 @@ export function RegionChoropleth({
             d={d}
             tabIndex={0}
             role="button"
-            aria-label={`${labelFor(code as RegionCode)}: ${datum?.value ?? 0}`}
+            // Name only until the counts have loaded — "Oceania: 0" while the
+            // request is in flight told screen readers every region was empty.
+            aria-label={datum ? `${labelFor(code as RegionCode)}: ${datum.value}` : labelFor(code as RegionCode)}
             // Hover/focus is UNMISSABLE: the region jumps to a bright
             // secondary-leaning cyan (clearly outside the resting sky→water
             // ramp) with a soft white glow. The committed selection is
