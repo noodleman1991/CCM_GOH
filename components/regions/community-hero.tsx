@@ -44,19 +44,19 @@ export interface CommunityHeroProps {
 export function CommunityHero({ kicker, title, intro, links, image, art, accent, stats, follow }: CommunityHeroProps) {
   const color = HERO_ACCENT[accent ?? ""] ?? HERO_ACCENT.gold;
   const picture = image?.src ? (
-    <Image src={image.src} alt={image.alt} fill sizes="(max-width: 960px) 90vw, 440px" className="object-cover" priority />
+    <Image src={image.src} alt={image.alt} fill sizes="(max-width: 768px) 92vw, 480px" className="object-cover" priority />
   ) : (
     art
   );
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-ccm-midnight via-ccm-midnight to-ccm-sea">
-      <Blob className="pointer-events-none absolute -top-16 -end-16 w-72 opacity-15" />
-      <Blob className="pointer-events-none absolute -bottom-24 -start-10 w-80 opacity-10" />
+      <Blob size={288} opacity={0.15} className="-top-16 -end-16" />
+      <Blob size={320} opacity={0.1} className="-bottom-24 -start-10" />
       <div
         className={cn(
-          "relative z-10 mx-auto grid max-w-6xl gap-8 px-4 py-10 @content-sm/page:px-6 @content-lg/page:px-8 @content-lg/page:py-14",
-          picture && "@content-lg/page:grid-cols-[1.2fr_1fr] @content-lg/page:items-center",
+          "relative z-10 mx-auto grid max-w-6xl gap-6 px-4 py-6 @content-sm/page:px-6 @content-md/page:gap-8 @content-md/page:py-10 @content-lg/page:px-8 @content-lg/page:py-14",
+          picture && "@content-md/page:grid-cols-[1.2fr_1fr] @content-md/page:items-center",
         )}
       >
         <div className="min-w-0">
@@ -122,8 +122,10 @@ export function CommunityHero({ kicker, title, intro, links, image, art, accent,
         </div>
 
         {picture && (
+          // Narrow: a short banner above the words, so it is never cut by the
+          // bottom of the screen. Beside the words as soon as there is room.
           <div
-            className="relative aspect-[16/10] overflow-hidden rounded-2xl shadow-xl ring-4 ring-offset-0"
+            className="relative order-first h-40 overflow-hidden @content-sm/page:h-48 @content-md/page:order-none @content-md/page:aspect-[16/10] @content-md/page:h-auto rounded-2xl shadow-xl ring-4 ring-offset-0"
             style={{ ["--tw-ring-color" as string]: hexAlpha(color, 0.35) }}
           >
             {picture}

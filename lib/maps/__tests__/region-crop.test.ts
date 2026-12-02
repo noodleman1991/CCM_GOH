@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { REGION_CODES } from "../region-codes";
-import { regionCrop, regionCropViewBox } from "../region-crop";
+import { regionArtViewBox, regionCrop, regionCropViewBox, regionStripViewBox } from "../region-crop";
 import geometry from "@/components/maps/region-geometry-soft.json";
 
 const WORLD = { x: 0, y: 0, w: 960, h: 500 };
@@ -33,19 +33,19 @@ describe("regionCrop", () => {
     }
   });
 
-  it("box contains the region's raw coordinate extremes", () => {
-    // Raw bbox from path data (control points included) must fit inside the crop.
+  it("box contains the region's framing box", () => {
     for (const code of REGION_CODES) {
-      const d = (geometry.regions as Record<string, { d: string }>)[code].d;
-      const nums = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-      const xs = nums.filter((_, i) => i % 2 === 0);
-      const ys = nums.filter((_, i) => i % 2 === 1);
+      const [x0, y0, x1, y1] = geometry.regions[code].focus;
       const b = regionCrop(code)!;
-      expect(Math.min(...xs), code).toBeGreaterThanOrEqual(b.x);
-      expect(Math.max(...xs), code).toBeLessThanOrEqual(b.x + b.w);
-      expect(Math.min(...ys), code).toBeGreaterThanOrEqual(b.y);
-      expect(Math.max(...ys), code).toBeLessThanOrEqual(b.y + b.h);
+      expect(x0, code).toBeGreaterThanOrEqual(b.x);
+      expect(x1, code).toBeLessThanOrEqual(b.x + b.w);
+      expect(y0, code).toBeGreaterThanOrEqual(b.y);
+      expect(y1, code).toBeLessThanOrEqual(b.y + b.h);
     }
+  });
+
+  it("islands across the date line don't stretch Oceania's box over the world", () => {
+    expect(regionCrop("oce")!.w).toBeLessThan(480);
   });
 
   it("unknown code returns null", () => {
@@ -58,5 +58,28 @@ describe("regionCrop", () => {
     expect(regionCropViewBox("ssa")).toBe(
       `${b.x} ${b.y} ${b.w} ${b.h}`
     );
+  });
+
+  it("a region's picture is 16:10, holds its whole framing box and stays on the drawn sea", () => {
+    for (const code of REGION_CODES) {
+      const [x, y, w, h] = regionArtViewBox(code)!.split(" ").map(Number);
+      const [x0, y0, x1, y1] = geometry.regions[code].focus;
+      expect(w / h, code).toBeCloseTo(1.6, 1);
+      expect(x <= x0 && y <= y0 && x + w >= x1 && y + h >= y1, code).toBe(true);
+      expect(x >= -90 && y >= -90 && x + w <= 1051 && y + h <= 591, code).toBe(true);
+    }
+    expect(regionArtViewBox("atlantis")).toBeNull();
+  });
+});
+
+describe("regionStripViewBox", () => {
+  it("frames the whole region, no taller than its picture", () => {
+    for (const code of REGION_CODES) {
+      const [x, y, w, h] = regionStripViewBox(code)!.split(" ").map(Number);
+      const [x0, y0, x1, y1] = geometry.regions[code].focus;
+      expect(x <= x0 && y <= y0 && x + w >= x1 && y + h >= y1, code).toBe(true);
+      expect(h, code).toBeLessThanOrEqual(Number(regionArtViewBox(code)!.split(" ")[3]));
+    }
+    expect(regionStripViewBox("atlantis")).toBeNull();
   });
 });

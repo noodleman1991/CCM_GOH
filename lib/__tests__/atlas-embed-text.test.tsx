@@ -5,7 +5,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 vi.mock("server-only", () => ({}));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => `std:${key}` }));
 vi.mock("@/components/atlas/atlas-explorer", () => ({ AtlasExplorer: ({ lockedRegion }: { lockedRegion: string }) => <div data-testid="atlas">{lockedRegion}</div> }));
-vi.mock("@/lib/maps/region-art", () => ({ getRegionArt: async () => ({}) }));
 vi.mock("@/lib/maps/themes", () => ({ getThemeOptions: async () => [], getCommunityOptions: async () => [] }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 

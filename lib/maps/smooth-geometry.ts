@@ -1,10 +1,6 @@
 /**
- * Build-time geometry smoothing for the illustration-style atlas (mock v6 §3).
- * Turns the raw projected region outlines (M/L/Z path data) into the brand's
- * blob-rounded shapes: tiny island rings drop, coastlines simplify (RDP) and
- * then round (Chaikin), and the ocean contour bands derive from the same rings
- * by centroid dilation. Pure functions — run by scripts/build-region-map.ts,
- * never in the browser.
+ * Ring helpers for the build-time map geometry (scripts/build-region-map.ts and
+ * lib/maps/blob-art.ts): path parsing, area, simplification. Pure functions.
  */
 
 export type Ring = [number, number][]
@@ -67,97 +63,4 @@ export function rdpRing(ring: Ring, tol: number): Ring {
   const out = rdp(closed, tol)
   out.pop()
   return out
-}
-
-/** One Chaikin corner-cutting pass (doubles the point count). */
-export function chaikin(ring: Ring): Ring {
-  const out: Ring = []
-  for (let i = 0; i < ring.length; i++) {
-    const p = ring[i]
-    const q = ring[(i + 1) % ring.length]
-    out.push([0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]])
-    out.push([0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]])
-  }
-  return out
-}
-
-export function centroid(ring: Ring): [number, number] {
-  let x = 0
-  let y = 0
-  for (const p of ring) {
-    x += p[0]
-    y += p[1]
-  }
-  return [x / ring.length, y / ring.length]
-}
-
-/** Grow a ring ~`px` outward by scaling around its centroid, then simplify
- *  hard + round twice — bands are decorative and want the FLOWIEST line of
- *  all: coarse RDP kills coastline detail, double Chaikin melts what's left
- *  into the brand artwork's hand-drawn contour feel. */
-export function dilate(ring: Ring, px: number): Ring {
-  const [cx, cy] = centroid(ring)
-  const rEff = Math.sqrt(Math.abs(ringArea(ring)) / Math.PI) || 1
-  const k = 1 + px / rEff
-  let out: Ring = ring.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k])
-  out = rdp(out.concat([out[0]]), 6).slice(0, -1)
-  return chaikin(chaikin(out))
-}
-
-const r1 = (n: number) => Math.round(n * 10) / 10
-
-export function serializeD(rings: Ring[]): string {
-  return rings
-    .map((ring) => {
-      const [h, ...rest] = ring
-      return `M${r1(h[0])},${r1(h[1])}${rest.map((p) => `L${r1(p[0])},${r1(p[1])}`).join('')}Z`
-    })
-    .join('')
-}
-
-export type SmoothOptions = {
-  /** Rings under this area drop — except a shape's largest ring, which always
-   *  survives (a region can never disappear). */
-  minRingArea?: number
-  rdpTolerance?: number
-  chaikinIterations?: number
-}
-
-/** The full pipeline for one region's path data.
- *  Defaults tuned against the brand artwork (v2 pass): a higher ring floor
- *  drops the arctic/pacific speck islands the artwork also omits, slightly
- *  coarser RDP + a THIRD Chaikin pass turn the remaining faceted corners into
- *  genuinely curved, blob-rounded coastlines. */
-export function smoothPath(
-  d: string,
-  { minRingArea = 80, rdpTolerance = 2.2, chaikinIterations = 3 }: SmoothOptions = {}
-): string {
-  let rings = parseD(d)
-  const areas = rings.map((r) => Math.abs(ringArea(r)))
-  const maxArea = Math.max(...areas)
-  rings = rings.filter((r, i) => areas[i] === maxArea || areas[i] >= minRingArea)
-  rings = rings.map((r) => {
-    let out = rdpRing(r, rdpTolerance)
-    if (out.length < 3) out = r // never destroy a kept ring
-    for (let i = 0; i < chaikinIterations; i++) out = chaikin(out)
-    return out
-  })
-  return serializeD(rings)
-}
-
-/** Ocean contour band: every big ring across all regions, dilated by `px`.
- *  Rings smaller than `minRingArea` skip — specks don't get halos. */
-export function bandPath(
-  regionDs: string[],
-  px: number,
-  minRingArea = 400
-): string {
-  const rings: Ring[] = []
-  for (const d of regionDs) {
-    for (const ring of parseD(d)) {
-      if (Math.abs(ringArea(ring)) < minRingArea) continue
-      rings.push(dilate(ring, px))
-    }
-  }
-  return serializeD(rings)
 }

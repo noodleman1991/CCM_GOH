@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
+import { RegionArtwork } from "@/components/regions/region-artwork";
 import { CONTAINER_WIDTH, SECTION_SPACING_Y } from "@/lib/design-tokens";
-import { REGION_CODES, REGION_COLOR, REGION_I18N_KEY, REGION_TO_RC_SLUG } from "@/lib/maps/region-codes";
+import { REGION_CODES, REGION_I18N_KEY, REGION_TO_RC_SLUG, type RegionCode } from "@/lib/maps/region-codes";
 import { getCommunityCards } from "@/lib/content/communities";
 import { getSpecialCommunities } from "@/lib/content/special-communities";
 import { imageUrl } from "@/lib/content/images";
@@ -28,8 +29,8 @@ const CHEVRON =
 
 /**
  * The Community cards section: a grid of community cards, each with the name,
- * tagline and (for communities of shared experience) picture from that
- * community's own record. The section's heading and intro are the editor's.
+ * tagline and picture: the region drawn on the map, or (for communities of
+ * shared experience) the picture from that community's own record. The section's heading and intro are the editor's.
  * A regional card falls back to the menus' translated region name where its
  * CMS name has no translation of its own yet.
  */
@@ -55,12 +56,14 @@ export default async function CommunityDirectory({ group = "regional", heading, 
           <li key={c.slug}>
             <Link href={`/communities/${c.slug}`} className="group block h-full">
               <Card className="flex h-full items-start gap-4 overflow-hidden p-5 transition-shadow hover:shadow-md">
-                {c.picture ? (
+                {c.region ? (
+                  <RegionArtwork region={c.region} className="aspect-[16/10] w-28 shrink-0 rounded-xl" />
+                ) : c.picture ? (
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-ccm-sky/30">
                     <Image src={c.picture} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                 ) : (
-                  <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
+                  <span className="mt-0.5 h-10 w-1.5 shrink-0 rounded-full bg-ccm-amber" aria-hidden />
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-snug group-hover:underline">{c.name}</span>
@@ -76,7 +79,7 @@ export default async function CommunityDirectory({ group = "regional", heading, 
   );
 }
 
-type DirectoryCard = { slug: string; name: string; tagline: string | null; picture: string; color: string };
+type DirectoryCard = { slug: string; name: string; tagline: string | null; picture: string; region?: RegionCode };
 
 async function regionalCards(locale: Locale): Promise<DirectoryCard[]> {
   const [cards, tRegions] = await Promise.all([
@@ -87,7 +90,7 @@ async function regionalCards(locale: Locale): Promise<DirectoryCard[]> {
   return REGION_CODES.map((code) => {
     const slug = REGION_TO_RC_SLUG[code];
     const card = bySlug.get(slug);
-    return { slug, name: card?.name || tRegions(REGION_I18N_KEY[code]), tagline: card?.tagline ?? null, picture: "", color: REGION_COLOR[code] };
+    return { slug, name: card?.name || tRegions(REGION_I18N_KEY[code]), tagline: card?.tagline ?? null, picture: "", region: code };
   });
 }
 
@@ -98,6 +101,5 @@ async function sharedCards(locale: Locale): Promise<DirectoryCard[]> {
     name: c.name,
     tagline: c.tagline,
     picture: c.image ? imageUrl(c.image, { width: 200 }) : "",
-    color: "var(--color-ccm-amber)",
   }));
 }

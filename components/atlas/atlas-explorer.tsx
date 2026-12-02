@@ -14,7 +14,6 @@ import { RegionSpotlight } from '@/components/atlas/region-spotlight'
 import { RegionLocator } from '@/components/atlas/region-locator'
 import { regionChips } from '@/lib/maps/region-chips'
 import { regionCrop } from '@/lib/maps/region-crop'
-import type { RegionArt } from '@/lib/maps/region-art'
 import {
   DEFAULT_LAYERS, FACETS, atlasDestination, nextLayers, parseLayers, facetForContentType, layerColorKeyForFacet,
   type FacetId, type RegionDatumWithBreakdown, type ThemeOption,
@@ -86,17 +85,12 @@ export function AtlasExplorer({
   communities = NO_OPTIONS,
   recentVariant = 'everywhere',
   showHeader = true,
-  regionArt,
   showBreakdown = true,
 }: {
   lockedRegion?: RegionCode
   themes: ThemeOption[]
   /** Communities (audience tags content uses), spec 2026-09-30. */
   communities?: ThemeOption[]
-  /** Regional-spotlight banner art per region (server-fetched community
-   *  welcome-hero images) — regions absent from the map use the gradient +
-   *  silhouette fallback. */
-  regionArt?: Partial<Record<RegionCode, RegionArt>>
   /** Show the locked-mode country breakdown list (spec A4). Default true;
    *  an embed can opt out when it wants the map without that list. */
   showBreakdown?: boolean
@@ -642,7 +636,6 @@ export function AtlasExplorer({
           total={selectedDatum.value}
           byFacet={selectedDatum.byFacet}
           layers={layers}
-          art={regionArt?.[selected] ?? null}
           countries={pinsData && 'countries' in pinsData ? pinsData.countries : undefined}
           showCountries={showBreakdown}
           facetLabel={facetLabel}

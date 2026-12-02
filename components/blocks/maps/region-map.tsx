@@ -4,7 +4,6 @@ import { AtlasExplorer } from "@/components/atlas/atlas-explorer";
 import SectionContainer from "@/components/ui/section-container";
 import { heading } from "@/lib/design-tokens";
 import { getLocalizedField } from "@/lib/localization-utils";
-import { getRegionArt } from "@/lib/maps/region-art";
 import { getCommunityOptions, getThemeOptions } from "@/lib/maps/themes";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +36,7 @@ export default async function RegionMapBlock({
   showRegionStories = true,
   locale = "en",
 }: RegionMapProps) {
-  const [themes, communities, regionArt] = await Promise.all([getThemeOptions(), getCommunityOptions(), getRegionArt()]);
+  const [themes, communities] = await Promise.all([getThemeOptions(), getCommunityOptions()]);
   const supported = (locale || "en") as "en" | "es" | "fr" | "ar";
   const localizedTitle =
     typeof title === "string" ? title : getLocalizedField(title as never, supported, "");
@@ -69,7 +68,7 @@ export default async function RegionMapBlock({
               regions") — breadth the homepage doesn't have elsewhere; the
               fresh-content block already owns recency. showHeader off: the CMS
               block title above replaces the explorer's own "Atlas" h1. */}
-          <AtlasExplorer themes={themes} communities={communities} regionArt={regionArt} showBreakdown={false} recentVariant={showRegionStories ? "highlights" : "none"} showHeader={false} />
+          <AtlasExplorer themes={themes} communities={communities} showBreakdown={false} recentVariant={showRegionStories ? "highlights" : "none"} showHeader={false} />
         </Suspense>
       </div>
     </SectionContainer>

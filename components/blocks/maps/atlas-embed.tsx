@@ -5,7 +5,6 @@ import SectionContainer from '@/components/ui/section-container'
 import { AtlasExplorer } from '@/components/atlas/atlas-explorer'
 import { Link } from '@/i18n/navigation'
 import { isRegionCode, type RegionCode } from '@/lib/maps/region-codes'
-import { getRegionArt } from '@/lib/maps/region-art'
 import { getCommunityOptions, getThemeOptions } from '@/lib/maps/themes'
 
 /**
@@ -28,7 +27,7 @@ export default async function AtlasEmbedBlock({
 }) {
   if (!region || !isRegionCode(region)) return null
   const t = await getTranslations('atlas')
-  const [themes, communities, regionArt] = await Promise.all([getThemeOptions(), getCommunityOptions(), getRegionArt()])
+  const [themes, communities] = await Promise.all([getThemeOptions(), getCommunityOptions()])
 
   return (
     <SectionContainer>
@@ -45,7 +44,7 @@ export default async function AtlasEmbedBlock({
             <ArrowRight className="ms-1 inline size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
         </div>
-        <AtlasExplorer lockedRegion={region as RegionCode} themes={themes} communities={communities} regionArt={regionArt} showBreakdown={showBreakdown} />
+        <AtlasExplorer lockedRegion={region as RegionCode} themes={themes} communities={communities} showBreakdown={showBreakdown} />
       </div>
     </SectionContainer>
   )

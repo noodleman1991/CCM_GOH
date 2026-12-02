@@ -7,6 +7,7 @@ import geometry from './region-geometry-soft.json'
 import { OceanBands } from './ocean-bands'
 import type { RegionDatum } from '@/lib/maps/region-facets'
 import type { RegionCode } from '@/lib/maps/region-codes'
+import { puddleOrigin } from '@/lib/maps/puddle-origin'
 import { regionCrop } from '@/lib/maps/region-crop'
 import type { PinCluster } from '@/lib/maps/cluster-pins'
 import { CCM } from '@/lib/ccm-colors'
@@ -14,9 +15,8 @@ import { mixHex } from '@/lib/mix-hex'
 
 /**
  * Presentational choropleth: renders the 7 region paths from the build-time
- * geometry, shaded by each datum's `intensity` using the CCM palette (white →
- * sea). Data-agnostic — the parent supplies data + labels + handlers. Mobile-
- * first: the SVG scales fluidly to its container and regions are large tap
+ * geometry, shaded by each datum's `intensity` (water-tinted → pure sky).
+ * Data-agnostic — the parent supplies data + labels + handlers. Mobile-first: the SVG scales fluidly to its container and regions are large tap
  * targets. Geometry orientation is fixed (no RTL flip); interaction labels are
  * locale-driven by the parent.
  */
@@ -35,7 +35,7 @@ export function RegionChoropleth({
   data: RegionDatum[]
   activeCode?: RegionCode | null
   /** The COMMITTED selection (URL region) — painted artwork gold on a white
-   *  halo while the other regions dim (mock v6 §3). `activeCode` stays the
+   *  puddle. `activeCode` stays the
    *  transient hover/focus state. */
   selectedCode?: RegionCode | null
   onHover?: (code: RegionCode | null) => void
@@ -51,7 +51,7 @@ export function RegionChoropleth({
 }) {
   const t = useTranslations('common')
   const byCode = new Map(data.map((d) => [d.code, d]))
-  const regions = geometry.regions as Record<string, { d: string }>
+  const regions = geometry.regions as Record<RegionCode, { d: string; puddle: string; focus: number[] }>
 
   // Sized in viewBox units (960×500) so pins render ~40px at typical map
   // widths — prominent, per the approved mock.
@@ -83,13 +83,11 @@ export function RegionChoropleth({
 
   // Pane-free region selection (Gate-2 §atlas): the map itself names regions —
   // hovering/focusing a region floats a name+count pill above it. Positioned
-  // from the live path bbox so it tracks the fluid SVG scale.
-  const pathRefs = useRef<Partial<Record<RegionCode, SVGPathElement | null>>>({})
+  // from the region's framing box (its drawn bbox would put Oceania's pill
+  // mid-Atlantic: it has islands on both edges of the map).
   const [hoverLabel, setHoverLabel] = useState<{ code: RegionCode; x: number; y: number } | null>(null)
   const showLabel = (code: RegionCode) => {
-    const el = pathRefs.current[code]
-    if (!el) return
-    const b = el.getBBox()
+    const [x0, y0, x1] = regions[code].focus
     // Clamp to the ACTIVE viewport's top, not the world's — under a focus
     // crop (community-page embeds), the world top is off-screen, so a sliced
     // neighbour region's pill must clamp against the crop's own top edge or
@@ -97,22 +95,19 @@ export function RegionChoropleth({
     // HALF-HEIGHT (15) plus breathing room: the old 14-unit floor was smaller
     // than the half-height, so top regions (ENAM) still poked past the frame
     // (user 2026-08-05).
-    setHoverLabel({ code, x: b.x + b.width / 2, y: Math.max(b.y - 6 * s, (crop?.y ?? 0) + 19 * s) })
+    setHoverLabel({ code, x: (x0 + x1) / 2, y: Math.max(y0 - 6 * s, (crop?.y ?? 0) + 19 * s) })
   }
 
-  // Illustration ramp (mock v6 §3): flat sky → water tints over the midnight
-  // ocean. 12% floor keeps a zero-count region reading as land; the ceiling
-  // stays LOW (48%) so even the busiest region still reads as sky-family LAND
-  // against the water-coloured inner band — without outlines (artwork = flat
-  // fills only), land/ocean separation is carried entirely by this contrast.
-  // Hover lifts the whole region to full sky.
-  const fillFor = (intensity: number) => {
-    const pct = Math.round((0.12 + intensity * 0.36) * 100)
-    // Mixed in JS, not color-mix(): an SVG fill has no fallback on pre-16.2
-    // iOS Safari, where the region would paint black/blank (lib/mix-hex.ts).
-    return mixHex(CCM.water, CCM.sky, pct / 100)
-  }
-
+  // The covers' pale sky land. Counts only deepen it: the busiest region is
+  // pure sky, an empty one a third of the way to the water band — still clearly
+  // land. Mixed in JS, not color-mix(): an SVG fill has no fallback on pre-16.2
+  // iOS Safari, where the region would paint black/blank (lib/mix-hex.ts).
+  const maxIntensity = Math.max(0, ...data.map((d) => d.intensity))
+  const fillFor = (intensity: number) =>
+    mixHex(CCM.sky, CCM.water, maxIntensity > 0 ? 0.68 + 0.32 * intensity : 1)
+  // A lone region (selected, or the focused page's own) reads best against
+  // even land, as on the covers.
+  const evenLand = Boolean(selectedCode)
 
   return (
     <svg
@@ -123,6 +118,18 @@ export function RegionChoropleth({
       aria-label={t('regionalMap')}
     >
       <OceanBands />
+      {/* Puddles lie on the sea, UNDER all land: hovering a region wets a faint
+          one, selecting it pours the full white one (covers' signature). */}
+      {activeCode && activeCode !== selectedCode && regions[activeCode] && (
+        <path key={`hover-${activeCode}`} d={regions[activeCode].puddle} fill="#fff" fillOpacity={0.4}
+          style={{ transformOrigin: puddleOrigin(activeCode) }} className="map-puddle-pour pointer-events-none" aria-hidden="true" />
+      )}
+      {selectedCode && regions[selectedCode] && (
+        <path key={selectedCode} data-puddle={selectedCode} d={regions[selectedCode].puddle} fill="#fff"
+          style={{ transformOrigin: puddleOrigin(selectedCode) }} className="map-puddle-pour pointer-events-none" aria-hidden="true" />
+      )}
+      {/* One seamless underlay, so neighbouring regions never show a hairline of sea. */}
+      <path d={geometry.land} fill={CCM.sky} aria-hidden="true" />
       {Object.entries(regions).map(([code, { d }]) => {
         const datum = byCode.get(code as RegionCode)
         const intensity = datum?.intensity ?? 0
@@ -131,7 +138,6 @@ export function RegionChoropleth({
         return (
           <path
             key={code}
-            ref={(el) => { pathRefs.current[code as RegionCode] = el }}
             d={d}
             tabIndex={0}
             role="button"
@@ -149,14 +155,10 @@ export function RegionChoropleth({
                 // reserved for the committed selection; the earlier gold-tint
                 // mix read as khaki (user 2026-08-05). Literal white, never
                 // an undefined var (the black-hover bug).
-                ? mixHex('#ffffff', CCM.sky, 0.4)
-                : fillFor(intensity)
+                ? mixHex('#ffffff', CCM.sky, 0.45)
+                : evenLand ? CCM.sky : fillFor(intensity)
             }
-            className={cn(
-              'cursor-pointer outline-none transition-[fill,opacity] duration-200 motion-reduce:transition-none',
-              isActive && !isSelected && 'drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]',
-              selectedCode && !isSelected && 'opacity-55'
-            )}
+            className="cursor-pointer outline-none transition-[fill] duration-200 motion-reduce:transition-none"
             onMouseEnter={() => { onHover?.(code as RegionCode); showLabel(code as RegionCode) }}
             onMouseLeave={() => { onHover?.(null); setHoverLabel(null) }}
             onFocus={() => { onHover?.(code as RegionCode); showLabel(code as RegionCode) }}

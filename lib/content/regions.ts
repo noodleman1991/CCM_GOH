@@ -104,9 +104,8 @@ async function sanityThemeOptions(): Promise<ThemeOption[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Regional-spotlight banner art (lib/maps/region-art.ts, re-exported from
-// there so its importers — the getRegionArt() call sites AND the two
-// `import type { RegionArt }` sites — keep their import path). Original
+// Regional welcome-hero pictures. Nothing renders these since the atlas banner
+// draws the region itself (components/regions/region-artwork.tsx). Original
 // called `sanityFetch` (== `cachedFetch`) with ONLY `query` — no
 // `perspective`/`stega` — so it falls through to cachedFetch's own
 // draftMode() check → `queryPreviewable()`, not `query()`.
@@ -121,11 +120,8 @@ interface RawRegionArtRow {
 }
 
 /**
- * The Regional-spotlight banner art (mock v6 §3): each regional community
- * page's welcome-hero image, keyed by region code. Server-only; the explorer
- * threads the map down as a plain prop. A region without art (or a failed
- * fetch) simply isn't in the map — the spotlight falls back to its
- * sea→midnight gradient + silhouette watermark.
+ * Each regional community page's welcome-hero image, keyed by region code. A
+ * region without one (or a failed fetch) simply isn't in the map.
  */
 export async function getRegionArt(): Promise<Partial<Record<RegionCode, RegionArt>>> {
   return safe("region-art", {}, async () => {
