@@ -3,17 +3,19 @@
 #
 #   scripts/clear-prod-cache.sh
 #
-# Reads ADMIN_API_KEY from Vercel's production settings into a temporary file
-# that is deleted straight away; the key is never printed.
+# Reads ADMIN_API_KEY from the local .env (or the environment); the key is
+# never printed.
 set -euo pipefail
 SITE="${SITE:-https://hub.connectingclimateminds.org}"
-tmp="$(mktemp -t ccm-prod-env)"
-trap 'rm -f "$tmp"' EXIT
-
-vercel env pull "$tmp" --environment=production --yes >/dev/null 2>&1
-key="$(grep -E '^ADMIN_API_KEY=' "$tmp" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')"
-if [[ -z "$key" ]]; then
-  echo "Couldn't read ADMIN_API_KEY from Vercel's production settings — is this folder linked (vercel link) and are you logged in?" >&2
+# ADMIN_API_KEY is a Vercel "Secret" variable: `vercel env pull` returns only a
+# short placeholder for it, never the value. So the local .env (production)
+# is the source; ADMIN_API_KEY in the environment overrides it.
+key="${ADMIN_API_KEY:-}"
+if [[ -z "$key" && -f .env ]]; then
+  key="$(grep -E '^ADMIN_API_KEY=' .env | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')"
+fi
+if [[ ${#key} -lt 32 ]]; then
+  echo "No usable ADMIN_API_KEY: put it in .env (copy it from wherever the team keeps the production secrets) or export it. Vercel won't give it back once saved as a Secret." >&2
   exit 1
 fi
 
