@@ -50,12 +50,11 @@ describe("locale-aware navigation primitives", () => {
     expect(offenders.map(rel)).toEqual([]);
   });
 
-  it("the proxy matcher excludes /studio and /guide-to-editors as path segments, not prefixes", () => {
+  it("the proxy matcher excludes /studio as a path segment, not a prefix", () => {
     const proxy = readFileSync(path.join(root, "proxy.ts"), "utf8");
-    // `studio|guide-to-editors` also matched `/studios-of-the-future`; the
+    // A bare `studio` also matched `/studios-of-the-future`; the
     // anchored form matches the segment only.
     expect(proxy).toMatch(/studio\(\?:\\?\/\|\$\)/);
-    expect(proxy).toMatch(/guide-to-editors\(\?:\\?\/\|\$\)/);
   });
 
   it("the locale layout refuses an unknown locale instead of rendering it", () => {

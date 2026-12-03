@@ -3,7 +3,7 @@
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ShieldAlert, Megaphone } from "lucide-react";
+import { BookOpen, ShieldAlert, Megaphone } from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -15,7 +15,7 @@ import { useCollaboration } from "@/hooks/use-collaboration";
 import { jsonFetcher } from "@/lib/swr";
 
 
-/** Staff-only sidebar group (Moderation + Broadcast). Hidden for non-staff. */
+/** Staff-only sidebar group (Moderation + Broadcast + Editor guide). Hidden for non-staff. */
 export function StaffNav() {
   const t = useTranslations("navigation");
   const access = useCollaboration();
@@ -52,6 +52,15 @@ export function StaffNav() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         )}
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild tooltip={t("editorGuide")}>
+            {/* A static page behind its own staff check, not a localised route. */}
+            <a href="/api/editor-guide/index.html" target="_blank" rel="noopener">
+              <BookOpen />
+              <span className="group-data-[collapsible=icon]:hidden">{t("editorGuide")}</span>
+            </a>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       </SidebarMenu>
     </SidebarGroup>
   );
