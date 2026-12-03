@@ -9,7 +9,7 @@ import type { RegionDatum } from '@/lib/maps/region-facets'
 import type { RegionCode } from '@/lib/maps/region-codes'
 import { puddleOrigin } from '@/lib/maps/puddle-origin'
 import { regionCrop } from '@/lib/maps/region-crop'
-import type { PinCluster } from '@/lib/maps/cluster-pins'
+import { PIN_HEAD_LIFT, PIN_SCALE, type PinCluster } from '@/lib/maps/cluster-pins'
 import { CCM } from '@/lib/ccm-colors'
 import { mixHex } from '@/lib/mix-hex'
 
@@ -199,8 +199,8 @@ export function RegionChoropleth({
         // region beneath them. Country-level approximate = the same droplet
         // hollow (white fill, gold outline). Popover carries the per-type
         // breakdown.
-        const k = (isCluster ? 2.7 : 1.6) * s
-        const headCY = c.y - 10.5 * k
+        const k = (isCluster ? PIN_SCALE.cluster : PIN_SCALE.single) * s
+        const headCY = c.y - PIN_HEAD_LIFT * k
         const baseLabel = isCluster ? `${c.count} — ${c.items[0]?.title ?? ''}` : c.items[0]?.title ?? ''
         return (
           <g
@@ -224,7 +224,7 @@ export function RegionChoropleth({
               stroke={c.approx ? color : 'white'}
               /* strokeWidth is in pre-transform units — divide by the scale
                  factor so the rendered stroke stays constant across sizes. */
-              strokeWidth={(c.approx ? 2 : 1.5) / (isCluster ? 2.7 : 1.6)}
+              strokeWidth={(c.approx ? 2 : 1.5) / (isCluster ? PIN_SCALE.cluster : PIN_SCALE.single)}
               className="drop-shadow-[0_1.5px_3px_rgba(11,49,96,0.3)]"
             />
             {/* The white hole: keeps gold pins legible ON the gold selected

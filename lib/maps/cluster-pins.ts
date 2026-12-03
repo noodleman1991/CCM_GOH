@@ -45,24 +45,88 @@ export interface PinCluster {
   approx: boolean;
 }
 
-/** Grid-cluster projected points (viewBox 960×500). Pure — testable, no d3. */
+/**
+ * Pin glyph geometry in viewBox units (960×500, full world), shared with the
+ * renderer (components/maps/region-choropleth.tsx) so "do two pins overlap"
+ * is decided on the shapes people actually see. A pin is a droplet scaled by
+ * `PIN_SCALE` (bigger when it holds several items); its round head has radius
+ * `PIN_HEAD_R × scale` and sits `PIN_HEAD_LIFT × scale` above the point.
+ */
+export const PIN_SCALE = { single: 1.6, cluster: 2.7 } as const;
+export const PIN_HEAD_R = 6.5;
+export const PIN_HEAD_LIFT = 10.5;
+
+const pinScale = (count: number) => (count > 1 ? PIN_SCALE.cluster : PIN_SCALE.single);
+
+type Bucket = Array<PinItem & { x: number; y: number }>;
+
+const centre = (bucket: Bucket) => ({
+  x: bucket.reduce((s, p) => s + p.x, 0) / bucket.length,
+  y: bucket.reduce((s, p) => s + p.y, 0) / bucket.length,
+});
+
+/** Do the drawn heads of two pins touch (with `pad` units to spare)? */
+function headsOverlap(a: Bucket, b: Bucket, pad: number): boolean {
+  const ca = centre(a);
+  const cb = centre(b);
+  const ka = pinScale(a.length);
+  const kb = pinScale(b.length);
+  const dx = ca.x - cb.x;
+  const dy = ca.y - PIN_HEAD_LIFT * ka - (cb.y - PIN_HEAD_LIFT * kb);
+  const reach = PIN_HEAD_R * (ka + kb) + pad;
+  return dx * dx + dy * dy < reach * reach;
+}
+
+/**
+ * Group projected points into map pins (viewBox 960×500). Pure — testable,
+ * no d3.
+ *
+ * 1. Grid pass: points in the same `cell`-unit square share a pin.
+ * 2. Overlap pass (user 2026-12-02): pins whose drawn heads would touch are
+ *    merged, repeatedly, closest pair first, until none touch — so one pin
+ *    can never sit on top of another and swallow its clicks (the Iraq pin
+ *    covered Jordan's). `pad` (map units) is extra clearance so a pin's tip
+ *    doesn't touch its neighbour's head either. A merged pin sits at the mean
+ *    of all its points.
+ */
 export function clusterPins(
   points: Array<PinItem & { x: number; y: number }>,
-  cell = 24
+  cell = 24,
+  pad = 6
 ): PinCluster[] {
-  const cells = new Map<string, Array<PinItem & { x: number; y: number }>>();
+  const cells = new Map<string, Bucket>();
   for (const p of points) {
     const key = `${Math.floor(p.x / cell)}:${Math.floor(p.y / cell)}`;
     const bucket = cells.get(key) ?? [];
     bucket.push(p);
     cells.set(key, bucket);
   }
-  return [...cells.values()].map((bucket) => {
+
+  const buckets = [...cells.values()];
+  for (;;) {
+    let best: [number, number, number] | null = null;
+    for (let i = 0; i < buckets.length; i++) {
+      for (let j = i + 1; j < buckets.length; j++) {
+        if (!headsOverlap(buckets[i], buckets[j], pad)) continue;
+        const a = centre(buckets[i]);
+        const b = centre(buckets[j]);
+        const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+        if (!best || d < best[2]) best = [i, j, d];
+      }
+    }
+    if (!best) break;
+    const [i, j] = best;
+    buckets[i] = [...buckets[i], ...buckets[j]];
+    buckets.splice(j, 1);
+  }
+
+  return buckets.map((bucket) => {
     const typeCounts: Partial<Record<FacetContentType, number>> = {};
     for (const p of bucket) typeCounts[p.type] = (typeCounts[p.type] ?? 0) + 1;
+    const { x, y } = centre(bucket);
     return {
-      x: bucket.reduce((s, p) => s + p.x, 0) / bucket.length,
-      y: bucket.reduce((s, p) => s + p.y, 0) / bucket.length,
+      x,
+      y,
       count: bucket.length,
       items: bucket.map(({ x: _x, y: _y, ...item }) => item),
       types: [...new Set(bucket.map((p) => p.type))],

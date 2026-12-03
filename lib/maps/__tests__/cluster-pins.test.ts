@@ -40,6 +40,45 @@ describe("clusterPins", () => {
     expect(types).toEqual(new Set(["caseStudy", "livedExperience", "newsPost"]));
   });
 
+  it("merges pins in neighbouring cells whose heads would overlap", () => {
+    // 23 and 25 fall in different 24-unit cells, but drawn pins 2 units apart
+    // sit on top of each other.
+    const clusters = clusterPins([item("a", 23, 100), item("b", 25, 100)], 24);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].count).toBe(2);
+    expect(clusters[0].x).toBeCloseTo(24);
+  });
+
+  it("keeps pins apart when their heads don't touch", () => {
+    const clusters = clusterPins([item("a", 100, 100), item("b", 160, 100)], 24);
+    expect(clusters).toHaveLength(2);
+  });
+
+  it("keeps merging until no two pins overlap (a chain collapses into one)", () => {
+    // Each grid cell gets 2 items, so each pin is the big cluster size; the
+    // three neighbours overlap in a chain.
+    const pts = [0, 1, 2].flatMap((n) => [item(`p${n}a`, 30 + n * 24, 100), item(`p${n}b`, 31 + n * 24, 100)]);
+    const clusters = clusterPins(pts, 24);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].count).toBe(6);
+  });
+
+  it("never returns two pins whose drawn heads overlap", () => {
+    const pts = Array.from({ length: 60 }, (_, i) => item(`r${i}`, (i * 137) % 900, (i * 89) % 480));
+    const clusters = clusterPins(pts, 24);
+    const head = (c: { x: number; y: number; count: number }) => {
+      const k = c.count > 1 ? 2.7 : 1.6;
+      return { x: c.x, y: c.y - 10.5 * k, r: 6.5 * k };
+    };
+    for (let i = 0; i < clusters.length; i++)
+      for (let j = i + 1; j < clusters.length; j++) {
+        const a = head(clusters[i]);
+        const b = head(clusters[j]);
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r);
+      }
+    expect(clusters.reduce((s, c) => s + c.count, 0)).toBe(60);
+  });
+
   it("returns [] for no input", () => {
     expect(clusterPins([])).toEqual([]);
   });
