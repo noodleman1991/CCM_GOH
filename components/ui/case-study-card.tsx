@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { imageUrl } from "@/lib/content/images";
+import { caseStudyMapSrc, slugText } from "@/lib/maps/case-study-map";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { getLocalizedValue } from '@/i18n/i18n-helpers';
@@ -46,6 +47,8 @@ interface CaseStudyCardProps {
     publishedAt?: string;
     featured?: boolean;
     locale?: string;
+    /** Shows the study's place on the map when it has no picture. */
+    slug?: { current?: string } | string;
 }
 
 // Wrapper component for dynamic content usage
@@ -75,11 +78,11 @@ export function CaseStudyCard({
     return (
       <Link href={href} className="group block">
         <article className="space-y-2">
-          {caseStudy.image && (
+          {(caseStudy.image || slugText(caseStudy.slug)) && (
             <div className="aspect-video bg-muted rounded-md overflow-hidden">
               <Image
-                src={imageUrl(caseStudy.image, { width: 400, height: 225 })}
-                alt={caseStudy.image.alt || ""}
+                src={caseStudy.image ? imageUrl(caseStudy.image, { width: 400, height: 225 }) : caseStudyMapSrc(locale, slugText(caseStudy.slug)!)}
+                alt={caseStudy.image?.alt || ""}
                 width={400}
                 height={225}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -115,6 +118,7 @@ export function CaseStudyCard({
         publishedAt={caseStudy.publishedAt}
         locale={locale}
         featured={caseStudy.featured}
+        slug={caseStudy.slug}
       />
     </Link>
   );
@@ -136,6 +140,7 @@ export default function CaseStudyCardComponent({
                                           publishedAt,
                                           featured = false,
                                           locale = 'en',
+                                          slug,
                                       }: CaseStudyCardProps) {
   const tCommon = useTranslations('common');
   const tCS = useTranslations('caseStudy');
@@ -162,11 +167,12 @@ export default function CaseStudyCardComponent({
             featured && "ring-2 ring-primary shadow-lg"
         )}>
             {/* Image */}
-            {image?.asset?._id && (
+            {(image?.asset?._id || slugText(slug)) && (
                 <div className="relative h-48 sm:h-56 lg:h-64 overflow-hidden bg-muted">
+                    {/* The editor's picture, else the study's place on the map. */}
                     <Image
-                        src={imageUrl(image, { width: 800 })}
-                        alt={localizedImageAlt || localizedTitle || ""}
+                        src={image?.asset?._id ? imageUrl(image, { width: 800 }) : caseStudyMapSrc(locale, slugText(slug)!)}
+                        alt={image?.asset?._id ? localizedImageAlt || localizedTitle || "" : ""}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

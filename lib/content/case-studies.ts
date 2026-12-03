@@ -343,6 +343,33 @@ export async function getCaseStudyOgData(slug: string): Promise<CaseStudyOgData 
   });
 }
 
+/** A case study's region and place, for its default map picture
+ *  (app/[locale]/(main)/research-and-action/case-studies/[slug]/map.png). */
+export interface CaseStudyMapData {
+  /** Region code (ssa, oce, …), or null when none is set. */
+  region: string | null;
+  /** The study's spot, or null when it has none or is region-only. */
+  point: { lat: number; lng: number } | null;
+  /** The place as written ("Ebor, New South Wales, Australia"). */
+  place: string | null;
+}
+
+export async function getCaseStudyMapData(slug: string): Promise<CaseStudyMapData | null> {
+  return safe("case-study-map", null, async () => {
+    if (onPayload()) return payloadCaseStudies.getCaseStudyMapData(slug);
+    const doc = await query<{ region?: string; point?: { lat: number; lng: number }; precision?: string; place?: string } | null>(
+      `*[_type == "caseStudy" && status == "approved" && slug.current == $slug][0]{ region, "point": studyLocation, "precision": locationPrecision, "place": coalesce(locationDisplayText, locationText.city) }`,
+      { slug },
+    );
+    if (!doc) return null;
+    return {
+      region: doc.region ?? null,
+      point: doc.precision === "region" ? null : (doc.point ?? null),
+      place: doc.place ?? null,
+    };
+  });
+}
+
 // ---------------------------------------------------------------------------
 // sanity/lib/fetch.ts's fetchApprovedCaseStudies / fetchApprovedCaseStudiesByLocale
 // / fetchFeaturedCaseStudies — dead code (zero call sites; grepped app/lib/

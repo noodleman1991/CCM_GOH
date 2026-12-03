@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { mixHex } from "@/lib/mix-hex";
 import { TYPE_STYLE, type TypedCardItem } from "@/lib/cards/type-style";
+import { caseStudyMapSrc } from "@/lib/maps/case-study-map";
 
 /**
  * Task 13: the ONE card language (approved mock v3). Every content type keeps
@@ -19,6 +20,8 @@ import { TYPE_STYLE, type TypedCardItem } from "@/lib/cards/type-style";
  * TypedCardItem — adapters live next to each surface.
  */
 export type TypedCardVariant = "grid" | "row" | "mini" | "lead";
+
+const CASE_STUDY_PATH = "/research-and-action/case-studies/";
 
 export function TypedCard({
   item,
@@ -61,12 +64,17 @@ export function TypedCard({
   // Another site's page (an outside event) opens in its own tab.
   const newTab = item.external ? { target: "_blank", rel: "noopener" } : {};
 
+  // A case study without a picture of its own shows its place on the map.
+  const caseStudySlug =
+    item.type === "caseStudy" && item.href.startsWith(CASE_STUDY_PATH) ? item.href.slice(CASE_STUDY_PATH.length) : null;
+  const image = item.image || (caseStudySlug ? caseStudyMapSrc(locale, caseStudySlug) : null);
+
   // Cover: real image, else the type-tinted blob placeholder.
   const cover = (h: string) => (
     <div className={cn("relative overflow-hidden", h)} style={blobStyle(style.color)}>
-      {item.image && (
+      {image && (
         <Image
-          src={item.image}
+          src={image}
           alt=""
           fill
           sizes="(max-width: 640px) 90vw, 320px"
@@ -218,7 +226,7 @@ export function TypedCard({
       className={cn("flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-shadow hover:shadow-md", className)}
     >
       {/* No picture: a short banner, unless the cards around it have pictures. */}
-      {cover(evenCovers || item.image || item.type === "livedExperience" ? "aspect-video flex-none" : "aspect-[16/5] flex-none")}
+      {cover(evenCovers || image || item.type === "livedExperience" ? "aspect-video flex-none" : "aspect-[16/5] flex-none")}
       <span className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3">
         {item.type === "event" && dateTile ? (
           <span className="flex items-center gap-2.5">

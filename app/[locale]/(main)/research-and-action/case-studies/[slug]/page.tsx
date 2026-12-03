@@ -9,6 +9,7 @@ import { Calendar, Clock, Users, MapPin } from 'lucide-react'
 import { BackLink } from '@/components/ui/back-link'
 import { Link } from '@/i18n/navigation'
 import { imageUrl } from '@/lib/content/images'
+import { caseStudyMapSrc } from '@/lib/maps/case-study-map'
 import { JsonLd, articleJsonLd } from '@/lib/seo/json-ld'
 import { getLocalizedText, formatCaseStudyDate, getPrimaryAuthor, getStudyLocationText } from '@/lib/case-study-utils'
 import PortableTextRenderer from '@/components/portable-text-renderer'
@@ -212,6 +213,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ loca
           )}
         </figure>
       )}
+      {/* No picture of its own: the study's place on the map. */}
+      {!caseStudy.image?.asset?.url && <SafeCoverImage src={caseStudyMapSrc(locale, slug)} alt="" />}
 
       {/* Main Content — clean long-form article. The Report archetype pairs it
           with a sticky "At a glance" sidebar; Story/Feature center the column. */}

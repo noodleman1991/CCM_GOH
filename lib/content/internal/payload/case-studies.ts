@@ -262,6 +262,7 @@ import type {
   CaseStudyIndexDoc,
   CaseStudyListFilters,
   CaseStudyListItem,
+  CaseStudyMapData,
   CaseStudyOgData,
   CaseStudyRegionListItem,
   CaseStudyRevision,
@@ -834,6 +835,32 @@ export async function getCaseStudySlugs(): Promise<string[]> {
  * second exception. `query()`'s published-only perspective is the whole gate on
  * both backends.
  */
+/** What the case study's default map picture needs: its region and place.
+ *  Approved case studies only — the picture is public. */
+export async function getCaseStudyMapData(slug: string): Promise<CaseStudyMapData | null> {
+  const result = await query<Paginated<CaseStudyRow>>({
+    type: "find",
+    collection: "caseStudies",
+    where: andAll(APPROVED, { slug: { equals: slug } }),
+    limit: 1,
+    depth: 0,
+    select: { region: true, studyLocation: true, locationPrecision: true, locationDisplayText: true, locationText: true },
+  });
+  const row = result.docs[0];
+  if (!row) return null;
+  const point = geopoint(row.studyLocation) as { lat: number; lng: number } | null;
+  const where = isRow(row.locationText) ? row.locationText : null;
+  const place =
+    text(row.locationDisplayText) ||
+    [text(where?.city), text(where?.country)].filter(Boolean).join(", ") ||
+    null;
+  return {
+    region: orNull(text((row as { region?: unknown }).region)),
+    point: row.locationPrecision === "region" || !point ? null : { lat: point.lat, lng: point.lng },
+    place,
+  };
+}
+
 export async function getCaseStudyOgData(slug: string): Promise<CaseStudyOgData | null> {
   const result = await query<Paginated<CaseStudyRow>>({
     type: "find",

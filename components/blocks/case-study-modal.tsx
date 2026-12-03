@@ -14,6 +14,7 @@ import PortableTextRenderer from "@/components/portable-text-renderer";
 import { getLocalizedText, formatCaseStudyDate, getPrimaryAuthor, getStudyLocationText } from "@/lib/case-study-utils";
 import type { CaseStudy, LocalizedString } from "@/types/case-study";
 import { enumLabel } from "@/lib/i18n/labels";
+import { caseStudyMapSrc, slugText } from "@/lib/maps/case-study-map";
 
 /**
  * Minimal case-study shape actually consumed by this modal (and by the grid
@@ -22,6 +23,7 @@ import { enumLabel } from "@/lib/i18n/labels";
  */
 export interface CaseStudyModalData {
   _id?: string;
+  slug?: { current?: string } | string | null;
   title?: LocalizedString;
   excerpt?: LocalizedString;
   featured?: boolean | null;
@@ -154,7 +156,12 @@ export function CaseStudyModal({ isOpen, onClose, caseStudy, locale }: CaseStudy
 
           <Separator />
 
-          {/* Featured Image */}
+          {/* Featured Image — the editor's picture, else the study's place on the map. */}
+          {!caseStudy.image?.asset?.url && slugText(caseStudy.slug) && (
+            <div className="relative aspect-video rounded-lg overflow-hidden">
+              <Image src={caseStudyMapSrc(locale, slugText(caseStudy.slug)!)} alt="" fill className="object-cover" sizes="(min-width: 1280px) 832px, 95vw" />
+            </div>
+          )}
           {caseStudy.image?.asset?.url && (
             <div className="relative aspect-video rounded-lg overflow-hidden">
               <Image

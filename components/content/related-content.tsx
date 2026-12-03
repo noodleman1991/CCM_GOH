@@ -5,6 +5,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { BookOpen, Heart, Newspaper, FileText, FolderKanban, Globe } from "lucide-react";
 import { useTranslations } from 'next-intl';
 import { enumLabel } from "@/lib/i18n/labels";
+import { caseStudyMapSrc } from "@/lib/maps/case-study-map";
 
 /** A resolved connection target (from RELATED_CONTENT_PROJECTION). */
 interface RelatedTarget {
@@ -74,7 +75,10 @@ export function RelatedContent({
           const Icon = meta.icon;
           const title = plainTitle(target.title, locale);
           const excerpt = plainTitle(target.excerpt, locale);
-          const img = target.image?.asset?.url;
+          // A case study without a picture shows its place on the map.
+          const img =
+            target.image?.asset?.url ||
+            (target._type === "caseStudy" && target.slug ? caseStudyMapSrc(locale, target.slug) : undefined);
           return (
             <Link
               key={target._id}
@@ -85,7 +89,7 @@ export function RelatedContent({
                 {img && (
                   <Image
                     src={img}
-                    alt={target.image?.alt || title}
+                    alt={target.image?.asset?.url ? target.image?.alt || title : ""}
                     fill
                     className="object-cover transition-transform duration-200 group-hover:scale-105"
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

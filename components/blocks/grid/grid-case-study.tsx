@@ -16,6 +16,7 @@ import {
     BookMarked,
 } from 'lucide-react';
 import { imageUrl as getImageUrl } from '@/lib/content/images';
+import { caseStudyMapSrc, slugText } from '@/lib/maps/case-study-map';
 import { normalizeTagColor, sortedTags } from '@/lib/tags';
 import {
     getLocalizedText,
@@ -108,8 +109,10 @@ export default function GridCaseStudyComponent({
     const imageW = variant === "feature" ? 1200 : variant === "wide" ? 800 : 800;
     const imageH = variant === "feature" ? 675 : variant === "wide" ? 600 : 450;
 
-    // Cover always renders (image OR an on-brand gradient fallback) so cards never
-    // have an empty top. Badges overlay either way.
+    // Cover always renders so cards never have an empty top: the editor's
+    // picture, else the study's place on the map. Badges overlay either way.
+    const slug = slugText(caseStudy.slug);
+    const mapSrc = slug ? caseStudyMapSrc(locale, slug) : null;
     // Plain render helper (not a component) so the react-compiler doesn't see a
     // component created during render — output is identical.
     const renderCoverImage = (imgWrapClass?: string) => (
@@ -118,6 +121,14 @@ export default function GridCaseStudyComponent({
                 <Image
                     src={getImageUrl(caseStudy.image, { width: imageW, height: imageH, crop: true })}
                     alt={caseStudy.image.alt || title}
+                    fill
+                    className="object-cover transition-transform duration-200 group-hover:scale-105"
+                    sizes={imageSizes || "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                />
+            ) : mapSrc ? (
+                <Image
+                    src={mapSrc}
+                    alt=""
                     fill
                     className="object-cover transition-transform duration-200 group-hover:scale-105"
                     sizes={imageSizes || "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
