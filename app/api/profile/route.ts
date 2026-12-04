@@ -12,6 +12,7 @@ import type {
 } from "@/types/prisma"
 import { rateLimitRequest } from "@/lib/rate-limit-route";
 import { LIMITS } from "@/lib/validation/limits";
+import { canonicalOrcidId, orcidIdSchema } from "@/lib/integrations/orcid-id"
 
 const ProfileUpdateSchema = z.object({
     // Clerk-managed fields (read-only from UI, sync only)
@@ -94,7 +95,12 @@ const ProfileUpdateSchema = z.object({
     collaborationInterests: z.string().max(LIMITS.profile.collaborationInterests).optional().or(z.literal("")).or(z.null()),
     livedExperienceStatement: z.string().max(LIMITS.profile.livedExperienceStatement).optional().or(z.literal("")).or(z.null()),
     showLivedExperience: z.boolean().optional().default(false),
-    orcidId: z.string().max(LIMITS.profile.orcidId).optional().or(z.literal("")).or(z.null()),
+    // The editor checks first in the member's language; this is the backstop.
+    orcidId: orcidIdSchema({
+        tooLong: "That is longer than an ORCID iD.",
+        format: "Use your 16-digit ORCID iD, like 0000-0002-1825-0097, or your orcid.org link.",
+        checksum: "That ORCID iD has a mistyped digit. Copy it from your orcid.org page.",
+    }).optional().or(z.null()),
 }).transform((data) => ({
     // Transform empty strings and null values to null for database storage
     ...data,
@@ -119,7 +125,8 @@ const ProfileUpdateSchema = z.object({
     lookingFor: data.lookingFor || [],
     collaborationInterests: data.collaborationInterests || null,
     livedExperienceStatement: data.livedExperienceStatement || null,
-    orcidId: data.orcidId || null,
+    // Stored one way (0000-0002-1825-0097) whatever shape was pasted.
+    orcidId: canonicalOrcidId(data.orcidId),
 }))
 
 type ProfileFormValues = z.infer<typeof ProfileUpdateSchema>

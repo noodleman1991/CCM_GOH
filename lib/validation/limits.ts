@@ -63,7 +63,9 @@ export const LIMITS = {
     /** One answer to a profile prompt ("A place that shaped me…"). */
     promptAnswer: 600,
     livedExperienceStatement: 1000,
-    orcidId: 40,
+    /** What the box accepts; the iD is stored as 0000-0000-0000-0000 (19). The
+     *  longest honest paste, "https://www.orcid.org/0000-0002-1825-0097/", is 42. */
+    orcidId: 60,
     socialPlatform: 40,
   },
   recentWork: {

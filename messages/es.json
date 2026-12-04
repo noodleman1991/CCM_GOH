@@ -1150,11 +1150,15 @@
         "label": "ORCID iD",
         "button": "Importar de ORCID",
         "importing": "Importando…",
-        "help": "Pega tu ORCID iD para traer tus publicaciones y afiliaciones para revisar.",
+        "help": "Pega tu iD o tu enlace de orcid.org. Al importar, tus trabajos públicos se añaden a Trabajo reciente para que los revises antes de guardar.",
         "needId": "Introduce primero tu ORCID iD.",
-        "added": "Se importaron {count} trabajos: revísalos y guarda.",
-        "none": "No se encontraron trabajos nuevos para importar.",
-        "failed": "La importación falló"
+        "added": "{count, plural, one {Se añadió # trabajo} other {Se añadieron # trabajos}} a Trabajo reciente. Revísalos y guarda.",
+        "none": "Tu trabajo reciente ya incluye todo lo de tu registro ORCID.",
+        "failed": "La importación no se completó. Inténtalo de nuevo.",
+        "review": "Revisar",
+        "noPublicWorks": "Tu registro ORCID aún no tiene trabajos públicos. En orcid.org, haz visibles tus trabajos para «Todos» e inténtalo de nuevo.",
+        "notFound": "ORCID no tiene ningún registro con este iD. Compruébalo en tu página de orcid.org.",
+        "unavailable": "ORCID no responde en este momento. Inténtalo de nuevo en un minuto."
       },
       "validation": {
         "firstNameRequired": "El nombre es obligatorio",
@@ -1179,6 +1183,8 @@
         "socialUrlInvalid": "Escribe el enlace completo, empezando por https://",
         "pronounsMax": "Los pronombres deben tener 40 caracteres o menos",
         "orcidMax": "Es más largo que un ORCID iD; usa el formato 0000-0000-0000-0000",
+        "orcidFormat": "Usa tu ORCID iD de 16 dígitos, como 0000-0002-1825-0097, o pega tu enlace de orcid.org.",
+        "orcidChecksum": "Uno de los dígitos está mal escrito. Copia tu iD desde tu página de orcid.org.",
         "workTitleMax": "El título debe tener menos de 200 caracteres",
         "workDescriptionMax": "La descripción debe tener menos de 1000 caracteres"
       }

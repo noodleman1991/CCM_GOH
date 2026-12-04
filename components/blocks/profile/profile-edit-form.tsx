@@ -30,6 +30,7 @@ import { CharCounter } from "@/components/ui/char-counter"
 import { useCollaboration } from "@/hooks/use-collaboration"
 import { ChoiceChips } from "@/components/profile/choice-chips"
 import { profileUpdateFromForm } from "@/lib/profile/edit-payload"
+import { orcidIdSchema, parseOrcidId } from "@/lib/integrations/orcid-id"
 import type { AboutYouOption } from "@/lib/onboarding/about-you-options"
 
 /** The hub's four languages, each in its own words; members can add any other. */
@@ -68,6 +69,8 @@ interface SchemaMessages {
     socialUrlInvalid: string
     pronounsMax: string
     orcidMax: string
+    orcidFormat: string
+    orcidChecksum: string
     workTitleMax: string
     workDescriptionMax: string
 }
@@ -138,7 +141,7 @@ export const makeProfileSchema = (m: SchemaMessages) => z.object({
     collaborationInterests: z.string().max(LIMITS.profile.collaborationInterests, m.keepUnder600).optional().or(z.literal("")),
     livedExperienceStatement: z.string().max(LIMITS.profile.livedExperienceStatement, m.keepUnder1000).optional().or(z.literal("")),
     showLivedExperience: z.boolean().optional().default(false),
-    orcidId: z.string().max(LIMITS.profile.orcidId, m.orcidMax).optional().or(z.literal("")),
+    orcidId: orcidIdSchema({ tooLong: m.orcidMax, format: m.orcidFormat, checksum: m.orcidChecksum }).optional(),
 
     // Privacy Controls
     isSearchable: z.boolean().default(true),
@@ -268,6 +271,8 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         socialUrlInvalid: t('validation.socialUrlInvalid'),
         pronounsMax: t('validation.pronounsMax'),
         orcidMax: t('validation.orcidMax'),
+        orcidFormat: t('validation.orcidFormat'),
+        orcidChecksum: t('validation.orcidChecksum'),
         workTitleMax: t('validation.workTitleMax'),
         workDescriptionMax: t('validation.workDescriptionMax'),
     }), [t])
@@ -401,50 +406,76 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         form.setValue('communityIds', communityIds, { shouldDirty: true })
     }
 
-    // Prefill recent work + organisation/position from ORCID (+ OpenAlex) by
-    // the entered ORCID iD. Appends works as recent-work entries for review —
-    // never auto-saves; the user trims and submits the form as normal.
+    // Prefill recent work + organisation/position from the member's ORCID
+    // record (OpenAlex filling in behind it). Adds works as recent-work entries
+    // for review — never auto-saves; the member trims and submits as normal.
+    // Each outcome gets its own words: a wrong iD shows on the field itself.
     const [orcidImporting, setOrcidImporting] = useState(false)
+    const ORCID_IMPORT_PER_CLICK = 5
     const handleOrcidImport = async () => {
-        const orcid = form.getValues('orcidId')
-        if (!orcid) {
-            toast.error(t('orcidImport.needId'))
+        const parsed = parseOrcidId(form.getValues('orcidId'))
+        if (!parsed.ok) {
+            const key = parsed.reason === 'empty' ? 'orcidImport.needId' : parsed.reason === 'checksum' ? 'validation.orcidChecksum' : 'validation.orcidFormat'
+            form.setError('orcidId', { message: t(key) }, { shouldFocus: true })
             return
         }
+        // Show (and save) the iD the one clean way, whatever shape was pasted.
+        if (form.getValues('orcidId') !== parsed.id) form.setValue('orcidId', parsed.id, { shouldDirty: true, shouldValidate: true })
         setOrcidImporting(true)
         try {
-            const res = await fetch(`/api/profile/import/orcid?orcid=${encodeURIComponent(orcid)}`)
+            const res = await fetch(`/api/profile/import/orcid?orcid=${encodeURIComponent(parsed.id)}`)
+            const body = await res.json().catch(() => ({}))
             if (!res.ok) {
-                const err = await res.json().catch(() => ({}))
-                throw new Error(err.error || t('orcidImport.failed'))
+                if (body.code === 'not_found') {
+                    form.setError('orcidId', { message: t('orcidImport.notFound') }, { shouldFocus: true })
+                } else {
+                    toast.error(body.code === 'unavailable' ? t('orcidImport.unavailable') : t('orcidImport.failed'))
+                }
+                return
             }
-            const { works, affiliations } = await res.json()
-            // Prefill org/position from the first affiliation if those are empty.
+            const { works, affiliations } = body as {
+                works?: { title: string; description: string; link: string | null; year: number | null }[]
+                affiliations?: { organization: string; role: string | null }[]
+            }
+            // The server sends only where they are now, best first.
             if (affiliations?.[0]) {
                 if (!form.getValues('organization')) form.setValue('organization', affiliations[0].organization, { shouldDirty: true })
                 if (!form.getValues('position') && affiliations[0].role) form.setValue('position', affiliations[0].role, { shouldDirty: true })
             }
-            // Append works (skip ones already listed by title), up to 5 total.
+            if (!works?.length) {
+                toast.info(t('orcidImport.noPublicWorks'))
+                return
+            }
+            // Their own record comes first (server order). Skip what's already
+            // listed, and works with no year: a recent-work entry needs a start
+            // date, and an undated one would block the save on another tab.
             const existingTitles = new Set((form.getValues('recentWork') || []).map((w) => (w.title || '').trim().toLowerCase()))
             let added = 0
-            for (const w of works || []) {
-                if (workFields.length + added >= 5) break
+            for (const w of works) {
+                if (added >= ORCID_IMPORT_PER_CLICK) break
                 const key = (w.title || '').trim().toLowerCase()
-                if (!key || existingTitles.has(key)) continue
+                if (!key || !w.year || existingTitles.has(key)) continue
                 existingTitles.add(key)
                 appendWork({
-                    title: w.title.slice(0, 100),
-                    description: (w.description || w.title).slice(0, 500),
+                    title: w.title.slice(0, LIMITS.recentWork.title),
+                    description: (w.description || w.title).slice(0, LIMITS.recentWork.description),
                     link: w.link || '',
-                    startDate: w.year ? `${w.year}-01-01` : '',
+                    startDate: `${w.year}-01-01`,
                     endDate: '',
                     isOngoing: false,
                 })
                 added++
             }
-            toast.success(added > 0 ? t('orcidImport.added', { count: added }) : t('orcidImport.none'))
-        } catch (e) {
-            toast.error(e instanceof Error ? e.message : t('orcidImport.failed'))
+            if (added > 0) {
+                toast.success(t('orcidImport.added', { count: added }), {
+                    action: { label: t('orcidImport.review'), onClick: () => setActiveTab('recentWork') },
+                })
+            } else {
+                toast.info(t('orcidImport.none'))
+            }
+        } catch {
+            // Network gone mid-request (offline, blocked): nothing reached ORCID's answer.
+            toast.error(t('orcidImport.failed'))
         } finally {
             setOrcidImporting(false)
         }
@@ -1199,7 +1230,22 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
                                     <FormLabel>{t('orcidImport.label')}</FormLabel>
                                     <div className="flex flex-col @content-sm/page:flex-row gap-2">
                                         <FormControl>
-                                            <Input {...field} value={field.value || ""} placeholder="0000-0002-1825-0097" />
+                                            <Input
+                                                {...field}
+                                                value={field.value || ""}
+                                                maxLength={LIMITS.profile.orcidId}
+                                                inputMode="text"
+                                                autoComplete="off"
+                                                spellCheck={false}
+                                                dir="ltr"
+                                                placeholder="0000-0000-0000-0000"
+                                                onBlur={() => {
+                                                    field.onBlur()
+                                                    // A pasted orcid.org link (or digits without hyphens) settles into the clean iD.
+                                                    const parsed = parseOrcidId(field.value)
+                                                    if (parsed.ok && parsed.id !== field.value) form.setValue('orcidId', parsed.id, { shouldDirty: true, shouldValidate: true })
+                                                }}
+                                            />
                                         </FormControl>
                                         <Button
                                             type="button"

@@ -5,6 +5,8 @@
  * link where one is empty. A role and organisation live in the header's facts
  * line, so they alone don't make a Work section. Pure.
  */
+import { orcidUrl } from "@/lib/integrations/orcid-id";
+
 export type SectionId = "about" | "work" | "onTheHub" | "communities";
 export type Section = { id: SectionId; hasContent: boolean; addHref: string | null };
 
@@ -69,8 +71,10 @@ export function profileLinks(p: {
     const href = web(linkedin) ? linkedin : /^[\w-]+$/.test(linkedin) ? `https://linkedin.com/in/${linkedin}` : null;
     if (href) links.push({ kind: "linkedin", label: null, href });
   }
-  const orcid = p.orcidId?.trim();
-  if (orcid && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(orcid)) links.push({ kind: "orcid", label: null, href: `https://orcid.org/${orcid}` });
+  // Older saves kept the iD as typed (often the orcid.org link), so read it the
+  // same way the editor does; one with a mistyped digit links nowhere and is dropped.
+  const orcid = orcidUrl(p.orcidId);
+  if (orcid) links.push({ kind: "orcid", label: null, href: orcid });
   for (const l of p.otherSocialLinks) if (web(l.url)) links.push({ kind: "other", label: l.platform, href: l.url.trim() });
   return links;
 }

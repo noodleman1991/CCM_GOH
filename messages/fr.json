@@ -1150,11 +1150,15 @@
         "label": "ORCID iD",
         "button": "Importer depuis ORCID",
         "importing": "Importation…",
-        "help": "Collez votre ORCID iD pour récupérer vos publications et affiliations à vérifier.",
+        "help": "Collez votre iD ou votre lien orcid.org. L’importation ajoute vos travaux publics à Travaux récents, à vérifier avant d’enregistrer.",
         "needId": "Saisissez d'abord votre ORCID iD.",
-        "added": "{count} travaux importés — vérifiez et enregistrez.",
-        "none": "Aucun nouveau travail à importer.",
-        "failed": "L'importation a échoué"
+        "added": "{count, plural, one {# travail ajouté} other {# travaux ajoutés}} à Travaux récents. Vérifiez-les, puis enregistrez.",
+        "none": "Vos travaux récents contiennent déjà tout ce qui figure sur votre dossier ORCID.",
+        "failed": "L’importation n’a pas abouti. Réessayez.",
+        "review": "Vérifier",
+        "noPublicWorks": "Votre dossier ORCID n’a pas encore de travaux publics. Sur orcid.org, rendez vos travaux visibles par « Tout le monde », puis réessayez.",
+        "notFound": "ORCID n’a aucun dossier avec cet iD. Vérifiez-le sur votre page orcid.org.",
+        "unavailable": "ORCID ne répond pas pour le moment. Réessayez dans une minute."
       },
       "validation": {
         "firstNameRequired": "Le prénom est requis",
@@ -1179,6 +1183,8 @@
         "socialUrlInvalid": "Saisissez le lien complet, en commençant par https://",
         "pronounsMax": "Les pronoms doivent faire 40 caractères ou moins",
         "orcidMax": "C’est plus long qu’un ORCID iD ; utilisez le format 0000-0000-0000-0000",
+        "orcidFormat": "Utilisez votre ORCID iD à 16 chiffres, comme 0000-0002-1825-0097, ou collez votre lien orcid.org.",
+        "orcidChecksum": "Un des chiffres est mal saisi. Copiez votre iD depuis votre page orcid.org.",
         "workTitleMax": "Le titre doit faire moins de 200 caractères",
         "workDescriptionMax": "La description doit faire moins de 1000 caractères"
       }

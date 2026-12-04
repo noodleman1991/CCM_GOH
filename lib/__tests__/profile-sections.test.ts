@@ -47,4 +47,12 @@ describe("a profile's links", () => {
     ]);
     expect(profileLinks({ personalWebsite: "javascript:x", linkedinProfile: null, orcidId: null, otherSocialLinks: [] })).toEqual([]);
   });
+
+  it("shows an ORCID iD saved as a pasted link, and hides one with a mistyped digit", async () => {
+    const { profileLinks } = await import("@/lib/profile/sections");
+    const orcid = (orcidId: string) => profileLinks({ personalWebsite: null, linkedinProfile: null, orcidId, otherSocialLinks: [] });
+    expect(orcid("https://orcid.org/0000-0002-1694-233x")).toEqual([{ kind: "orcid", label: null, href: "https://orcid.org/0000-0002-1694-233X" }]);
+    expect(orcid("0000000218250097")).toEqual([{ kind: "orcid", label: null, href: "https://orcid.org/0000-0002-1825-0097" }]);
+    expect(orcid("0000-0002-1825-0098")).toEqual([]);
+  });
 });
