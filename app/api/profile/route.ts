@@ -333,6 +333,10 @@ export async function PUT(request: NextRequest) {
             result.data.profileCompleteness = completeness
         }
 
+        // The editor publishes its private draft through this save, so what
+        // was the draft is now the profile (lib/profile/draft.ts).
+        await prisma.profileDraft.deleteMany({ where: { userId } })
+
         // STEP 1.6: Recent work and community memberships are now handled in the main update above
 
         // STEP 2 + 3: Clerk sync and the search-index write run after the

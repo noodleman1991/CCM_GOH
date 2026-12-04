@@ -1002,7 +1002,6 @@
     "edit": {
       "pageTitle": "Modifier le Profil",
       "pageDescription": "Mettre à jour vos informations de profil",
-      "saveSuccess": "Profil mis à jour avec succès",
       "saveError": "Échec de la mise à jour du profil",
       "clerkInfo": {
         "title": "Informations du Compte",
@@ -1098,8 +1097,6 @@
       "personalWebsite": "Site Web Personnel ou Blog",
       "linkedin": "Profil LinkedIn",
       "twitter": "Identifiant Twitter",
-      "cancel": "Annuler",
-      "save": "Enregistrer les Modifications",
       "headline": {
         "label": "Accroche",
         "placeholder": "p. ex. Chercheuse sur l’éco-anxiété chez les jeunes",
@@ -1186,7 +1183,28 @@
         "orcidFormat": "Utilisez votre ORCID iD à 16 chiffres, comme 0000-0002-1825-0097, ou collez votre lien orcid.org.",
         "orcidChecksum": "Un des chiffres est mal saisi. Copiez votre iD depuis votre page orcid.org.",
         "workTitleMax": "Le titre doit faire moins de 200 caractères",
-        "workDescriptionMax": "La description doit faire moins de 1000 caractères"
+        "workDescriptionMax": "La description doit faire moins de 1000 caractères",
+        "usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre."
+      },
+      "draft": {
+        "saving": "Enregistrement du brouillon…",
+        "savedAt": "Brouillon enregistré · {time}",
+        "onlyYou": "visible uniquement par vous jusqu'à ce que vous enregistriez",
+        "upToDate": "Votre profil est à jour",
+        "error": "Impossible d'enregistrer le brouillon. Nouvelle tentative…",
+        "publish": "Enregistrer et voir le profil",
+        "publishing": "Enregistrement…",
+        "viewProfile": "Voir le profil",
+        "discard": "Supprimer le brouillon",
+        "discardShort": "Supprimer",
+        "discarded": "Brouillon supprimé. Votre profil n'a pas changé.",
+        "undo": "Annuler",
+        "discardFailed": "Impossible de supprimer le brouillon. Réessayez.",
+        "restoredTitle": "Reprise de votre brouillon",
+        "restoredBody": "Votre brouillon (dernier enregistrement : {time}) est repris ci-dessous. Il n'est pas encore sur votre profil, et personne d'autre que vous ne peut le voir.",
+        "published": "Votre profil est enregistré.",
+        "fixFirst": "Quelques informations sont à corriger avant d'enregistrer. Les onglets marqués d'un point rouge indiquent où.",
+        "tabChanged": "(modifié dans votre brouillon)"
       }
     },
     "account": {
@@ -1271,8 +1289,6 @@
       "loading": "Chargement des questions…",
       "add": "Ajouter une question",
       "remove": "Retirer",
-      "save": "Enregistrer",
-      "saved": "Enregistré",
       "answerPlaceholder": "Votre réponse…"
     },
     "statistics": {

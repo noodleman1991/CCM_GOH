@@ -95,6 +95,7 @@ model User {
   createdContent       Content[]
   recentWork           RecentWork[]
   promptAnswers        ProfilePromptAnswer[]
+  profileDraft         ProfileDraft?
   sessions             Session[]
   communityMemberships UserCommunity[]
 
@@ -214,6 +215,17 @@ model RecentWork {
 
 // K5 — a user's answer to a CMS-curated "Hinge-style" profile prompt.
 // The prompt text lives in Sanity (profilePrompt doc); we store its id + answer.
+/// A member's profile edits that are not on their profile yet: the editor
+/// autosaves here, and "Save and view profile" publishes them. Only the member
+/// reads it (GET /api/profile/draft is scoped to the signed-in user).
+model ProfileDraft {
+  userId    String   @id
+  /// The editor's fields that differ from the live profile, keyed by field name.
+  fields    Json
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model ProfilePromptAnswer {
   id        String   @id @default(uuid())
   userId    String

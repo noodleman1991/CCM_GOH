@@ -32,11 +32,14 @@ interface UseUserProfileReturn {
   loading: boolean
   error: string | null
   updating: boolean
-  updateProfile: (data: UserProfileUpdateData) => Promise<boolean>
+  updateProfile: (data: UserProfileUpdateData) => Promise<UpdateResult>
   refreshProfile: () => Promise<void>
   isRTL: boolean
   locale: SupportedLocale
 }
+
+/** A failed save says why (`error` is the API's message; `status` its HTTP code). */
+export type UpdateResult = { ok: true } | { ok: false; status: number; error: string }
 
 interface ApiResponse {
   success?: boolean
@@ -128,16 +131,16 @@ export function useUserProfile(): UseUserProfileReturn {
   }, [clerkUser?.id, isLoaded, locale, currentIsRTL])
 
   /**
-   * Update user profile
+   * Update user profile. A failed save is returned to the form, not put in
+   * `error`: that one is for a profile that could not be loaded, and the form
+   * hides itself behind it.
    */
-  const updateProfile = useCallback(async (data: UserProfileUpdateData): Promise<boolean> => {
+  const updateProfile = useCallback(async (data: UserProfileUpdateData): Promise<UpdateResult> => {
     if (!clerkUser?.id) {
-      setError('User not authenticated')
-      return false
+      return { ok: false, status: 401, error: 'User not authenticated' }
     }
 
     setUpdating(true)
-    setError(null)
 
     try {
       const response = await fetch('/api/profile', {
@@ -150,25 +153,15 @@ export function useUserProfile(): UseUserProfileReturn {
       })
 
       if (!response.ok) {
-        // Check if response is HTML (redirect) instead of JSON
-        const contentType = response.headers.get('content-type')
-        if (contentType?.includes('text/html')) {
-          throw new Error('Authentication required. Please sign in.')
+        // An HTML answer is the sign-in page: the session ran out.
+        if (response.headers.get('content-type')?.includes('text/html')) {
+          return { ok: false, status: 401, error: 'Authentication required. Please sign in.' }
         }
-        
-        try {
-          const result: ApiResponse = await response.json()
-          if (result.details) {
-            // Handle validation errors
-            // The messages already say which field and what to change; the raw
-            // field path ("recentWork.0.link") is developer-speak.
-            const errorMessages = [...new Set(result.details.map(d => d.message))].join(' ')
-            throw new Error(errorMessages || result.error || 'Some details need a change before we can save.')
-          }
-          throw new Error(result.error || 'Failed to update profile')
-        } catch (parseError) {
-          throw new Error('Failed to update profile. Please try again.')
-        }
+        const result: ApiResponse = await response.json().catch(() => ({}))
+        // The messages already say which field and what to change; the raw
+        // field path ("recentWork.0.link") is developer-speak.
+        const details = [...new Set((result.details ?? []).map(d => d.message))].join(' ')
+        return { ok: false, status: response.status, error: details || result.error || 'Failed to update profile' }
       }
 
       const result: ApiResponse = await response.json()
@@ -181,14 +174,13 @@ export function useUserProfile(): UseUserProfileReturn {
           initials: result.user.initials || generateInitials(result.user)
         }
         setUser(enhancedUser)
-        return true
+        return { ok: true }
       }
 
-      return false
+      return { ok: false, status: response.status, error: result.error || 'Failed to update profile' }
     } catch (err) {
       console.error('Profile update failed:', err)
-      setError(err instanceof Error ? err.message : 'Failed to update profile')
-      return false
+      return { ok: false, status: 0, error: err instanceof Error ? err.message : 'Failed to update profile' }
     } finally {
       setUpdating(false)
     }

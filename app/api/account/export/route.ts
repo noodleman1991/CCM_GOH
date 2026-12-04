@@ -19,10 +19,11 @@ export async function GET(request: NextRequest) {
   const limited = await rateLimitRequest(request, "account:export", { limit: 3, windowSeconds: 3600 });
   if (limited) return limited;
 
-  const [user, recentWork, promptAnswers, comments, memberships, downloads, conversations] = await Promise.all([
+  const [user, recentWork, promptAnswers, profileDraft, comments, memberships, downloads, conversations] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     prisma.recentWork.findMany({ where: { userId } }),
     prisma.profilePromptAnswer.findMany({ where: { userId } }),
+    prisma.profileDraft.findUnique({ where: { userId }, select: { fields: true, updatedAt: true } }),
     prisma.comment.findMany({
       where: { authorId: userId },
       select: { id: true, targetType: true, targetId: true, body: true, status: true, createdAt: true },
@@ -83,6 +84,8 @@ export async function GET(request: NextRequest) {
     user,
     recentWork,
     promptAnswers,
+    // Profile edits saved in the editor but not on the profile yet (null: none).
+    unpublishedProfileEdits: profileDraft,
     comments,
     collaborationMemberships: memberships,
     downloadHistory: downloads, // IP/user-agent are not stored (privacy)

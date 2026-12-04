@@ -94,7 +94,8 @@ export function ReportIssueWidget() {
     <Button
       size="sm"
       variant="secondary"
-      className="fixed bottom-4 end-4 z-40 gap-2 rounded-full shadow-lg backdrop-blur"
+      // Above a page's own sticky action bar (body[data-bottom-bar]), not over its buttons.
+      className="fixed bottom-4 end-4 z-40 gap-2 rounded-full shadow-lg backdrop-blur [body[data-bottom-bar]_&]:bottom-32 sm:[body[data-bottom-bar]_&]:bottom-24"
       aria-label={t("trigger")}
     >
       <Bug className="size-4" aria-hidden />

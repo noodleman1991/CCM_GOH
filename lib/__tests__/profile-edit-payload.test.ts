@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { profileUpdateFromForm } from "@/lib/profile/edit-payload";
+
+// The form links to Settings → Account; next-intl navigation can't load under vitest.
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ children }: { children: ReactNode }) => createElement("a", null, children),
+}));
 
 const base = {
   firstName: "Amina", lastName: "K", username: "amina", bio: "", ageGroup: undefined, country: "", city: "",

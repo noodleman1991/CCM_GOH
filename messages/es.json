@@ -1002,7 +1002,6 @@
     "edit": {
       "pageTitle": "Editar Perfil",
       "pageDescription": "Actualiza tu información de perfil",
-      "saveSuccess": "Perfil actualizado exitosamente",
       "saveError": "Error al actualizar el perfil",
       "clerkInfo": {
         "title": "Información de la Cuenta",
@@ -1098,8 +1097,6 @@
       "personalWebsite": "Sitio Web Personal o Blog",
       "linkedin": "Perfil de LinkedIn",
       "twitter": "Usuario de Twitter",
-      "cancel": "Cancelar",
-      "save": "Guardar Cambios",
       "headline": {
         "label": "Titular",
         "placeholder": "p. ej. Investigadora sobre ansiedad climática en jóvenes",
@@ -1186,7 +1183,28 @@
         "orcidFormat": "Usa tu ORCID iD de 16 dígitos, como 0000-0002-1825-0097, o pega tu enlace de orcid.org.",
         "orcidChecksum": "Uno de los dígitos está mal escrito. Copia tu iD desde tu página de orcid.org.",
         "workTitleMax": "El título debe tener menos de 200 caracteres",
-        "workDescriptionMax": "La descripción debe tener menos de 1000 caracteres"
+        "workDescriptionMax": "La descripción debe tener menos de 1000 caracteres",
+        "usernameTaken": "Ese nombre de usuario ya está en uso. Prueba con otro."
+      },
+      "draft": {
+        "saving": "Guardando tu borrador…",
+        "savedAt": "Borrador guardado · {time}",
+        "onlyYou": "solo tú puedes verlo hasta que guardes",
+        "upToDate": "Tu perfil está al día",
+        "error": "No se pudo guardar el borrador. Lo seguimos intentando…",
+        "publish": "Guardar y ver el perfil",
+        "publishing": "Guardando…",
+        "viewProfile": "Ver el perfil",
+        "discard": "Descartar borrador",
+        "discardShort": "Descartar",
+        "discarded": "Borrador descartado. Tu perfil no ha cambiado.",
+        "undo": "Deshacer",
+        "discardFailed": "No se pudo descartar el borrador. Inténtalo de nuevo.",
+        "restoredTitle": "Retomas donde lo dejaste",
+        "restoredBody": "Abajo está tu borrador (último guardado: {time}). Todavía no está en tu perfil y solo tú puedes verlo.",
+        "published": "Tu perfil está guardado.",
+        "fixFirst": "Hay que cambiar algunos datos antes de guardar. Las pestañas con un punto rojo indican dónde.",
+        "tabChanged": "(con cambios en tu borrador)"
       }
     },
     "account": {
@@ -1271,8 +1289,6 @@
       "loading": "Cargando preguntas…",
       "add": "Añadir una pregunta",
       "remove": "Quitar",
-      "save": "Guardar preguntas",
-      "saved": "Guardado",
       "answerPlaceholder": "Tu respuesta…"
     },
     "statistics": {

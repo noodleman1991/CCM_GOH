@@ -765,7 +765,6 @@
     "edit": {
       "pageTitle": "Edit Profile",
       "pageDescription": "Update your profile information",
-      "saveSuccess": "Profile updated successfully",
       "saveError": "Failed to update profile",
       "clerkInfo": {
         "title": "Account Information",
@@ -861,8 +860,6 @@
           "description": "Display your country and city information"
         }
       },
-      "cancel": "Cancel",
-      "save": "Save Changes",
       "headline": {
         "label": "Headline",
         "placeholder": "e.g. Researcher on climate anxiety in youth",
@@ -949,7 +946,28 @@
         "orcidFormat": "Use your 16-digit ORCID iD, like 0000-0002-1825-0097, or paste your orcid.org link.",
         "orcidChecksum": "One of the digits is mistyped. Copy your iD from your orcid.org page.",
         "workTitleMax": "Keep the title under 200 characters",
-        "workDescriptionMax": "Keep the description under 1000 characters"
+        "workDescriptionMax": "Keep the description under 1000 characters",
+        "usernameTaken": "That username is taken. Try another one."
+      },
+      "draft": {
+        "saving": "Saving your draft…",
+        "savedAt": "Draft saved · {time}",
+        "onlyYou": "only you can see it until you save",
+        "upToDate": "Your profile is up to date",
+        "error": "Couldn't save your draft. Trying again…",
+        "publish": "Save and view profile",
+        "publishing": "Saving…",
+        "viewProfile": "View profile",
+        "discard": "Discard draft",
+        "discardShort": "Discard",
+        "discarded": "Draft discarded. Your profile hasn't changed.",
+        "undo": "Undo",
+        "discardFailed": "Couldn't discard the draft. Try again.",
+        "restoredTitle": "Picking up where you left off",
+        "restoredBody": "Your draft (last saved {time}) is filled in below. It isn't on your profile yet, and only you can see it.",
+        "published": "Your profile is saved.",
+        "fixFirst": "A few details need a change before saving. The tabs with a red dot show where.",
+        "tabChanged": "(changed in your draft)"
       }
     },
     "account": {
@@ -1034,8 +1052,6 @@
       "loading": "Loading prompts…",
       "add": "Add a prompt",
       "remove": "Remove",
-      "save": "Save prompts",
-      "saved": "Saved",
       "answerPlaceholder": "Your answer…"
     },
     "statistics": {

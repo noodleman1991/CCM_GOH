@@ -1,18 +1,21 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations, useLocale } from 'next-intl'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useFieldArray } from "react-hook-form"
 import * as z from "zod"
 import { useUserProfile } from "@/hooks/use-user-profile"
-import type { UserProfileUpdateData, SupportedLocale } from "@/types/prisma"
+import type { SupportedLocale } from "@/types/prisma"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ProfilePromptsEditor } from "@/components/profile/profile-prompts-editor"
+import { ProfilePromptsEditor, type PromptAnswer } from "@/components/profile/profile-prompts-editor"
+import { useProfileDraft } from "@/components/blocks/profile/use-profile-draft"
+import { DraftBar, RestoredDraftNotice } from "@/components/blocks/profile/draft-bar"
+import type { DraftField } from "@/lib/profile/draft"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -150,7 +153,10 @@ export const makeProfileSchema = (m: SchemaMessages) => z.object({
     showPhoneNumber: z.boolean().default(false),
     showWorkDetails: z.boolean().default(true),
     showSocialLinks: z.boolean().default(true),
-    showLocation: z.boolean().default(true)
+    showLocation: z.boolean().default(true),
+
+    // Prompt answers: part of the draft, written to /api/profile/prompts on save.
+    promptAnswers: z.array(z.object({ promptId: z.string(), answer: z.string().max(LIMITS.profile.promptAnswer) })).optional().default([]),
 }).transform((data) => {
     // Transform null values to undefined (shape is unchanged — same keys/values)
     return Object.fromEntries(
@@ -234,7 +240,24 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
     })
 
     // Use the new TypeScript hook with i18n support
-    const { user, communities: availableCommunities, recentWork: existingRecentWork, loading, error, updating, updateProfile, refreshProfile, isRTL } = useUserProfile()
+    const { user, communities: availableCommunities, recentWork: existingRecentWork, loading, error, updating, updateProfile, isRTL } = useUserProfile()
+    // Edits autosave to a private draft; "Save and view profile" publishes them.
+    const draft = useProfileDraft()
+    // The member's live prompt answers (null while loading). They join the form
+    // so they draft and publish with everything else.
+    const [livePrompts, setLivePrompts] = useState<PromptAnswer[] | null>(null)
+    useEffect(() => {
+        let active = true
+        fetch("/api/profile/prompts", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : { answers: [] }))
+            .catch(() => ({ answers: [] }))
+            .then((body: { answers?: PromptAnswer[] }) => {
+                if (active) setLivePrompts((body.answers || []).map((a) => ({ promptId: a.promptId, answer: a.answer })))
+            })
+        return () => {
+            active = false
+        }
+    }, [])
     // A link like /dashboard/profile/edit#headline (the dashboard's next step)
     // opens the tab that holds it and scrolls there once the form has loaded.
     useEffect(() => {
@@ -318,7 +341,8 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
             showPhoneNumber: user?.showPhoneNumber ?? initialData?.showPhoneNumber ?? false,
             showWorkDetails: user?.showWorkDetails ?? initialData?.showWorkDetails ?? true,
             showSocialLinks: user?.showSocialLinks ?? initialData?.showSocialLinks ?? true,
-            showLocation: user?.showLocation ?? initialData?.showLocation ?? true
+            showLocation: user?.showLocation ?? initialData?.showLocation ?? true,
+            promptAnswers: [],
         }
     })
 
@@ -328,9 +352,17 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         name: "recentWork"
     })
 
-    // Update form when user data changes
+    // Fill the form once: the live profile first, then the member's saved
+    // draft laid over it (those fields come back marked as unsaved changes).
+    // Only once, so a later refresh of `user` can never wipe what they typed.
+    const hydrated = useRef(false)
+    const liveValuesRef = useRef<ProfileFormInput | null>(null)
+    const [restoredDraft, setRestoredDraft] = useState<{ at: Date } | null>(null)
+    const { start: startDraft, onChange: draftOnChange } = draft
     useEffect(() => {
-        if (user && !loading && availableCommunities.length > 0) {
+        if (hydrated.current || !user || loading || !draft.ready || livePrompts === null) return
+        hydrated.current = true
+        {
             // Map community memberships to IDs
             // Type assertion: transformToLocalizedUser includes relations via spread
             const userWithRelations = user as typeof user & {
@@ -349,7 +381,7 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
                 isOngoing: work.isOngoing || false
             }))
 
-            form.reset({
+            const liveValues: ProfileFormInput = {
                 firstName: user.firstName || "",
                 lastName: user.lastName || "",
                 username: user.username || "",
@@ -387,10 +419,24 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
                 showPhoneNumber: user.showPhoneNumber ?? false,
                 showWorkDetails: user.showWorkDetails ?? true,
                 showSocialLinks: user.showSocialLinks ?? true,
-                showLocation: user.showLocation ?? true
-            })
+                showLocation: user.showLocation ?? true,
+                promptAnswers: livePrompts,
+            }
+            form.reset(liveValues)
+            liveValuesRef.current = liveValues
+            const saved = startDraft(liveValues as Record<string, unknown>)
+            for (const [name, value] of Object.entries(saved.fields)) {
+                form.setValue(name as DraftField, value as never, { shouldDirty: true })
+            }
+            if (Object.keys(saved.fields).length > 0 && saved.savedAt) setRestoredDraft({ at: saved.savedAt })
         }
-    }, [user, loading, availableCommunities, existingRecentWork, form])
+    }, [user, loading, existingRecentWork, form, draft.ready, livePrompts, startDraft])
+
+    // Every change after that goes to the draft.
+    useEffect(() => {
+        const subscription = form.watch((values) => draftOnChange(values as Record<string, unknown>))
+        return () => subscription.unsubscribe()
+    }, [form, draftOnChange])
 
     // Set available communities for the selector
     useEffect(() => {
@@ -544,7 +590,9 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         }
 
         if (editingWorkIndex !== null) {
-            updateWork(editingWorkIndex, workItem)
+            // Keep the row's own id (the field array's `id` is a render key), so
+            // the save updates it in place and keeps its pinned/hidden choice.
+            updateWork(editingWorkIndex, { ...workItem, id: form.getValues(`recentWork.${editingWorkIndex}.id`) })
         } else {
             appendWork(workItem)
         }
@@ -605,45 +653,110 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         headline: 'basic', pronouns: 'basic', languages: 'basic', ageGroup: 'basic', country: 'basic', city: 'basic',
         motivation: 'collaboration', collaborationInterests: 'collaboration',
         livedExperienceStatement: 'collaboration', focusTopics: 'collaboration', lookingFor: 'collaboration',
+        showLivedExperience: 'collaboration', openToCollaboration: 'collaboration', promptAnswers: 'collaboration',
         workTypes: 'work', expertiseAreas: 'work', organization: 'work', position: 'work', workBio: 'work', orcidId: 'work',
         communityIds: 'communities',
         recentWork: 'recentWork',
         personalWebsite: 'social', linkedinProfile: 'social', otherSocialLinks: 'social',
-        profileVisibility: 'privacy',
+        profileVisibility: 'privacy', isSearchable: 'privacy', showEmail: 'privacy',
+        showWorkDetails: 'privacy', showSocialLinks: 'privacy', showLocation: 'privacy',
     }
     const tabsWithErrors = new Set(
         Object.keys(form.formState.errors).map((f) => FIELD_TAB[f]).filter(Boolean)
     )
+    // Red: something to fix there. Blue: changes there that aren't on the profile yet.
+    const tabsWithChanges = new Set(draft.changedKeys.map((f) => FIELD_TAB[f]).filter(Boolean))
     const TabErrorDot = ({ tab }: { tab: string }) =>
         tabsWithErrors.has(tab) ? (
             <span className="ms-1.5 inline-block size-1.5 rounded-full bg-destructive" aria-hidden="true" />
+        ) : tabsWithChanges.has(tab) ? (
+            <>
+                <span className="ms-1.5 inline-block size-1.5 rounded-full bg-ccm-sea" aria-hidden="true" />
+                <span className="sr-only">{t('draft.tabChanged')}</span>
+            </>
         ) : null
 
+    // "Save and view profile": the draft goes live, then the profile opens.
+    // Prompt answers first: if they fail, nothing has changed yet. The profile
+    // save then clears the draft on the server in the same request.
     async function handleSubmit(values: ProfileFormValues) {
         setIsSubmitting(true)
+        await draft.pause()
+        let published = false
         try {
-            // Use custom onSubmitAction if provided, otherwise use our TypeScript service
             if (onSubmitAction) {
                 await onSubmitAction(values)
             } else {
-                // Convert form values to our TypeScript type, handling empty strings properly
+                if (draft.changedKeys.includes('promptAnswers')) {
+                    const answers = (values.promptAnswers ?? [])
+                        .map((a) => ({ promptId: a.promptId, answer: a.answer.trim() }))
+                        .filter((a) => a.answer)
+                    const res = await fetch('/api/profile/prompts', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ answers }),
+                    }).catch(() => null)
+                    if (!res?.ok) {
+                        toast.error(t('saveError'))
+                        return
+                    }
+                }
                 // Every field, so a save never erases what the form didn't touch (lib/profile/edit-payload.ts).
-                const updateData: UserProfileUpdateData = profileUpdateFromForm(values as Parameters<typeof profileUpdateFromForm>[0])
-
-                const success = await updateProfile(updateData)
-                if (!success) {
-                    throw new Error(t('saveError'))
+                const result = await updateProfile(profileUpdateFromForm(values as Parameters<typeof profileUpdateFromForm>[0]))
+                if (!result.ok) {
+                    if (result.error === 'Username already taken') {
+                        setActiveTab('basic')
+                        form.setError('username', { message: t('validation.usernameTaken') }, { shouldFocus: true })
+                    } else {
+                        toast.error(t('saveError'))
+                    }
+                    return
                 }
             }
-            
-            toast.success(t('saveSuccess'))
+            published = true
+            draft.published(form.getValues() as Record<string, unknown>)
+            toast.success(t('draft.published'))
             router.push(`/${locale}/profiles/${values.username}`)
         } catch (error) {
             console.error('Profile submission error:', error)
-            toast.error(error instanceof Error ? error.message : t('saveError'))
+            toast.error(t('saveError'))
         } finally {
+            if (!published) draft.resume()
             setIsSubmitting(false)
         }
+    }
+
+    // Pressing save with something still to fix: open the first tab that needs it.
+    function handleInvalid(errors: Record<string, unknown>) {
+        const tab = TAB_VALUES.find((value) => Object.keys(errors).some((f) => FIELD_TAB[f] === value))
+        if (tab) setActiveTab(tab)
+        toast.error(t('draft.fixFirst'))
+    }
+
+    // Discard: back to the live profile, with an Undo while the toast is up.
+    const [discarding, setDiscarding] = useState(false)
+    async function handleDiscard() {
+        const keys = draft.changedKeys
+        const before = form.getValues() as Record<string, unknown>
+        setDiscarding(true)
+        const ok = await draft.discard()
+        setDiscarding(false)
+        if (!ok) {
+            toast.error(t('draft.discardFailed'))
+            return
+        }
+        const live = liveValuesRef.current
+        if (live) form.reset(live)
+        setRestoredDraft(null)
+        setEditingWorkIndex(null)
+        toast(t('draft.discarded'), {
+            action: {
+                label: t('draft.undo'),
+                onClick: () => {
+                    for (const key of keys) form.setValue(key, before[key] as never, { shouldDirty: true })
+                },
+            },
+        })
     }
 
     // Show loading state
@@ -655,8 +768,8 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
         )
     }
 
-    // Show error state
-    if (error) {
+    // The profile couldn't be loaded (a failed save is a toast, not this).
+    if (error && !user) {
         return (
             <div className="flex items-center justify-center py-8">
                 <div className="text-center">
@@ -670,7 +783,12 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
     return (
         <div className={`${isRTL ? 'rtl' : 'ltr'} text-start`} dir={isRTL ? 'rtl' : 'ltr'}>
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
+                {/* noValidate: the browser's own check stopped the save without a word
+                    when a bad link sat on a hidden tab; the schema reports it instead. */}
+                <form noValidate onSubmit={form.handleSubmit(handleSubmit, handleInvalid)} className="space-y-8">
+                {restoredDraft && draft.changedKeys.length > 0 && (
+                    <RestoredDraftNotice at={restoredDraft.at} locale={locale} onDiscard={handleDiscard} discarding={discarding} />
+                )}
                 {/* Profile Picture — shared identity header above the tabs */}
                 <div id="photo" className="scroll-mt-20">
                 <ProfilePictureUpload
@@ -1057,14 +1175,20 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
                     </CardContent>
                 </Card>
 
-                {/* Profile prompts (K5) — saved independently via its own API */}
+                {/* Profile prompts (K5): drafted with the rest, saved to their own API */}
                 <Card>
                     <CardHeader>
                         <CardTitle>{tPrompts('title')}</CardTitle>
                         <CardDescription>{tPrompts('description')}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <ProfilePromptsEditor />
+                        <FormField
+                            control={form.control}
+                            name="promptAnswers"
+                            render={({ field }) => (
+                                <ProfilePromptsEditor value={field.value ?? []} onChange={field.onChange} />
+                            )}
+                        />
                     </CardContent>
                 </Card>
 
@@ -1696,20 +1820,16 @@ export default function ProfileEditForm(props: ProfileEditFormProps = {}) {
                     </TabsContent>
                 </Tabs>
 
-                <div className="flex gap-4 justify-end">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => router.back()}
-                        disabled={isSubmitting || updating}
-                    >
-                        {t('cancel')}
-                    </Button>
-                    <Button type="submit" disabled={isSubmitting || updating}>
-                        {(isSubmitting || updating) && <Loader2 className="h-4 w-4 animate-spin me-2" />}
-                        {t('save')}
-                    </Button>
-                </div>
+                <DraftBar
+                    status={draft.status}
+                    savedAt={draft.savedAt}
+                    locale={locale}
+                    hasChanges={draft.changedKeys.length > 0}
+                    publishing={isSubmitting || updating}
+                    discarding={discarding}
+                    onDiscard={handleDiscard}
+                    profileHref={user?.username ? `/profiles/${user.username}` : null}
+                />
                 </form>
             </Form>
         </div>

@@ -1,15 +1,16 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, X, Loader2, Check } from "lucide-react"
+import { Plus, X, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { LIMITS } from "@/lib/validation/limits"
 
 type Prompt = { id: string; prompt: Record<string, string>; category?: string }
-type Answer = { promptId: string; answer: string }
+export type PromptAnswer = { promptId: string; answer: string }
 
 const MAX = 5
 type Locale = "en" | "es" | "fr" | "ar"
@@ -17,29 +18,32 @@ const promptText = (p: Prompt | undefined, locale: Locale) =>
   p ? p.prompt[locale] || p.prompt.en || Object.values(p.prompt)[0] || "" : ""
 
 /**
- * Pick-and-answer "Hinge-style" prompt editor. Self-contained: loads the active
- * prompt library + the user's existing answers, manages add/edit/remove, and
- * saves to /api/profile/prompts. Reused by the profile edit form and onboarding.
+ * Pick-and-answer "Hinge-style" prompt editor. Loads the active prompt library;
+ * the answers belong to the profile form (`value`/`onChange`), so they autosave
+ * into its draft and go live with "Save and view profile" like every other
+ * field (the form writes them to /api/profile/prompts).
  */
-export function ProfilePromptsEditor({ className }: { className?: string }) {
+export function ProfilePromptsEditor({
+  value: answers,
+  onChange,
+  className,
+}: {
+  value: PromptAnswer[]
+  onChange: (next: PromptAnswer[]) => void
+  className?: string
+}) {
   const locale = useLocale() as Locale
   const t = useTranslations("profile.prompts")
   const [prompts, setPrompts] = useState<Prompt[]>([])
-  const [answers, setAnswers] = useState<Answer[]>([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      fetch("/api/profile/prompts/available").then((r) => (r.ok ? r.json() : { prompts: [] })),
-      fetch("/api/profile/prompts").then((r) => (r.ok ? r.json() : { answers: [] })),
-    ])
-      .then(([lib, mine]) => {
-        if (!active) return
-        setPrompts(lib.prompts || [])
-        setAnswers((mine.answers || []).map((a: Answer) => ({ promptId: a.promptId, answer: a.answer })))
+    fetch("/api/profile/prompts/available")
+      .then((r) => (r.ok ? r.json() : { prompts: [] }))
+      .catch(() => ({ prompts: [] }))
+      .then((lib) => {
+        if (active) setPrompts(lib.prompts || [])
       })
       .finally(() => active && setLoading(false))
     return () => {
@@ -52,32 +56,13 @@ export function ProfilePromptsEditor({ className }: { className?: string }) {
 
   const addAnswer = () => {
     const next = available[0]
-    if (next && answers.length < MAX) setAnswers((a) => [...a, { promptId: next.id, answer: "" }])
+    if (next && answers.length < MAX) onChange([...answers, { promptId: next.id, answer: "" }])
   }
-  const removeAnswer = (i: number) => setAnswers((a) => a.filter((_, idx) => idx !== i))
+  const removeAnswer = (i: number) => onChange(answers.filter((_, idx) => idx !== i))
   const setPromptId = (i: number, promptId: string) =>
-    setAnswers((a) => a.map((x, idx) => (idx === i ? { ...x, promptId } : x)))
+    onChange(answers.map((x, idx) => (idx === i ? { ...x, promptId } : x)))
   const setText = (i: number, answer: string) =>
-    setAnswers((a) => a.map((x, idx) => (idx === i ? { ...x, answer } : x)))
-
-  const save = useCallback(async () => {
-    setSaving(true)
-    setSaved(false)
-    try {
-      const payload = answers.filter((a) => a.answer.trim().length > 0)
-      const res = await fetch("/api/profile/prompts", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: payload }),
-      })
-      if (res.ok) {
-        setSaved(true)
-        setTimeout(() => setSaved(false), 2500)
-      }
-    } finally {
-      setSaving(false)
-    }
-  }, [answers])
+    onChange(answers.map((x, idx) => (idx === i ? { ...x, answer } : x)))
 
   if (loading) {
     return (
@@ -123,24 +108,18 @@ export function ProfilePromptsEditor({ className }: { className?: string }) {
               value={a.answer}
               onChange={(e) => setText(i, e.target.value)}
               rows={3}
-              maxLength={600}
+              maxLength={LIMITS.profile.promptAnswer}
               placeholder={t("answerPlaceholder")}
             />
           </div>
         )
       })}
 
-      <div className="flex flex-wrap items-center gap-3">
-        {answers.length < MAX && available.length > 0 && (
-          <Button type="button" variant="outline" size="sm" onClick={addAnswer}>
-            <Plus className="size-4 me-1" /> {t("add")}
-          </Button>
-        )}
-        <Button type="button" size="sm" onClick={save} disabled={saving}>
-          {saving ? <Loader2 className="size-4 me-1 animate-spin" /> : saved ? <Check className="size-4 me-1" /> : null}
-          {saved ? t("saved") : t("save")}
+      {answers.length < MAX && available.length > 0 && (
+        <Button type="button" variant="outline" size="sm" onClick={addAnswer}>
+          <Plus className="size-4 me-1" /> {t("add")}
         </Button>
-      </div>
+      )}
     </div>
   )
 }
